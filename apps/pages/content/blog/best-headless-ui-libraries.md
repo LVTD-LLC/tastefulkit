@@ -3,7 +3,7 @@ title: "Best Headless UI Libraries in 2026: 8 Practical Picks"
 description: "Compare eight headless UI libraries by framework, component needs, styling ownership, and integration tradeoffs for your next design system."
 author: "TastefulKit"
 date: 2026-10-13
-updated: 2026-10-27
+updated: 2026-11-29
 draft: false
 roundup_items:
   - name: "Radix Primitives"
@@ -202,6 +202,8 @@ This specimen demonstrates one composition, not a library ranking, daylight-savi
 Before adding components across the product, agree on a small acceptance contract for the wrappers your team will own. A field should specify how labels, descriptions, errors, disabled state, and required state appear together. An overlay should specify its opening trigger, initial focus, dismissal rules, and focus destination after closing. Write those decisions in application language rather than simply copying library property names.
 
 For the booking example, the date field contract might say: preserve the customer's entered value after a server rejection, display a correction message beside the field, and provide a clear route back to the error from the form summary. That contract stays useful even if the underlying dependency changes.
+
+Use the [design reference brief builder](/tools/reference-brief/) to hand off one wrapper decision. For a booking dialog, record what the reference shows (a Cancel button beside Save) separately from what the implementation must do. A keyboard check might read: “Open the dialog from Edit booking, move to Cancel, and press Enter. The booking stays unchanged and focus returns to Edit booking.” Export the brief as Markdown for the person implementing the wrapper.
 
 Assign an owner to each shared wrapper and identify the screens affected by an upgrade. Before accepting an update, revisit the complete booking task with valid input, invalid input, and cancellation. If a proposed customization requires reaching around the wrapper into undocumented component internals, record why and reconsider the design before spreading that dependency across other screens.
 
