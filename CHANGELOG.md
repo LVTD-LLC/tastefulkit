@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29
+
+- Connect the headless UI comparison to the brief builder with a keyboard acceptance check for a booking dialog.
+
 ## 2026-11-28
 
 - Offer a matching “unstyled” search alongside compound headless UI searches without changing the original results.
