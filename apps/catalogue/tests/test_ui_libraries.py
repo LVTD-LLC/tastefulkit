@@ -279,3 +279,25 @@ def test_compound_headless_search_links_to_matching_unstyled_search(
     )
     for query in ("Headless UI", "missing headless", "headlessUI"):
         assert not client.get(directory, {"q": query}).context["alternative"]
+
+
+def test_framework_category_search_orders_labels_before_prose(client, admin_key, qdrant_store):
+    for name, source, frameworks in (
+        ("Native widgets", "native", ["Svelte 5", "React"]),
+        ("Related widgets", "related", ["Vue"]),
+        ("Svelte UI widgets", "exact", ["Vue"]),
+    ):
+        response = submission(
+            client,
+            admin_key,
+            name=name,
+            source_url=f"https://{source}.example.org/",
+            library={"frameworks": frameworks, "notes": "Compare Svelte UI widgets"},
+        )
+        assert response.status_code == 201
+    page = client.get("/ui-libraries/", {"q": "SVELTE UI widgets"}).context["page"]
+    assert [item.title for item in page] == [
+        "Svelte UI widgets",
+        "Native widgets",
+        "Related widgets",
+    ]
