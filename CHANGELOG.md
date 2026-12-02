@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02
+
+- Show libraries tagged for the requested framework before prose-only matches in React, Vue and Svelte UI category searches. Exact names still come first.
+
 ## 2026-11-29
 
 - Connect the headless UI comparison to the brief builder with a keyboard acceptance check for a booking dialog.

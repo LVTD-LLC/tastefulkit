@@ -1,5 +1,7 @@
 """Public UI library directory and shared metadata serialization."""
 
+import re
+
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -59,9 +61,21 @@ def directory(request):
     query = clean_search_text(request.GET.get("q", ""))
     items = library_results(query)
     if query:
-        items = items.alias(exact_title=Q(title__iexact=query)).order_by(
-            "-exact_title", *Design._meta.ordering
+        items = items.alias(exact_title=Q(title__iexact=query))
+        ordering = ["-exact_title"]
+        # A framework-first category query is not the same as a library name
+        # or a comparison. Prefer explicit labels without filtering text matches.
+        category = re.fullmatch(
+            r"(react|vue|svelte)\s+ui(?:\s+(?:widgets?|components?|tables?|libraries|kits?))?",
+            query,
+            re.IGNORECASE,
         )
+        if category:
+            framework = category[1].lower()
+            label = rf'"{framework}(?:\s+\d+(?:\.\d+)*)?"'
+            items = items.alias(framework_match=Q(ui_library__frameworks__iregex=label))
+            ordering.append("-framework_match")
+        items = items.order_by(*ordering, *Design._meta.ordering)
     alternative = ""
     words = query.split()
     if "headless" in query.casefold().split() and any(
