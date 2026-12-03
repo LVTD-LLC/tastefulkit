@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03
+
+- Correct the analytics guide’s description of browser startup and distinguish guide clicks from unmeasured UI directory selections.
+
 ## 2026-12-02
 
 - Show libraries tagged for the requested framework before prose-only matches in React, Vue and Svelte UI category searches. Exact names still come first.

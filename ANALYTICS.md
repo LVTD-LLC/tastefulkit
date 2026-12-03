@@ -1,7 +1,7 @@
 # Product analytics
 
-This project uses PostHog for consented product analytics. Browser capture is
-opted out by default, DOM autocapture is disabled, and pageviews are emitted
+When configured, PostHog starts automatically for visitors and signed-in users.
+There is no opt-in banner. DOM autocapture is disabled, and pageviews are emitted
 manually only for the allowlisted marketing, auth, blog, and docs routes in
 `apps/core/context_processors.py`.
 
@@ -17,9 +17,8 @@ manually only for the allowlisted marketing, auth, blog, and docs routes in
 - Authenticated browser and server events share the profile ID as their
   `distinct_id`. Server events include `event_version`, `environment`,
   `profile_id`, and `current_state`; they do not include email addresses.
-- A visitor must choose **Allow analytics** before pageviews, page-leave
-  signals, attribution, or lifecycle events are captured. Declining removes
-  stored attribution.
+- Browser startup clears the retired banner’s SDK opt-out state. Do not label
+  these events as an explicitly opted-in cohort.
 - Logout resets the PostHog browser identity.
 
 
@@ -27,7 +26,7 @@ manually only for the allowlisted marketing, auth, blog, and docs routes in
 ## Attribution
 
 The browser stores sanitized first-touch and latest-touch attribution for up to
-180 days after consent. PostHog person properties use `first_touch_*` and
+180 days. PostHog person properties use `first_touch_*` and
 `current_touch_*` names. Untagged internal navigation does not erase the latest
 campaign.
 
@@ -42,6 +41,16 @@ starter includes:
 - `tastefulkit_checkout_started` when Stripe is enabled
 - `tastefulkit_marketing_cta_clicked` for annotated calls
   to action
+
+For a UI library guide, filter the marketing CTA event to the guide's
+`public_content_path`, `cta_location=article_body`, and
+`destination=/ui-libraries/:id/` to count clicks directly to a library.
+The separate destination `/ui-libraries/` counts clicks into the directory.
+Neither measures a click **from** a directory result: the directory cards
+have no selection event, and the directory and detail routes are outside
+the manual pageview allowlist. Report that step as unmeasured, not zero.
+Do not infer the selected library, search text, signup or organic source
+from these counts. See [public content measurement](docs/public-content-analytics.md).
 
 Add product-specific activation and retention events in
 `apps/core/analytics.py`, and call `track_event()` only after the action has
@@ -61,5 +70,5 @@ their worker finishes.
 
 - Exclude non-production and staff traffic before using dashboards for product
   or marketing decisions.
-- Validate one unique UTM through consent and signup before launching paid
+- Validate one unique UTM through landing and signup before launching paid
   acquisition.
