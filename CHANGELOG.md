@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04
+
+- Add a tested HareUI stylesheet comparison to the Vue library guide for teams choosing between styled controls and bare primitives.
+
 ## 2026-12-03
 
 - Correct the analytics guide’s description of browser startup and distinguish guide clicks from unmeasured UI directory selections.

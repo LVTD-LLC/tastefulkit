@@ -3,7 +3,7 @@ title: "6 Best Vue UI Libraries in 2026: Choose by Workflow"
 description: "Compare Nuxt UI, Vuetify, Element Plus, Naive UI, shadcn-vue and Reka UI by styling ownership, app requirements and Vue version fit."
 author: "TastefulKit"
 date: 2026-10-13
-updated: 2026-11-20
+updated: 2026-12-04
 draft: false
 roundup_items:
   - name: "Nuxt UI"
@@ -102,6 +102,8 @@ Our recommendation is for teams with a real reason to own a design system: disti
 The tradeoff is work you cannot skip. You must design and implement the visible states, compose the pieces correctly, and test the finished interaction. Maintainer accessibility goals do not certify your application's composition.
 
 Use the [Reka UI reference](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) for orientation, then read the [headless UI library comparison](/blog/best-headless-ui-libraries/) if you are weighing styling freedom against delivery effort.
+
+**Want Reka primitives but not a blank canvas?** [HareUI’s design reference](/ui-libraries/99dbfb95-4a03-4536-995c-fdabdfedff3c/) shows what a HeroUI-style theme looks like in Vue. To see which part of that look comes from the stylesheet, we tried the same Save button twice in Chromium with Vue 3.5.47, Tailwind CSS 4.3.5 and [HareUI 0.7.0](https://www.npmjs.com/package/@hareui/vue/v/0.7.0). With Tailwind alone, the button had a transparent background and no horizontal padding. Adding `@import '@hareui/vue';` after Tailwind gave it a colored background and 16px of padding on each side. Enter activated the focused button in both cases. If your button works but looks bare, check the CSS import before changing its click handler.
 
 ## For Nuxt SSR, check identity before styling
 
