@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07
+
+- Add a dated component table to the Vue library guide showing which of the six libraries ship tabs, tree views, data tables, date pickers, dialogs, toolbars, menu bars and tag inputs, each linked to official documentation.
+
 ## 2026-12-04
 
 - Add a tested HareUI stylesheet comparison to the Vue library guide for teams choosing between styled controls and bare primitives.
