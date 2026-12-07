@@ -3,7 +3,7 @@ title: "6 Best Vue UI Libraries in 2026: Choose by Workflow"
 description: "Compare Nuxt UI, Vuetify, Element Plus, Naive UI, shadcn-vue and Reka UI by styling ownership, app requirements and Vue version fit."
 author: "TastefulKit"
 date: 2026-10-13
-updated: 2026-12-04
+updated: 2026-12-07
 draft: false
 roundup_items:
   - name: "Nuxt UI"
@@ -40,6 +40,33 @@ This guide compares six Vue options already represented in TastefulKit. The reco
 **Our default shortlist:** Nuxt UI versus Naive UI when you want supplied presentation; shadcn-vue versus Reka UI when owning the visual layer is central. Add Vuetify or Element Plus when their existing component model fits your application's recurring screens.
 
 Already using React? Use the [React UI library comparison](/blog/best-react-ui-libraries/) instead of assuming similarly named packages share APIs.
+
+## Need one Vue component? Check which library ships it
+
+If you are looking for a single control, such as tabs, a toolbar or a tree view, start with this table. Each link goes to the library's own documentation for a dedicated component. A dash means we found no dedicated component in that library's documented set; it does not mean the control is impossible to build.
+
+We checked official documentation and source on **December 7, 2026**: Nuxt UI 4.13.1, Vuetify 4.3.6, Element Plus 2.14.9, Naive UI 2.45.3, Reka UI 2.12.0 and the current shadcn-vue components page. This records whether a component exists, not which implementation is best.
+
+| You need | Nuxt UI | Vuetify | Element Plus | Naive UI | shadcn-vue | Reka UI |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tabs | [Tabs](https://ui.nuxt.com/docs/components/tabs) | [Tabs](https://vuetifyjs.com/en/components/tabs/) | [Tabs](https://element-plus.org/en-US/component/tabs.html) | [Tabs](https://github.com/tusen-ai/naive-ui/tree/main/src/tabs) | [Tabs](https://www.shadcn-vue.com/docs/components/tabs) | [Tabs](https://reka-ui.com/docs/components/tabs) |
+| Tree view | [Tree](https://ui.nuxt.com/docs/components/tree) | [Treeview](https://vuetifyjs.com/en/components/treeview/) | [Tree](https://element-plus.org/en-US/component/tree.html) | [Tree](https://github.com/tusen-ai/naive-ui/tree/main/src/tree) | — (see notes) | [Tree](https://reka-ui.com/docs/components/tree) |
+| Data table | [Table](https://ui.nuxt.com/docs/components/table) | [Data table](https://vuetifyjs.com/en/components/data-tables/basics/) | [Table](https://element-plus.org/en-US/component/table.html) | [Data Table](https://github.com/tusen-ai/naive-ui/tree/main/src/data-table) | [Data Table](https://www.shadcn-vue.com/docs/components/data-table) | — |
+| Date picker | [InputDate](https://ui.nuxt.com/docs/components/input-date) | [Date picker](https://vuetifyjs.com/en/components/date-pickers/) | [DatePicker](https://element-plus.org/en-US/component/date-picker.html) | [Date Picker](https://github.com/tusen-ai/naive-ui/tree/main/src/date-picker) | [Date Picker](https://www.shadcn-vue.com/docs/components/date-picker) | [Date Picker](https://reka-ui.com/docs/components/date-picker) |
+| Dialog | [Modal](https://ui.nuxt.com/docs/components/modal) | [Dialog](https://vuetifyjs.com/en/components/dialogs/) | [Dialog](https://element-plus.org/en-US/component/dialog.html) | [Modal](https://github.com/tusen-ai/naive-ui/tree/main/src/modal) | [Dialog](https://www.shadcn-vue.com/docs/components/dialog) | [Dialog](https://reka-ui.com/docs/components/dialog) |
+| Toolbar | [DashboardToolbar](https://ui.nuxt.com/docs/components/dashboard-toolbar) | [Toolbar](https://vuetifyjs.com/en/components/toolbars/), [App bar](https://vuetifyjs.com/en/components/app-bars/) | — | — | — | [Toolbar](https://reka-ui.com/docs/components/toolbar) |
+| Menu bar (File, Edit, View) | — | — | — | — | [Menubar](https://www.shadcn-vue.com/docs/components/menubar) | [Menubar](https://reka-ui.com/docs/components/menubar) |
+| Tag input | [InputTags](https://ui.nuxt.com/docs/components/input-tags) | [Combobox](https://vuetifyjs.com/en/components/combobox/) with chips | [InputTag](https://element-plus.org/en-US/component/input-tag.html) | [Dynamic Tags](https://github.com/tusen-ai/naive-ui/tree/main/src/dynamic-tags) | [Tags Input](https://www.shadcn-vue.com/docs/components/tags-input) | [Tags Input](https://reka-ui.com/docs/components/tags-input) |
+
+Naive UI links point to each component's folder in the official repository, because its documentation site loads component pages in the browser. A few cells need context:
+
+- **Toolbars mean different things.** Vuetify's Toolbar and App bar are styled bars you place in a layout. Nuxt UI's DashboardToolbar sits under its dashboard navbar, and its separate EditorToolbar belongs to the rich-text Editor. Reka UI's Toolbar is an unstyled container for grouping controls such as buttons, toggle groups or dropdown menus; you supply the appearance.
+- **Menu bars are rarer than menus.** Nuxt UI, Element Plus and Naive UI offer navigation menus, and Vuetify offers dropdown menus with an app bar. None of the four documents an application-style menu bar, so shadcn-vue and Reka UI are the direct starting points for that pattern.
+- **Data tables vary in assembly.** Nuxt UI's Table and shadcn-vue's Data Table are both built on TanStack Table; shadcn-vue's version is a guide you assemble from its Table component rather than one packaged component. Reka UI has no table primitive.
+- **Trees.** Element Plus also ships a virtualized tree (`tree-v2` in its source) alongside Tree. shadcn-vue's only tree is the File Tree in its AI Elements set, which shows the files an AI agent changed.
+- **Check maturity labels.** Reka UI's documentation marks its Tree and Date Picker as Alpha. Read the current status before building a core screen on either.
+
+How to use this: every library ships tabs, dialogs and date pickers, so a search for the "best Vue tabs" leads back to the library decision above. Toolbars, menu bars and tree views are where these six genuinely differ. If one of those is the central control on your most important screen, shortlist the libraries that ship it before comparing styling.
 
 ## Nuxt UI: a natural first look for coordinated Vue screens
 
