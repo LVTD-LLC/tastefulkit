@@ -4,7 +4,7 @@ import re
 
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 
@@ -56,13 +56,60 @@ def library_results(query=""):
     return items
 
 
+COMPARISON_SEPARATOR = re.compile(r"\s+(?:vs\.?|versus)\s+", re.IGNORECASE)
+
+
+def name_key(value):
+    """Compare library names without case, spaces or punctuation: shadcn vue == shadcn-vue."""
+    return re.sub(r"[\W_]+", "", value.casefold())
+
+
+def comparison_sides(query):
+    """Split 'Reka UI vs shadcn' into named sides; ordinary searches return no sides."""
+    sides = [side.strip() for side in COMPARISON_SEPARATOR.split(query)]
+    if len(sides) < 2 or len(sides) > 4 or not all(name_key(side) for side in sides):
+        return []
+    return sides
+
+
+def name_rank(items, query, sides):
+    """Rank exact library names first, then (for comparisons) names starting with a side."""
+    keys = [name_key(side) for side in sides] or [name_key(query)]
+    whens = []
+    for pk, title in items.values_list("pk", "title"):
+        title_key = name_key(title)
+        rank = next((i for i, key in enumerate(keys) if key and title_key == key), None)
+        if rank is None and sides:
+            rank = next(
+                (len(keys) + i for i, key in enumerate(keys) if title_key.startswith(key)),
+                None,
+            )
+        if rank is not None:
+            whens.append(When(pk=pk, then=Value(rank)))
+    if not whens:
+        return None
+    return Case(*whens, default=Value(2 * len(keys)), output_field=IntegerField())
+
+
 @never_cache
 def directory(request):
     query = clean_search_text(request.GET.get("q", ""))
-    items = library_results(query)
+    sides = comparison_sides(query)
+    if sides:
+        # A comparison names several libraries; show each side instead of
+        # requiring one library to mention every word, including "vs".
+        matches = Q()
+        for side in sides:
+            matches |= Q(pk__in=library_results(side).values("pk"))
+        items = visible_libraries().filter(matches)
+    else:
+        items = library_results(query)
     if query:
-        items = items.alias(exact_title=Q(title__iexact=query))
-        ordering = ["-exact_title"]
+        ordering = []
+        rank = name_rank(items, query, sides)
+        if rank is not None:
+            items = items.alias(name_rank=rank)
+            ordering.append("name_rank")
         # A framework-first category query is not the same as a library name
         # or a comparison. Prefer explicit labels without filtering text matches.
         category = re.fullmatch(
