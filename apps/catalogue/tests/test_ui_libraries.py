@@ -301,3 +301,53 @@ def test_framework_category_search_orders_labels_before_prose(client, admin_key,
         "Native widgets",
         "Related widgets",
     ]
+
+
+def test_exact_library_name_search_ignores_spacing_and_punctuation(client, admin_key, qdrant_store):
+    for name, source, notes in (
+        ("Mention kit", "mention", "A React kit inspired by shadcn, with a Vue port planned."),
+        ("shadcn-vue", "port", "Copy-paste components for Vue."),
+        ("Other Vue kit", "other", "Alternative to shadcn for Vue teams."),
+    ):
+        response = submission(
+            client,
+            admin_key,
+            name=name,
+            source_url=f"https://{source}.example.org/",
+            library={"frameworks": ["React"], "notes": notes},
+        )
+        assert response.status_code == 201
+    for query in ("shadcn vue", "Shadcn-Vue", "SHADCN  vue"):
+        page = client.get("/ui-libraries/", {"q": query}).context["page"]
+        assert [item.title for item in page][:1] == ["shadcn-vue"], query
+    titles = [item.title for item in client.get("/ui-libraries/", {"q": "vue"}).context["page"]]
+    assert sorted(titles) == ["Mention kit", "Other Vue kit", "shadcn-vue"]
+
+
+def test_comparison_search_returns_each_named_library_first(client, admin_key, qdrant_store):
+    for name, source, notes in (
+        ("Mention kit", "mention", "Compare Reka UI and shadcn before choosing."),
+        ("shadcn-vue", "port", "Copy-paste components for Vue."),
+        ("Reka UI", "reka", "Unstyled Vue primitives."),
+        ("Unrelated kit", "unrelated", "Charts for dashboards."),
+    ):
+        response = submission(
+            client,
+            admin_key,
+            name=name,
+            source_url=f"https://{source}.example.org/",
+            library={"frameworks": ["Vue"], "notes": notes},
+        )
+        assert response.status_code == 201
+    for query in ("reka ui vs shadcn", "Reka UI VS. shadcn", "reka ui versus shadcn"):
+        titles = [item.title for item in client.get("/ui-libraries/", {"q": query}).context["page"]]
+        assert titles == ["Reka UI", "shadcn-vue", "Mention kit"], query
+    titles = [
+        item.title
+        for item in client.get("/ui-libraries/", {"q": "shadcn vue vs reka ui"}).context["page"]
+    ]
+    assert titles[:2] == ["shadcn-vue", "Reka UI"]
+    assert "Unrelated kit" not in titles
+    # Words such as "vs" inside a name or without two sides stay ordinary searches.
+    for query in ("vs", "reka vs", "vs shadcn"):
+        assert client.get("/ui-libraries/", {"q": query}).status_code == 200

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08
+
+- UI library search now finds a library by its exact name regardless of spacing, case or punctuation ("shadcn vue" puts shadcn-vue first), and comparison searches such as "Reka UI vs shadcn" return each named library first instead of no results.
+
 ## 2026-12-07
 
 - Add a dated component table to the Vue library guide showing which of the six libraries ship tabs, tree views, data tables, date pickers, dialogs, toolbars, menu bars and tag inputs, each linked to official documentation.
