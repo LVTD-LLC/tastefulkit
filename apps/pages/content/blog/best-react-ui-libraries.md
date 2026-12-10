@@ -73,7 +73,7 @@ For an internal tool, that can be a useful constraint: people need clear inputs,
 
 **Tradeoff:** distinguish Material UI from MUI X. The [MUI X licensing documentation](https://mui.com/x/introduction/licensing/) separates community and commercial packages. Do not approve a library budget from a free basic table demo when the required workflow needs a commercial grid feature. Inspect the feature matrix for the package you would actually ship.
 
-The [Material UI reference](/ui-libraries/e67d952d-4b33-433d-aa4c-f140d9cc755b/) helps assess the starting style. If your design brief explicitly rejects Material conventions, evaluate another option before committing to extensive overrides.
+The [Material UI reference](/ui-libraries/e67d952d-4b33-433d-aa4c-f140d9cc755b/) helps assess the starting style. If your design brief explicitly rejects Material conventions, evaluate another option before committing to extensive overrides. Already on Material UI and planning to move? The [Material UI alternatives guide](/blog/material-ui-alternatives/) matches each replacement to the reason you are leaving.
 
 ## 4. Chakra UI: best for styled, composable application UI
 
