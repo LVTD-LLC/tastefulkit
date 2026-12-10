@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10
+
+- Publish a Material UI alternatives guide that matches Mantine, shadcn/ui, Ant Design, Base UI, React Aria and Chakra UI to the reason a team is leaving, with a dated table of each package's React range and styling engine, and link it from the UI library directory and the React guide.
+
 ## 2026-12-09
 
 - Publish an Angular UI library guide comparing Angular Material, spartan, Zard UI, Taiga UI, NG-ZORRO and Angular Primitives, with a dated table of the Angular versions each current release accepts, and link it from the UI library directory.
