@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Publish a Vuetify vs PrimeVue vs Nuxt UI comparison covering license, Vue range, styling model and Nuxt setup, including PrimeVue 5's move from MIT to the PrimeUI License, and link it from the UI library directory and the Vue guide.
+
 ## 2026-12-10
 
 - Publish a Material UI alternatives guide that matches Mantine, shadcn/ui, Ant Design, Base UI, React Aria and Chakra UI to the reason a team is leaving, with a dated table of each package's React range and styling engine, and link it from the UI library directory and the React guide.
