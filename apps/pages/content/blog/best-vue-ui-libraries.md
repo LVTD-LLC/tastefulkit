@@ -39,6 +39,8 @@ This guide compares six Vue options already represented in TastefulKit. The reco
 
 **Our default shortlist:** Nuxt UI versus Naive UI when you want supplied presentation; shadcn-vue versus Reka UI when owning the visual layer is central. Add Vuetify or Element Plus when their existing component model fits your application's recurring screens.
 
+Deciding between Vuetify, PrimeVue and Nuxt UI specifically? Our [head-to-head comparison](/blog/vuetify-vs-primevue-vs-nuxt-ui/) covers license, styling and setup, including PrimeVue 5's move away from the MIT license.
+
 Already using React? Use the [React UI library comparison](/blog/best-react-ui-libraries/) instead of assuming similarly named packages share APIs.
 
 ## Need one Vue component? Check which library ships it
