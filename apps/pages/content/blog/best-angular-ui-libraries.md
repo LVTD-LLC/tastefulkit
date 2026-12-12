@@ -3,6 +3,7 @@ title: "Best Angular UI Libraries in 2026: 6 Practical Picks"
 description: "Compare Angular Material, spartan, Zard UI, Taiga UI, NG-ZORRO and Angular Primitives, with a dated table of the Angular versions each release accepts."
 author: "TastefulKit"
 date: 2026-12-09
+updated: 2026-12-12
 draft: false
 roundup_items:
   - name: "Angular Material"
@@ -130,7 +131,7 @@ Use the [Angular Primitives reference](/ui-libraries/031fc13b-6c95-4498-99a3-a7f
 - [AgnosUI](/ui-libraries/c3768569-be56-4a9d-b1f5-51b494b12070/) shares one component core across Angular, React and Svelte. Its 0.11.0 Angular adapters declare `^22.0.0`.
 - [AG Grid](/ui-libraries/48648eb7-025e-4515-b744-77054a9d80e7/) is a data grid, not a component suite. `ag-grid-angular` 36.3.0 declares Angular `>= 20.0.0`; its Community edition is MIT and Enterprise features are commercially licensed.
 
-**PrimeNG** appears in many Angular roundups. It is not in the TastefulKit catalogue yet, so we have not assessed it here. For compatibility planning, its 22.1.6 release declares Angular `^22.1.0`.
+**PrimeNG** appears in many Angular roundups. It is not in the TastefulKit catalogue yet, so we have not assessed it here. For compatibility planning, its 22.1.6 release declares Angular `^22.1.0`. Check the license before you adopt it: since PrimeNG 22.0.0 (July 15, 2026) it is no longer MIT but uses the PrimeUI License, free only for individuals and small organizations. Our [PrimeNG, PrimeReact and PrimeVue license guide](/blog/primeng-primereact-primevue-license/) explains who qualifies and the last MIT version.
 
 ## A worked exercise: adding a library to an Angular 21 app
 
