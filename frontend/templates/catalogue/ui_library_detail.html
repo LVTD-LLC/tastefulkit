@@ -1,10 +1,9 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    <title>{{ design.title }} — UI library · TastefulKit</title>
-    <meta name="description"
-          content="{{ design.description|truncatechars:160 }}">
+    <title>{{ search_meta.title }}</title>
+    <meta name="description" content="{{ search_meta.description }}">
     <link rel="canonical" href="{{ canonical_url }}">
-    <meta property="og:title" content="{{ design.title }} — UI library">
+    <meta property="og:title" content="{{ search_meta.og_title }}">
     <meta property="og:description"
           content="{{ design.description|truncatechars:200 }}">
     <meta property="og:url" content="{{ canonical_url }}">
