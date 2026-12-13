@@ -40,6 +40,85 @@ def library_metadata(design):
     }
 
 
+TITLE_LIMIT = 65
+DESCRIPTION_LIMIT = 160
+MIN_SUMMARY = 100
+
+
+def _framework_labels(library):
+    labels = [str(label).strip() for label in (library.frameworks or []) if str(label).strip()]
+    specific = [label for label in labels if "agnostic" not in label.casefold()]
+    if specific:
+        return specific
+    return ["Framework-agnostic"] if labels else []
+
+
+def _pricing_phrase(library):
+    billing = {plan.get("billing") for plan in library.pricing or [] if isinstance(plan, dict)}
+    if not billing:
+        return ""
+    if billing == {"free"}:
+        phrase = "Free"
+    elif "free" in billing:
+        phrase = "Free and paid plans"
+    else:
+        phrase = "Paid plans"
+    if library.pricing_checked_at:
+        phrase += f" (checked {library.pricing_checked_at:%b %Y})"
+    return phrase + "."
+
+
+def _truncate_words(text, limit):
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:.-")
+    return cut + "…"
+
+
+def library_search_meta(design, library, has_comparisons=False):
+    """Search title and description that say what the detail page offers.
+
+    Only uses catalogue fields that render on the page: name, framework labels,
+    confirmed pricing billing types and the pricing check date.
+    """
+    name = design.title
+    labels = _framework_labels(library)
+    title = f"{name} — UI library · TastefulKit"
+    for count in (2, 1):
+        candidate = f"{name} — {' & '.join(labels[:count])} UI library · TastefulKit"
+        if labels and len(candidate) <= TITLE_LIMIT:
+            title = candidate
+            break
+
+    facts = []
+    if labels == ["Framework-agnostic"]:
+        facts.append("Framework-agnostic.")
+    elif labels:
+        facts.append(f"For {', '.join(labels[:3])}.")
+    pricing = _pricing_phrase(library)
+    if pricing:
+        facts.append(pricing)
+    page_contents = "Landing page screenshot"
+    facts.append(f"{page_contents} and comparisons." if has_comparisons else f"{page_contents}.")
+    # Keep at least ~100 characters of the library's own description; drop the
+    # lowest-priority facts (page contents, then pricing) when space is tight.
+    wanted = min(MIN_SUMMARY, len(" ".join((design.description or "").split())) + 1)
+    while facts and DESCRIPTION_LIMIT - len(" ".join(facts)) - 1 < wanted:
+        facts.pop()
+    suffix = " ".join(facts)
+    budget = DESCRIPTION_LIMIT - len(suffix) - 1
+    summary = _truncate_words(design.description or "", budget)
+    if summary and summary[-1] not in ".!?…":
+        summary += "."
+    description = f"{summary} {suffix}".strip()
+    return {
+        "title": title,
+        "og_title": title.removesuffix(" · TastefulKit"),
+        "description": description,
+    }
+
+
 def library_results(query=""):
     items = visible_libraries()
     for word in clean_search_text(query).split()[:12]:
@@ -150,13 +229,17 @@ def directory(request):
 @never_cache
 def detail(request, pk):
     design = get_object_or_404(visible_libraries(), pk=pk)
+    comparison_guides = roundups_for_library(design.get_absolute_url())
     return render(
         request,
         "catalogue/ui_library_detail.html",
         {
             "design": design,
             "library": design.ui_library,
-            "comparison_guides": roundups_for_library(design.get_absolute_url()),
+            "comparison_guides": comparison_guides,
+            "search_meta": library_search_meta(
+                design, design.ui_library, has_comparisons=bool(comparison_guides)
+            ),
             "canonical_url": settings.SITE_URL.rstrip("/") + design.get_absolute_url(),
         },
     )

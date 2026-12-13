@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13
+
+- UI library pages now tell search results which framework the library is for: titles name up to two framework labels (for example "Lion — Web Components & Lit UI library"), and descriptions add the frameworks, whether confirmed pricing is free or paid with its check date, and what the page shows.
+
 ## 2026-12-12
 
 - Publish a guide to the PrimeNG 22, PrimeReact 11 and PrimeVue 5 move from MIT to the PrimeUI License: who still qualifies for free use, the last MIT version of each library and its framework range, where the package license file and the full terms differ, and MIT alternatives per framework. Link it from the UI library directory and note PrimeNG's license in the Angular guide.

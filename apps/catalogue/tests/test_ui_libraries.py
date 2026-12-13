@@ -351,3 +351,78 @@ def test_comparison_search_returns_each_named_library_first(client, admin_key, q
     # Words such as "vs" inside a name or without two sides stay ordinary searches.
     for query in ("vs", "reka vs", "vs shadcn"):
         assert client.get("/ui-libraries/", {"q": query}).status_code == 200
+
+
+def test_library_search_meta_names_frameworks_pricing_and_page_contents():
+    from datetime import date
+    from types import SimpleNamespace
+
+    from apps.catalogue.libraries import library_search_meta
+
+    design = SimpleNamespace(
+        title="Lion",
+        description=(
+            "White-label Web Components and JavaScript systems for building a custom design "
+            "system, including form controls, localization and overlays with minimal visual styles."
+        ),
+    )
+    library = SimpleNamespace(
+        frameworks=["Web Components", "Lit", "Framework agnostic"],
+        pricing=[{"name": "Open source", "billing": "free"}],
+        pricing_checked_at=date(2026, 10, 2),
+    )
+    meta = library_search_meta(design, library, has_comparisons=True)
+    assert meta["title"] == "Lion — Web Components & Lit UI library · TastefulKit"
+    assert meta["og_title"] == "Lion — Web Components & Lit UI library"
+    assert len(meta["title"]) <= 65
+    assert len(meta["description"]) <= 160
+    assert meta["description"].startswith("White-label Web Components")
+    assert meta["description"].endswith("For Web Components, Lit. Free (checked Oct 2026).")
+    assert len(meta["description"].split(" For Web Components")[0]) >= 100
+
+    agnostic = SimpleNamespace(
+        frameworks=["Framework agnostic"], pricing=[], pricing_checked_at=None
+    )
+    short = SimpleNamespace(
+        title="Muuri", description="Responsive, sortable and filterable layouts."
+    )
+    meta = library_search_meta(short, agnostic)
+    assert meta["title"] == "Muuri — Framework-agnostic UI library · TastefulKit"
+    assert meta["description"] == (
+        "Responsive, sortable and filterable layouts. Framework-agnostic. Landing page screenshot."
+    )
+    assert "Free" not in meta["description"] and "Paid" not in meta["description"]
+
+    mixed = SimpleNamespace(
+        frameworks=[],
+        pricing=[{"billing": "free"}, {"billing": "one_time", "amount": "49.00"}],
+        pricing_checked_at=None,
+    )
+    meta = library_search_meta(short, mixed)
+    assert meta["title"] == "Muuri — UI library · TastefulKit"
+    assert "Free and paid plans." in meta["description"]
+
+
+def test_library_detail_renders_search_meta(client, admin_key, qdrant_store):
+    assert submission(client, admin_key).status_code == 201
+    design = Design.objects.get()
+    html = client.get(design.get_absolute_url()).content.decode()
+    assert f"<title>{design.title} — React UI library · TastefulKit</title>" in html
+    assert f'<meta property="og:title" content="{design.title} — React UI library">' in html
+    assert "For React. Paid plans (checked Sep 2026). Landing page screenshot." in html
+
+
+def test_library_search_meta_falls_back_when_frameworks_make_title_too_long():
+    from types import SimpleNamespace
+
+    from apps.catalogue.libraries import library_search_meta
+
+    design = SimpleNamespace(title="Carbon Components Svelte", description="IBM Carbon for Svelte.")
+    library = SimpleNamespace(
+        frameworks=["Svelte", "SvelteKit", "Carbon Design System"],
+        pricing=[],
+        pricing_checked_at=None,
+    )
+    assert library_search_meta(design, library)["title"] == (
+        "Carbon Components Svelte — Svelte UI library · TastefulKit"
+    )
