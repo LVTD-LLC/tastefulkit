@@ -55,7 +55,7 @@ A design skill gives an agent instructions for doing a task. A visual reference 
 
 Start with the gap in your workflow:
 
-- **The agent needs a review method:** browse [AI skills for design](/ai-skills/). Read each skill's source, usage notes, and compatibility before installing it. A skill listing is not a guarantee that its instructions fit your project.
+- **The agent needs a review method:** browse [AI skills for design](/ai-skills/). Read each skill's source, usage notes, and compatibility before installing it. A skill listing is not a guarantee that its instructions fit your project. To narrow the choice, see [the most-installed Claude design skills, compared by job](/blog/claude-design-skills/).
 - **The visual direction is unclear:** [explore design references](/explore/) and give each selected example one job. Inspect the screenshot instead of relying only on a description.
 - **You need components to implement the direction:** compare [UI libraries](/ui-libraries/) against your existing framework, styling conventions, and the components you actually need. Keep the current library if it already does the job.
 
