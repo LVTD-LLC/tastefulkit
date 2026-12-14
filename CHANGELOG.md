@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+
+- Publish a guide to Claude design skills that matches Anthropic's frontend-design, Impeccable, UI UX Pro Max, Vercel's Web Design Guidelines and other skills to the job they do, with catalogue install counts and their check dates, install commands checked against each upstream source, and pairings for building and reviewing. Link it from the AI skills directory, every AI skill page and the design references guide.
+
 ## 2026-12-13
 
 - UI library pages now tell search results which framework the library is for: titles name up to two framework labels (for example "Lion — Web Components & Lit UI library"), and descriptions add the frameworks, whether confirmed pricing is free or paid with its check date, and what the page shows.
