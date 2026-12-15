@@ -11,6 +11,7 @@ from apps.catalogue.navigation import discovery_navigation
 from apps.catalogue.services import clean_search_text
 
 SKILL_SORTS = {"name": "Name", "stars": "Most GitHub stars", "installs": "Most skills.sh installs"}
+RELATED_SKILL_LIMIT = 6
 
 
 def skill_results(query="", sort="name"):
@@ -27,6 +28,36 @@ def skill_results(query="", sort="name"):
     if field:
         return items.order_by(F(field).desc(nulls_last=True), "name", "id")
     return items.order_by("name", "id")
+
+
+def _tag_keys(tags):
+    clean = (tag.strip() for tag in tags or [] if isinstance(tag, str))
+    return {tag.casefold(): tag for tag in clean if tag}
+
+
+def related_skills(skill, limit=RELATED_SKILL_LIMIT):
+    """Published skills sharing tags: most shared tags, then installs, stars and name."""
+    own = _tag_keys(skill.tags)
+    if not own:
+        return []
+    scored = []
+    for other in AISkill.objects.filter(published=True).exclude(pk=skill.pk):
+        shared = [own[key] for key in sorted(own.keys() & _tag_keys(other.tags).keys())]
+        if not shared:
+            continue
+        installs, stars = other.skills_sh_installs, other.github_stars
+        rank = (
+            -len(shared),
+            installs is None,
+            -(installs or 0),
+            stars is None,
+            -(stars or 0),
+            other.name.casefold(),
+            str(other.pk),
+        )
+        scored.append((rank, {"skill": other, "shared_tags": shared}))
+    scored.sort(key=lambda entry: entry[0])
+    return [item for _, item in scored[:limit]]
 
 
 def serialize_skill(skill):
@@ -83,6 +114,7 @@ def detail(request, pk):
         "catalogue/ai_skill_detail.html",
         {
             "skill": skill,
+            "related_skills": related_skills(skill),
             "canonical_url": settings.SITE_URL.rstrip("/") + skill.get_absolute_url(),
         },
     )

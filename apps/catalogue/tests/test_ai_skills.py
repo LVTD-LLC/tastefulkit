@@ -250,3 +250,45 @@ def test_skill_metric_sorting_search_and_unknowns(client, user):
         )
     response = client.get("/ai-skills/?q=design&sort=stars")
     assert b"sort=stars&page=2" in response.content
+
+
+def test_related_skills_rank_shared_tags_then_installs(client, user):
+    from apps.catalogue.models import AISkill
+    from apps.catalogue.skills import related_skills
+
+    def make(name, tags, installs=None, published=True):
+        return AISkill.objects.create(
+            name=name,
+            source_url=f"https://example.com/related/{name}",
+            description=f"{name} description",
+            tags=tags,
+            skills_sh_installs=installs,
+            published=published,
+            submitted_by=user,
+        )
+
+    base = make("Base", ["Typography", "motion", "ux"])
+    make("Two shared", ["typography", "motion"], installs=1)
+    make("One popular", ["ux"], installs=500)
+    make("One unknown", ["motion"])
+    make("One less popular", ["typography"], installs=10)
+    make("Unrelated", ["color"], installs=9999)
+    make("Hidden", ["typography", "motion", "ux"], installs=9999, published=False)
+    lonely = make("Lonely", [])
+
+    related = related_skills(base)
+    assert [item["skill"].name for item in related] == [
+        "Two shared",
+        "One popular",
+        "One less popular",
+        "One unknown",
+    ]
+    assert related[0]["shared_tags"] == ["motion", "Typography"]
+    assert len(related_skills(base, limit=2)) == 2
+    assert related_skills(lonely) == []
+
+    html = client.get(base.get_absolute_url()).content.decode()
+    assert "Similar AI skills" in html
+    assert related[0]["skill"].get_absolute_url() in html
+    assert "Hidden" not in html and "Unrelated" not in html
+    assert "Similar AI skills" not in client.get(lonely.get_absolute_url()).content.decode()
