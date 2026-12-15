@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15
+
+- Each AI skill page now lists up to six similar skills that share its tags, with the shared tags shown. Skills with more shared tags come first; ties go to the most skills.sh installs. Unpublished skills are never listed.
+
 ## 2026-12-14
 
 - Publish a guide to Claude design skills that matches Anthropic's frontend-design, Impeccable, UI UX Pro Max, Vercel's Web Design Guidelines and other skills to the job they do, with catalogue install counts and their check dates, install commands checked against each upstream source, and pairings for building and reviewing. Link it from the AI skills directory, every AI skill page and the design references guide.
