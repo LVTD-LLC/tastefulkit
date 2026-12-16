@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16
+
+- Publish a Taste Skill guide covering what version 2.5.1 (`design-taste-frontend`) does now that the three-dial versions moved to taste-skill-classics: install routes and requirements checked against the upstream README, SKILL.md and changelog on December 16, a version timeline, the rules it enforces and when Anthropic's frontend-design, Impeccable or UI UX Pro Max fits better. Link it from the AI skills directory and the Claude design skills guide.
+
 ## 2026-12-15
 
 - Each AI skill page now lists up to six similar skills that share its tags, with the shared tags shown. Skills with more shared tags come first; ties go to the most skills.sh installs. Unpublished skills are never listed.

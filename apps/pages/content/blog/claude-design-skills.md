@@ -153,4 +153,4 @@ Give the agent a few real references, each with one job: "use this for the headl
 
 ## Popular skills not covered here
 
-Taste Skill (`Leonxlnx/taste-skill`, about 129,000 GitHub stars on December 14, 2026) is widely searched but is not yet in the TastefulKit catalogue, so it has no checked install count and we have not reviewed its instructions. The catalogue holds more than 300 other design skills, including typography, color, layout and mobile-platform skills. [Browse the full AI skills catalogue](/ai-skills/) and sort by installs or stars.
+Taste Skill (`Leonxlnx/taste-skill`, about 129,000 GitHub stars on December 14, 2026) is widely searched but is not yet in the TastefulKit catalogue, so it has no checked catalogue install count. It builds company websites from a starter kit and checks them in headless Chrome; our [Taste Skill guide](/blog/taste-skill/) covers what version 2.5 does, how to install it and when another skill fits better. The catalogue holds more than 300 other design skills, including typography, color, layout and mobile-platform skills. [Browse the full AI skills catalogue](/ai-skills/) and sort by installs or stars.
