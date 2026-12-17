@@ -9,6 +9,7 @@ from uuid import UUID
 
 from django.core import signing
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from apps.catalogue.models import (
@@ -17,6 +18,7 @@ from apps.catalogue.models import (
     ArenaState,
     Design,
     DesignRating,
+    ProjectBrief,
     SavedDesign,
     TasteProfile,
 )
@@ -181,6 +183,9 @@ def submit_comparison(user, token, choice):
 def reset_taste(user):
     lock_arena()
     profile, _ = TasteProfile.objects.get_or_create(user=user)
+    ProjectBrief.objects.filter(owner=user, share_mcp=True).update(
+        share_mcp=False, revision=F("revision") + 1
+    )
     profile.generation += 1
     profile.reset_at = timezone.now()
     profile.save(update_fields=["generation", "reset_at"])

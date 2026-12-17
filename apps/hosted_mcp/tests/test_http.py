@@ -639,3 +639,90 @@ def test_page_section_search(http, design, client):
     design.save()
     assert data(http, tool)["total"] == 0
     assert design.title.encode() not in client.get(url).content
+
+
+def test_private_project_briefs(http, user, design, client, django_user_model, settings):
+    from apps.catalogue.arena import reset_taste
+    from apps.catalogue.models import ProjectBrief, SavedDesign
+
+    settings.POSTHOG_API_KEY = "analytics-disabled-on-private-editor"
+    settings.SENTRY_BROWSER_DSN = "https://public@example.org/1"
+    other = django_user_model.objects.create_user(username="other", email="other@example.org")
+    mine = SavedDesign.objects.create(user=user, design=design)
+    theirs = SavedDesign.objects.create(user=other, design=design)
+    root = "/briefs/"
+    assert client.get(root).status_code == 302
+    client.force_login(user)
+    page = client.get(root, HTTP_ACCEPT="text/markdown")
+    assert page.status_code == 200 and page["Content-Type"].startswith("text/html")
+    assert "no-store" in page["Cache-Control"]
+    assert "thumb.jpg" in page.text
+    assert "analytics-disabled-on-private-editor" not in page.text
+    assert "sentry-config" not in page.text
+    assert root in client.get("/rankings/?mode=personal").text
+    fields = {
+        "project": "atlas",
+        "prefer": "Dense tables <test>",
+        "avoid": "Auto motion",
+        "pins": [mine.pk],
+        "version": "0",
+    }
+    for changes in (
+        {"pins": [theirs.pk]},
+        {"project": "invalid slug"},
+        {"prefer": "", "avoid": "", "pins": []},
+    ):
+        assert client.post(root, {**fields, **changes}).status_code == 200
+        assert not ProjectBrief.objects.exists()
+    created = client.post(root, fields)
+    assert created.status_code == 302
+    path = created.url
+    assert "Dense tables &lt;test&gt;" in client.get(path).text
+    assert client.post(root, fields).status_code == 200
+    assert ProjectBrief.objects.count() == 1
+    tool = "get_design_context"
+
+    def read(**kw):
+        return data(http, tool, task="pricing", project="atlas", **kw)
+
+    missing = read()
+    assert not missing["available"] and "Dense tables" not in str(missing)
+    assert data(http, tool, task="pricing", project="other") == missing
+    assert call(http, tool, task="pricing", project="Atlas!")["isError"]
+    assert call(http, tool, task="pricing", project="")["isError"]
+    shared = {**fields, "version": "1", "share_mcp": "on"}
+    assert client.post(path, shared).status_code == 302
+    context = read()
+    assert context["prefer"] == fields["prefer"] and context["avoid"] == fields["avoid"]
+    assert context["references"][0]["id"] == str(design.pk)
+    assert "evidence" not in context and "tag_signals" not in context
+    assert read(platform="mobile")["references"] == []
+    assert read(kind="dashboard")["references"] == []
+    assert "Dense tables" not in str(data(http, tool, task="pricing"))
+    assert data(http, tool, task="pricing", project="other") == missing
+    design.published = False
+    design.save()
+    assert read()["references"] == []
+    design.published = True
+    design.save()
+    client.force_login(other)
+    assert client.get(path).status_code == 404
+    assert client.post(path, shared).status_code == 404
+    assert "atlas" not in client.get(root).text
+    old = http.headers["Authorization"]
+    http.headers["Authorization"] = f"Bearer {other.profile.rotate_api_key()}"
+    assert read() == missing
+    http.headers["Authorization"] = old
+    mine.delete()
+    assert read()["references"] == []
+    reset_taste(user)
+    assert read() == missing
+    client.force_login(user)
+    assert "Dense tables" in client.get(path).text
+    stale = client.post(path, {**shared, "version": "2"})
+    assert stale.status_code == 200 and "Reload before editing" in stale.text
+    assert read() == missing
+    delete = {"action": "delete", "version": "3"}
+    assert client.post(path, delete).status_code == 200
+    assert client.post(path, {**delete, "confirm": "yes"}).status_code == 302
+    assert not ProjectBrief.objects.exists()

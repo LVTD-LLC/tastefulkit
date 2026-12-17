@@ -206,6 +206,8 @@ The additive ProductFlow migration contains no catalogue data.
 
 ## Hosted MCP
 
+Project briefs are private owner-only data. Keep browser analytics and replay off the editor. Only return opted-in, exact-key, owner-scoped briefs from MCP; never fall back to account signals on a project lookup. Reset revokes sharing.
+
 Connect a Streamable HTTP client to `https://tastefulkit.com/mcp/` with
 `Authorization: Bearer $TASTEFULKIT_API_KEY`. The key is the same personal key used
 by REST; there is no separate OAuth flow. See the [connection guide](https://tastefulkit.com/docs/api-reference/mcp/)

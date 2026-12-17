@@ -197,3 +197,11 @@ screen state. Switch to Screens to jump to a specific step and see the action
 and any alternative alongside the preview. Only complete reviewed journeys are
 shown. [Page sections](https://tastefulkit.com/flows/?view=sections) lets you compare
 individual heroes, navigation, calls to action, footers and auth forms independently.
+
+### Project briefs
+
+Open [Project briefs](https://tastefulkit.com/briefs/) from For you. Record what
+to prefer and avoid, and pin up to six saves per project. Briefs are private by
+default. Enable sharing individually to use `get_design_context(task="pricing",
+project="atlas")` in a trusted private session. Project mode excludes account-wide
+signals. Resetting taste switches sharing off without deleting briefs.

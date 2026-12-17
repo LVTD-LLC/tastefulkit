@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Add private project briefs with explicit preferences, avoidances and pinned saves. Opt in per brief to read it through hosted MCP; resetting taste switches sharing off.
+
 - Allow distinct screen states at the same URL with private, retry-safe submissions, per-screen moderation and validation against flow steps.
 
 - Browse reviewed product flows and screen states, jump between steps and reference pages, and search captured page sections in Explore or hosted MCP.
