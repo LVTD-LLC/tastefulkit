@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Add dedicated hosted MCP searches for UI libraries and AI design skills, with framework or agent filters, pricing or popularity timestamps, and no installation field.
+
 - Separate sign-in, registration, pricing, landing pages, libraries and dashboard tasks in search and personal context. Require functional evidence for workflow matches, diversify sources and trim weak semantic results.
 
 - Connect hosted MCP to personal Arena choices and saves. Get scoped, reset-aware evidence and visual previews with `get_design_context`, or browse your retained collection with `list_saved_designs`.

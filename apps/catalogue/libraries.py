@@ -170,9 +170,7 @@ def name_rank(items, query, sides):
     return Case(*whens, default=Value(2 * len(keys)), output_field=IntegerField())
 
 
-@never_cache
-def directory(request):
-    query = clean_search_text(request.GET.get("q", ""))
+def ranked_libraries(query):
     sides = comparison_sides(query)
     if sides:
         # A comparison names several libraries; show each side instead of
@@ -202,6 +200,13 @@ def directory(request):
             items = items.alias(framework_match=Q(ui_library__frameworks__iregex=label))
             ordering.append("-framework_match")
         items = items.order_by(*ordering, *Design._meta.ordering)
+    return items
+
+
+@never_cache
+def directory(request):
+    query = clean_search_text(request.GET.get("q", ""))
+    items = ranked_libraries(query)
     alternative = ""
     words = query.split()
     if "headless" in query.casefold().split() and any(

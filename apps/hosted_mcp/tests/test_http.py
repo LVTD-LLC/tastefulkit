@@ -90,6 +90,8 @@ def test_initialize_discovery_and_django_routes(http):
         "get_user_info",
         "get_design_context",
         "list_saved_designs",
+        "search_ui_libraries",
+        "search_ai_skills",
     }
     for tool in tools:
         assert not {"user_id", "profile_id", "api_key", "is_superuser"} & set(
@@ -233,7 +235,7 @@ def test_real_mcp_client_over_http(key, design):
 
             async def check():
                 async with Client(url, auth=key) as client:
-                    assert len(await client.list_tools()) == 7
+                    assert len(await client.list_tools()) == 9
                     result = await client.call_tool("get_design", {"design_id": str(design.pk)})
                     assert result.data["id"] == str(design.pk)
                     assert result.data["screenshot_url"]
@@ -435,3 +437,42 @@ def test_screen_intent_mcp_rest_and_context_agree(http, client, key, design):
         == data(http, "get_design_context", task="sign-in")["references"][0]["id"]
     )
     assert data(http, "search_designs", q="sign up")["total"] == 0
+
+
+def test_directory_tools_separate_published_metadata_from_instructions(http, user, design):
+    from apps.catalogue.models import AISkill, UILibrary
+
+    design.kind = Design.Kind.UI_LIBRARY
+    design.title = "Minimal UI"
+    design.save()
+    UILibrary.objects.create(
+        design=design, frameworks=["React Native"], pricing=[{"billing": "free"}]
+    )
+    skill = AISkill.objects.create(
+        name="Minimal critique",
+        source_url="https://example.com/critique",
+        submitted_by=user,
+        installation="private-installer-sentinel",
+        compatible_agents=["Codex"],
+        skills_sh_installs=123,
+    )
+    libraries = "search_ui_libraries"
+    skills = "search_ai_skills"
+    assert data(http, libraries, framework="React")["total"] == 0
+    result = data(http, libraries, q="minimal", framework="react native")
+    assert result["total"] == 1
+    assert result["items"][0]["billing"] == ["free"]
+    assert result["items"][0]["id"] == str(design.pk)
+    assert data(http, skills, agent="code")["total"] == 0
+    result = data(http, skills, q="minimal", agent="codex", sort="installs")
+    assert result["total"] == 1
+    assert result["items"][0]["installs"] == 123
+    assert "private-installer-sentinel" not in str(result)
+    assert call(http, skills, sort="arbitrary")["isError"]
+    user.is_superuser = True
+    user.save()
+    skill.published = False
+    skill.save()
+    design.published = False
+    design.save()
+    assert data(http, libraries)["total"] == data(http, skills)["total"] == 0

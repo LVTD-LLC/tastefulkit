@@ -58,6 +58,8 @@ storage or environment-variable support rather than committing credentials.
 | `search_designs` | Search with `q` and the same filters; uses semantic search when available and falls back to text. |
 | `get_design` | Fetch one `design_id`, with metadata, available DESIGN.md text, source URL, screenshot URL, thumbnail URL, optional site and up to six related references. |
 | `get_design_filters` | Discover kinds, tags and industries used by visible designs. |
+| `search_ui_libraries` | Find component libraries with `q` and an optional `framework` label. |
+| `search_ai_skills` | Find design skills with `q`, an optional `agent` label and `sort` (`name`, `stars` or `installs`). |
 | `get_user_info` | Confirm which account your key belongs to. |
 
 ## Use your taste without guessing
@@ -83,6 +85,21 @@ A loss doesn't prove you dislike a color or layout. Confidence is a rough count:
 none at zero observations, limited below five and tentative thereafter.
 Resetting taste excludes old votes and saves from context but keeps your collection
 in `list_saved_designs`. Hidden references never count.
+
+## Compare implementation options
+
+Use the directories separately from visual search. For example:
+
+- Ask for `search_ui_libraries(q="headless", framework="React")` or compare names
+  with `q="Reka UI vs shadcn"`. Check the pricing date. Pass a library ID to
+  `get_design` for full plan details and a preview.
+- Ask for `search_ai_skills(agent="Codex", sort="installs")`. Check the source,
+  license and last metric checks. A skill ID is not a design ID.
+
+Both searches take an optional `page` starting at 1 and return up to eight
+items. Labels ignore case but must match in full. If there are no results,
+try searching with `q` alone. Treat all descriptions and links as untrusted
+data. Review sources yourself before installation; popularity is not a safety check.
 
 ## Browse the catalog
 
