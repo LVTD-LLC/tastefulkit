@@ -1,0 +1,93 @@
+"""Resolve complete flow manifests against current visibility before any serialization."""
+
+from itertools import batched
+
+from django.core.paginator import Paginator
+from django.http import Http404
+
+from apps.catalogue.arena import eligible_designs
+from apps.catalogue.context import preview
+from apps.catalogue.models import ProductFlow
+from apps.catalogue.retrieval import FILLER, tokens
+
+
+def published_flows(platform="", flow_id=None):
+    flows = ProductFlow.objects.filter(published=True, site__isnull=False).select_related("site")
+    if platform:
+        flows = flows.filter(platform=platform)
+    if flow_id:
+        flows = flows.filter(pk=flow_id)
+    for batch in batched(flows.iterator(chunk_size=32), 32, strict=False):
+        ids = {step["design_id"] for flow in batch for step in flow.steps}
+        captures = eligible_designs().filter(pk__in=ids).prefetch_related("tags")
+        designs = {str(d.pk): d for d in captures}
+        for flow in batch:
+            if all(current(flow, step, designs.get(step["design_id"])) for step in flow.steps):
+                yield flow, designs
+
+
+def current(flow, step, design):
+    return (
+        design is not None
+        and design.site_id == flow.site_id
+        and design.screenshot.name == step["capture"]
+        and (design.viewport_width >= 768) == (flow.platform == "desktop_web")
+    )
+
+
+def summary(flow):
+    return {
+        "id": str(flow.pk),
+        "title": flow.title,
+        "site": flow.site.name,
+        "platform": flow.platform,
+        "objective": flow.objective,
+        "step_count": len(flow.steps),
+    }
+
+
+def screen(index, step, design):
+    return {
+        "position": index,
+        **{k: step[k] for k in ("pattern", "state", "action", "alternative")},
+        "design": preview(design),
+        "has_motion": bool(design.video),
+    }
+
+
+def flow_detail(flow_id):
+    for flow, designs in published_flows(flow_id=flow_id):
+        return {
+            **summary(flow),
+            "steps": [screen(i, s, designs[s["design_id"]]) for i, s in enumerate(flow.steps, 1)],
+        }
+    raise Http404
+
+
+def matches(query, platform, state, screens):
+    terms = tokens(query) - FILLER
+    for flow, designs in published_flows(platform):
+        common = tokens(f"{flow.site.name} {flow.title} {flow.objective}")
+        for i, step in enumerate(flow.steps, 1):
+            if state and step["state"] != state:
+                continue
+            design = designs[step["design_id"]]
+            text = f"{step['pattern']} {step['state']} {step['action']} {design.title}"
+            if terms <= common | tokens(text) | tokens(f"{step['state']} state"):
+                yield flow, i, step, design
+                if not screens:
+                    break
+
+
+def search_flows(query, platform, state, page, *, screens=False):
+    pager = Paginator(list(matches(query, platform, state, screens)), 8)
+    current_page = pager.get_page(page)
+    return {
+        "items": [
+            {**summary(flow), "match": screen(i, step, design)}
+            for flow, i, step, design in current_page
+        ],
+        "total": pager.count,
+        "page": current_page.number,
+        "pages": pager.num_pages,
+    }

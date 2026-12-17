@@ -1,6 +1,9 @@
+from django import forms
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html_join
 
-from apps.catalogue.models import AISkill, Design, SavedDesign, Site, Tag, UILibrary
+from apps.catalogue.models import AISkill, Design, ProductFlow, SavedDesign, Site, Tag, UILibrary
 
 
 @admin.register(Design)
@@ -89,3 +92,56 @@ class AISkillAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+class FlowModerationForm(forms.ModelForm):
+    reviewed_revision = forms.IntegerField(widget=forms.HiddenInput)
+
+    class Meta:
+        model = ProductFlow
+        fields = ["published"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial["reviewed_revision"] = self.instance.revision
+
+    def clean_reviewed_revision(self):
+        revision = self.cleaned_data["reviewed_revision"]
+        if revision != self.instance.revision:
+            raise forms.ValidationError("Flow changed. Reload and review the new revision.")
+        return revision
+
+
+@admin.register(ProductFlow)
+class ProductFlowAdmin(admin.ModelAdmin):
+    form = FlowModerationForm
+    list_display = ["title", "site", "platform", "revision", "published"]
+    list_filter = ["platform", "published"]
+    readonly_fields = [
+        field.name for field in ProductFlow._meta.fields if field.name != "published"
+    ] + ["review_links"]
+
+    @admin.display(description="Review each screen before publishing")
+    def review_links(self, obj):
+        return format_html_join(
+            " ",
+            '<a href="{}">{}. {} ({})</a>',
+            (
+                (
+                    reverse("design_detail", args=[step["design_id"]]),
+                    i,
+                    step["pattern"],
+                    step["state"],
+                )
+                for i, step in enumerate(obj.steps, 1)
+            ),
+        )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        ProductFlow.objects.filter(pk=obj.pk, revision=obj.revision).update(published=obj.published)

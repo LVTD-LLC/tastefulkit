@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Add reviewed product journeys and screen-state discovery via hosted MCP. Ordered flows require complete, visible captures and a moderated revision. No example flows are seeded.
+
 - Add dedicated hosted MCP searches for UI libraries and AI design skills, with framework or agent filters, pricing or popularity timestamps, and no installation field.
 
 - Separate sign-in, registration, pricing, landing pages, libraries and dashboard tasks in search and personal context. Require functional evidence for workflow matches, diversify sources and trim weak semantic results.
