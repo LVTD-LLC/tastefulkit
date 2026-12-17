@@ -9,15 +9,17 @@ from apps.catalogue.providers import public_url
 def prepare_site(data):
     if data is None:
         return None
-    parts = urlsplit(public_url(data["url"]))
+    return {"url": site_origin(urlsplit(public_url(data["url"]))), "name": data["name"]}
+
+
+def site_origin(parts):
     # One identity per origin. Paths/fragments never create separate companies.
     host = parts.hostname.lower()
     if ":" in host:
         host = f"[{host}]"
     if parts.port and parts.port != {"http": 80, "https": 443}[parts.scheme]:
         host = f"{host}:{parts.port}"
-    url = urlunsplit((parts.scheme.lower(), host, "/", "", ""))
-    return {"url": url, "name": data["name"]}
+    return urlunsplit((parts.scheme.lower(), host, "/", "", ""))
 
 
 def resolve_site(data):

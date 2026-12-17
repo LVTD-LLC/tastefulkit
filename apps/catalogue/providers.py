@@ -20,12 +20,17 @@ class RetryableProviderError(ValueError):
         self.retry_after = retry_after
 
 
-def public_url(value):
+def source_parts(value):
     parts = urlsplit(value.strip())
     if parts.scheme not in {"http", "https"} or not parts.hostname:
         raise ValueError("Use a complete public HTTP or HTTPS URL.")
     if parts.username or parts.password or parts.port not in {None, 80, 443}:
         raise ValueError("Credentials and non-standard ports are not allowed in source URLs.")
+    return parts
+
+
+def public_url(value):
+    parts = source_parts(value)
     try:
         addresses = socket.getaddrinfo(parts.hostname, parts.port or 443, type=socket.SOCK_STREAM)
     except (OSError, UnicodeError) as exc:

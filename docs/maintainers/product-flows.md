@@ -129,6 +129,28 @@ receipt = response.json()  # id + current published boolean
   different keys does not constitute a transition. Review for near-duplicates,
   missing actions and ordering manually as well.
 
+## Offline preflight before submission
+
+Use a local development checkout with local settings and no production credentials.
+Keep each **trusted** bundle outside the repo in a private directory with
+`payload.json` (final UTF-8 JSON after the update above, ≤128 KiB),
+`screen.png`, `thumb.png`, `DESIGN.md` and optional `motion.mp4` paired with
+motion_notes. Use regular files, not symlinks. Pass 1–24 directories in order:
+
+```sh
+DJANGO_SETTINGS_MODULE=tastefulkit.local_settings uv run --offline --no-sync python manage.py preflight_screens /private/01 /private/02
+```
+
+The command runs the screen schema, URL structure, guide, image and video
+validators without DNS, database access or upload. Multiple bundles must share
+site origin, platform and rights basis, with distinct keys and screenshot bytes.
+Success returns JSON with `offline: true` and ordered `digests` matching the
+server's normalized capture receipts. Keep them private for retry comparisons.
+On a nonzero exit, fix the indicated screen and rerun the entire set. No partial
+receipt list is emitted. This does **not** check DNS, existing keys, permissions,
+sensitive content, near-duplicates or actual transitions. Review manually;
+submission via the private API and moderation are still required.
+
 ## Incremental collection checklist
 
 Choose one missing task per run, verify the existing inventory first, and

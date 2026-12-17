@@ -432,3 +432,75 @@ def test_flow_checks_capture_evidence(client, admin_key, qdrant_store):
     results = search_flows("", "", "", 1, screens=True)
     assert all(item["source"] == "standalone" for item in results["items"])
     assert "Grow a team" not in str(results)
+
+
+def stage_screen(folder, files):
+    folder.mkdir()
+    (folder / "payload.json").write_text(files["payload"])
+    for field, name in (
+        ("design_md", "DESIGN.md"),
+        ("screenshot", "screen.png"),
+        ("thumbnail", "thumb.png"),
+    ):
+        (folder / name).write_bytes(files[field].read())
+        files[field].seek(0)
+    return folder
+
+
+def test_preflight_matches_moderated_receipt(
+    tmp_path, client, admin_key, qdrant_store, django_assert_num_queries
+):
+    from apps.catalogue.models import CaptureReceipt
+
+    files = state_files()
+    folder = stage_screen(tmp_path / "one", files)
+    second = state_files(capture={**CAPTURE, "key": "other", "state": "success"})
+    second["screenshot"] = image_file(height=500)
+    other = stage_screen(tmp_path / "two", second)
+    output = io.StringIO()
+    with django_assert_num_queries(0), patch("socket.getaddrinfo", side_effect=AssertionError):
+        call_command("preflight_screens", str(folder), str(other), stdout=output)
+    result = json.loads(output.getvalue())
+    assert result["offline"] is True
+    assert len(set(result["digests"])) == 2
+    for bundle_files, digest in zip([files, second], result["digests"], strict=True):
+        response = submit_screen(client, admin_key, bundle_files)
+        assert response.status_code == 201
+        assert CaptureReceipt.objects.get(design_id=response.json()["id"]).digest == digest
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({}, "repeated capture key"),
+        ({"capture": {**CAPTURE, "key": "different"}}, "repeated screenshot"),
+        ({"capture": {**CAPTURE, "platform": "ios"}}, "inconsistent"),
+        ({"capture": {**CAPTURE, "rights_basis": "licensed"}}, "inconsistent"),
+        ({"site": {**SITE, "url": "https://other.example.com"}}, "inconsistent"),
+        ({"source_url": "https://private:secret@example.com/"}, "payload.json"),
+        ({"viewport_width": 400}, "screen.png"),
+        ({"motion_notes": "private"}, "motion.mp4"),
+        ({"capture": {**CAPTURE, "state": "private"}}, "capture"),
+    ],
+)
+def test_preflight_rejects_bad_sequences(tmp_path, changes, message):
+    first = stage_screen(tmp_path / "one", state_files())
+    second = stage_screen(tmp_path / "two", state_files(**changes))
+    output = io.StringIO()
+    with pytest.raises(CommandError, match="Screen 2:.*" + message) as error:
+        call_command("preflight_screens", str(first), str(second), stdout=output)
+    assert "private" not in str(error.value)
+    assert not output.getvalue()
+
+
+@pytest.mark.parametrize(
+    "name", ["payload.json", "screen.png", "thumb.png", "DESIGN.md", "motion.mp4"]
+)
+def test_preflight_bad_files(tmp_path, name):
+    folder = stage_screen(
+        tmp_path / "one", state_files(motion_notes="Demo" if name == "motion.mp4" else "")
+    )
+    (folder / name).write_bytes(b"private")
+    with pytest.raises(CommandError, match=name) as error:
+        call_command("preflight_screens", str(folder))
+    assert "private" not in str(error.value)
