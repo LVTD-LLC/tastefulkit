@@ -77,6 +77,17 @@
                         </a>
                         <h2><a href="{% url 'design_detail' item.id %}">{{ item.title }}</a></h2>
                         <p>{{ item.section }} · {{ item.width }}px</p>
+                    {% elif item.source == "standalone" %}
+                        <a class="design-preview" href="{{ item.url }}">
+                            <img src="{{ item.match.design.thumbnail_url }}"
+                                 alt="{{ item.match.design.title }}"
+                                 loading="lazy"
+                                 width="640"
+                                 height="480">
+                        </a>
+                        <div class="tk-tags"><span>{{ item.platform_label }}</span><span>{{ item.match.state|capfirst }}</span><span>Standalone</span></div>
+                        <h2><a href="{{ item.url }}">{{ item.site }} · {{ item.match.design.title }}</a></h2>
+                        <p>Individual screen · {{ item.match.design.width }}px</p>
                     {% else %}
                         <a class="design-preview"
                            href="{% url 'product_flow' item.id %}#step-{{ item.match.position }}">
@@ -100,6 +111,10 @@
                     {% elif view == "sections" %}
                         <h2>No page sections yet</h2>
                         <a href="{% url 'library' %}">Explore full pages →</a>
+                    {% elif view == "screens" %}
+                        <h2>No reviewed screens yet</h2>
+                        <p>For individual examples like sign-in forms and navigation, browse page sections.</p>
+                        <a href="?view=sections">Browse page sections →</a>
                     {% else %}
                         <h2>No reviewed flows yet</h2>
                         <p>Only complete journeys appear here. For individual examples like sign-in forms and navigation, browse page sections.</p>

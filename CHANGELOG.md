@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Find independently reviewed screen states in Explore and MCP before a full journey exists. Distinguish standalone results from steps and avoid duplicate standalone listings.
+
 - Check cited design choices against current task metadata, viewport and project pins with a private read-only MCP decision receipt. Flag missing preview checks separately.
 
 - Store private screenshot previews in project briefs. Mark regions and share only the notes and locally estimated colors you select, never image bytes, with MCP.

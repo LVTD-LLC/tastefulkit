@@ -381,6 +381,9 @@ def test_keyed_capture_validation_and_rollback(client, admin_key, qdrant_store):
 
 
 def test_flow_checks_capture_evidence(client, admin_key, qdrant_store):
+    from apps.catalogue.flows import search_flows
+    from apps.catalogue.models import ProductFlow
+
     def upload(key, state, height):
         files = state_files(capture={**CAPTURE, "key": key, "state": state})
         files["screenshot"] = image_file(height=height)
@@ -420,3 +423,12 @@ def test_flow_checks_capture_evidence(client, admin_key, qdrant_store):
     assert send(last, platform="ios").status_code == 422
     assert send(last, rights_basis="permission").status_code == 422
     assert send(last).status_code == 201
+    ProductFlow.objects.update(published=True)
+    results = search_flows("", "", "", 1, screens=True)
+    assert results["total"] == 3
+    assert [item["source"] for item in results["items"]] == ["flow", "flow", "standalone"]
+    assert {item["match"]["design"]["id"] for item in results["items"]} == {first, copy, last}
+    ProductFlow.objects.update(published=False)
+    results = search_flows("", "", "", 1, screens=True)
+    assert all(item["source"] == "standalone" for item in results["items"])
+    assert "Grow a team" not in str(results)

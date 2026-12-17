@@ -217,3 +217,6 @@ Use `review_design_decisions` before handoff to check reference IDs, distinguish
 task evidence from visual inspiration, and highlight missing preview checks.
 Project reviews require the current `brief_version`. The receipt is returned
 to your assistant, not saved or used as an automatic vote.
+
+In [Screens](https://tastefulkit.com/flows/?view=screens), standalone captures
+show a reviewed state without implying the steps before or after it.
