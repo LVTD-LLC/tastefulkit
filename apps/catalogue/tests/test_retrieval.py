@@ -272,3 +272,12 @@ def test_general_terms_dont_imply_actions():
         "Save changes",
     ):
         assert intent_for(term) is None
+
+
+def test_screen_terms_preserve_names_outside_column_mapping():
+    from apps.catalogue.flows import screen_terms
+    from apps.catalogue.retrieval import tokens
+
+    assert screen_terms(tokens("Map columns")) == screen_terms(tokens("Column mapping"))
+    assert screen_terms(tokens("Map")) == {"map"}
+    assert screen_terms(tokens("two columns")) == {"two", "columns"}

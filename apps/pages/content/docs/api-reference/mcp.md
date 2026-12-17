@@ -213,6 +213,13 @@ state and page (eight results per page). Platforms are `desktop_web`, `mobile_we
 `ios` and `android`. States are `default`, `empty`, `loading`, `error`, `success`,
 `confirmation` and `disabled`.
 
+Use flow search for a whole task. It checks the title and objective too,
+and previews the step with the most matching keywords. The preview may show
+only part of the task. Screen search checks the site, design title, tags,
+kind and state, plus the pattern and action for a flow step. For example,
+a flow about importing files may include a receipt, but searching screens
+for `upload` won't return the receipt just because the flow mentions uploads.
+
 Screens from published journeys appear first. Standalone results are individually
 reviewed captures, not inferred steps. When `source` is `standalone`, the outer
 ID and position are null and the link opens the design, not a journey.

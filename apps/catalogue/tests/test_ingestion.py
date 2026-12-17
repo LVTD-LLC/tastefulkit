@@ -426,6 +426,8 @@ def test_flow_checks_capture_evidence(client, admin_key, qdrant_store):
     ProductFlow.objects.update(published=True)
     results = search_flows("", "", "", 1, screens=True)
     assert results["total"] == 3
+    assert search_flows("minimal", "", "", 1, screens=True)["total"] == 3
+    assert search_flows("grow", "", "", 1, screens=True)["total"] == 0
     assert [item["source"] for item in results["items"]] == ["flow", "flow", "standalone"]
     assert {item["match"]["design"]["id"] for item in results["items"]} == {first, copy, last}
     ProductFlow.objects.update(published=False)

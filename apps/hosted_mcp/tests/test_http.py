@@ -512,7 +512,7 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     payload = {
         "key": "demo-invite",
         "title": "Invite a teammate",
-        "objective": "Grow a team",
+        "objective": "Grow a team and show a receipt",
         "platform": "desktop_web",
         "rights_basis": "owned",
         "steps": [
@@ -580,7 +580,16 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert data(http, find, q="mobile team invite")["total"] == 0
     assert data(http, find, q="team invite", state="empty")["total"] == 1
     assert data(http, find, platform="ios")["total"] == 0
-    assert data(http, "search_product_screens")["total"] == 2
+    screens = "search_product_screens"
+    assert data(http, screens)["total"] == 2
+    assert data(http, screens, q="grow")["total"] == 0
+    assert data(http, find, q="grow")["total"] == 1
+    assert data(http, find, q="receipt")["items"][0]["match"]["position"] == 2
+    assert data(http, find, q="receipt", state="empty")["items"][0]["match"]["position"] == 1
+    assert data(http, screens, q="team invite")["total"] == 1
+    assert data(http, screens, q="team invite", state="success")["total"] == 0
+    assert data(http, screens, q="Demo minimal")["items"][0]["match"]["position"] == 1
+    assert data(http, screens, q="dashboard")["items"][0]["match"]["position"] == 2
     assert (
         data(http, "search_product_screens", state="success")["items"][0]["match"]["position"] == 2
     )
