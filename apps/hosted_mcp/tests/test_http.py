@@ -571,6 +571,8 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert client.get(moderation).status_code == 200
     assert client.post(moderation, {"published": "on", "reviewed_revision": "1"}).status_code == 302
     assert submit().json() == {**receipt, "published": True}
+    assert data(http, find, q="desktop team invite")["total"] == 1
+    assert data(http, find, q="mobile team invite")["total"] == 0
     assert data(http, find, q="team invite", state="empty")["total"] == 1
     assert data(http, find, platform="ios")["total"] == 0
     assert data(http, "search_product_screens")["total"] == 2
@@ -625,6 +627,8 @@ def test_page_section_search(http, design, client):
     assert data(http, tool)["total"] == 0
     design.kind = Design.Kind.HERO
     design.save()
+    assert data(http, tool, q="desktop hero")["total"] == 1
+    assert data(http, tool, q="mobile hero")["total"] == 0
     result = data(http, tool, q="minimal hero section", kind="hero")
     assert result["total"] == 1
     assert result["items"][0]["id"] == str(design.pk)
@@ -902,6 +906,8 @@ def test_decision_review(http, user, design, django_user_model):
     def check(task="warm landing", decisions=None, **kw):
         return data(http, tool, task=task, decisions=decisions or [entry], **kw)
 
+    assert check("mobile landing")["needs_citation_review"] == [1]
+    assert check("desktop landing")["needs_citation_review"] == []
     result = check()
     row = result["decisions"][0]
     assert row["citation"] == "metadata_match"
@@ -977,6 +983,8 @@ def test_standalone_screen_visibility(http, client, design):
     )
     assert result["total"] == 1
     item = result["items"][0]
+    assert data(http, tool, q="desktop dashboard")["total"] == 1
+    assert data(http, tool, q="mobile dashboard")["total"] == 0
     assert item["source"] == "standalone" and item["id"] is None
     assert item["match"]["design"]["id"] == str(design.pk)
     assert item["match"]["position"] is None and "action" not in item["match"]

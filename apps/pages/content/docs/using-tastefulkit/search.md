@@ -28,6 +28,11 @@ another page isn't enough to count as a sign-in screen. For pricing, try
 Try `forgot password`, `password reset` or `2FA` in auth forms. Search for
 `mobile navigation` in navigation or `minimalist hero` in heroes.
 
+In specific screen searches, `mobile` requires a capture narrower than 768px.
+Use `desktop` for widths of 768px or more. A desktop screenshot that mentions
+a mobile menu in its description is not a mobile example. These terms also
+filter [screens, flows and sections](/flows/) by capture width.
+
 Dashboard searches distinguish `CSV import` from `CSV mapping` and `cancel plan`
 from `upgrade plan`. Try `invite teammate` to find team invitations.
 Specific searches such as `billing settings`, `CSV mapping` and `API key creation`
