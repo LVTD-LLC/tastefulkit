@@ -111,7 +111,7 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
         screenshot, viewport_width=None if data["selector"] else data["viewport_width"]
     )
     thumb = read_image(thumbnail, thumbnail=True)
-    clip, metadata = _prepare_motion(data, video, library)
+    clip, metadata = prepare_motion(data, video, library)
     data.update(metadata)
     receipt = (
         capture_defaults(payload, shot[0], thumb[0], data["design_markdown"], clip)
@@ -200,7 +200,7 @@ def _save_library(design, data):
         UILibrary.objects.update_or_create(design=design, defaults=data)
 
 
-def _prepare_motion(data, video, library):
+def prepare_motion(data, video, library):
     if bool(video) != bool(data["motion_notes"].strip()):
         raise ValueError("Video and non-empty motion_notes must be supplied together.")
     if library and video:
