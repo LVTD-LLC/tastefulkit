@@ -197,9 +197,10 @@ def search_product_flows(
 def search_product_screens(
     q: SearchText = "", platform: FlowPlatform = "", state: ScreenState = "", page: Page = 1
 ) -> dict:
-    """Find individual screens within published flows by keyword, platform and state.
+    """Find reviewed standalone screens and flow steps by keyword, platform and state.
 
-    Eight per page. Use the outer ID for get_product_flow and match.design.id for get_design.
+    Eight per page. Use match.design.id for get_design. Only source=flow has an outer ID
+    for get_product_flow. Never infer a sequence or actions from standalone results.
     """
     with authenticated_profile():
         return search_flows(q, platform, state, page, screens=True)

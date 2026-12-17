@@ -146,3 +146,9 @@ in owned or licensed disposable demos only:
 Keep a private per-run inventory of permission evidence, versioned keys, IDs,
 review decisions and genuine gaps. Do not mix platform variants or submit slides
 of the same screenshot. This checklist does not authorize collection or publication.
+
+Published, ready screen captures with a site can be found independently via
+the Screens tab and search_product_screens before a journey is approved.
+Only state and platform from the receipt are public. A matching flow step
+takes precedence over a duplicate standalone listing. Hiding a flow does not
+withdraw independently published screens; moderate each design separately.

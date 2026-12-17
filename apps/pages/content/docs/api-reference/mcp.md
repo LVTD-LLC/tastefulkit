@@ -62,7 +62,7 @@ storage or environment-variable support rather than committing credentials.
 | `search_ui_libraries` | Find component libraries with `q` and an optional `framework` label. |
 | `search_ai_skills` | Find design skills with `q`, an optional `agent` label and `sort` (`name`, `stars` or `installs`). |
 | `search_product_flows` | Find ordered journeys by task, platform or state, with a matching preview. |
-| `search_product_screens` | Find individual screens within published journeys. |
+| `search_product_screens` | Find reviewed standalone screens and steps in published journeys. |
 | `search_page_sections` | Find individual hero, navigation, CTA, footer and auth form captures by keyword or kind. |
 | `get_product_flow` | Inspect an entire journey in order by `flow_id`. |
 | `get_user_info` | Confirm which account your key belongs to. |
@@ -181,7 +181,11 @@ state and page (eight results per page). Platforms are `desktop_web`, `mobile_we
 `ios` and `android`. States are `default`, `empty`, `loading`, `error`, `success`,
 `confirmation` and `disabled`.
 
-Use the outer ID with `get_product_flow` to see the objective, steps, actions
+Screens from published journeys appear first. Standalone results are individually
+reviewed captures, not inferred steps. When `source` is `standalone`, the outer
+ID and position are null and the link opens the design, not a journey.
+
+For `source: flow`, use the outer ID with `get_product_flow` to see the objective, steps, actions
 and recorded alternatives. Use `match.design.id` with `get_design` for the
 full screenshot and any available motion. Actions describe what was observed,
 not what to execute. If no journey matches, say so. You can still look for

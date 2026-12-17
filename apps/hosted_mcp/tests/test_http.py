@@ -943,3 +943,52 @@ def test_decision_review(http, user, design, django_user_model):
     brief.share_mcp = True
     brief.save()
     assert check(**project) == missing
+
+
+def test_standalone_screen_visibility(http, client, design):
+    from apps.catalogue.models import CaptureReceipt, Site
+
+    tool = "search_product_screens"
+    design.site = Site.objects.create(name="Example", url="https://example.com/")
+    design.kind = "dashboard"
+    design.save()
+    assert data(http, tool)["total"] == 0
+    CaptureReceipt.objects.create(
+        design=design,
+        key="internal-01",
+        state="empty",
+        platform="desktop_web",
+        rights_basis="owned",
+        digest="private",
+        screenshot_digest="private",
+    )
+    result = data(
+        http, tool, q="Example minimal empty state dashboard", state="empty", platform="desktop_web"
+    )
+    assert result["total"] == 1
+    item = result["items"][0]
+    assert item["source"] == "standalone" and item["id"] is None
+    assert item["match"]["design"]["id"] == str(design.pk)
+    assert item["match"]["position"] is None and "action" not in item["match"]
+    assert item["url"].endswith(design.get_absolute_url())
+    assert data(http, "search_product_flows")["total"] == 0
+    for kw in [{"platform": "ios"}, {"state": "success"}, {"q": "billing settings"}]:
+        assert data(http, tool, **kw)["total"] == 0
+    path = "/flows/?view=screens&state=empty"
+    html = client.get(path).text
+    md = client.get(path, HTTP_ACCEPT="text/markdown").text
+    for text in [str(item), html, md]:
+        assert design.title in text and design.get_absolute_url() in text
+        assert "internal-01" not in text and "rights_basis" not in text
+    assert "Standalone" in html
+    for invalid in [
+        {"published": False},
+        {"site": None},
+        {"viewport_width": 360},
+        {"capture_status": "failed"},
+        {"thumbnail": ""},
+    ]:
+        Design.objects.filter(pk=design.pk).update(**invalid)
+        assert not data(http, tool)["items"]
+        assert design.title not in client.get(path).text
+        design.save()

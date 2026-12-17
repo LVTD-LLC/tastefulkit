@@ -86,14 +86,73 @@ def matches(query, platform, state, screens):
                     break
 
 
-def search_flows(query, platform, state, page, *, screens=False):
-    pager = Paginator(list(matches(query, platform, state, screens)), 8)
-    current_page = pager.get_page(page)
+def standalone(query, platform, state, included):
+    """Independently moderated screens, never inferred steps or draft manifest fields."""
+    candidates = (
+        eligible_designs()
+        .filter(receipt__isnull=False, site__isnull=False)
+        .select_related("site", "receipt")
+        .only(
+            "id",
+            "title",
+            "kind",
+            "thumbnail",
+            "viewport_width",
+            "video",
+            "site__name",
+            "receipt__state",
+            "receipt__platform",
+        )
+        .prefetch_related("tags")
+    )
+    if platform:
+        candidates = candidates.filter(receipt__platform=platform)
+    if state:
+        candidates = candidates.filter(receipt__state=state)
+    terms = tokens(query) - FILLER
+    for design in candidates.iterator(chunk_size=64):
+        if design.pk in included:
+            continue
+        receipt = design.receipt
+        if (design.viewport_width >= 768) != (receipt.platform == "desktop_web"):
+            continue
+        metadata = tokens(f"{design.site.name} {design.kind} {receipt.state}")
+        if terms <= metadata | labels(design) | tokens(f"{receipt.state} state"):
+            yield design
+
+
+def standalone_summary(design):
     return {
-        "items": [
-            {**summary(flow), "match": screen(i, step, design)}
-            for flow, i, step, design in current_page
-        ],
+        "source": "standalone",
+        "id": None,
+        "url": settings.SITE_URL.rstrip("/") + design.get_absolute_url(),
+        "site": design.site.name,
+        "platform": design.receipt.platform,
+        "match": {
+            "position": None,
+            "state": design.receipt.state,
+            "design": preview(design),
+            "has_motion": bool(design.video),
+        },
+    }
+
+
+def search_flows(query, platform, state, page, *, screens=False):
+    results = list(matches(query, platform, state, screens))
+    if screens:
+        included = {design.pk for _, _, _, design in results}
+        results.extend(standalone(query, platform, state, included))
+    pager = Paginator(results, 8)
+    current_page = pager.get_page(page)
+    items = []
+    for result in current_page:
+        if isinstance(result, Design):
+            items.append(standalone_summary(result))
+        else:
+            flow, i, step, design = result
+            items.append({"source": "flow", **summary(flow), "match": screen(i, step, design)})
+    return {
+        "items": items,
         "total": pager.count,
         "page": current_page.number,
         "pages": pager.num_pages,
@@ -132,7 +191,16 @@ def search_sections(query, kind, page):
     candidates = (
         eligible_designs()
         .filter(kind__in=SECTIONS)
-        .only("id", "title", "kind", "industry", "site__name", "viewport_width", "thumbnail")
+        .only(
+            "id",
+            "title",
+            "kind",
+            "industry",
+            "site__name",
+            "source_url",
+            "viewport_width",
+            "thumbnail",
+        )
         .select_related("site")
         .prefetch_related("tags")
     )
