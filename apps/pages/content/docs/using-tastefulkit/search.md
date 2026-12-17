@@ -25,6 +25,11 @@ the same task. Try `registration` for account creation. A link to sign in from
 another page isn't enough to count as a sign-in screen. For pricing, try
 `minimal pricing` in pricing pages. Remove `minimal` to see more options.
 
+Try `forgot password`, `password reset` or `2FA` in auth forms. Search for
+`mobile navigation` in navigation or `minimalist hero` in heroes.
+
+Dashboard searches distinguish `CSV import` from `CSV mapping` and `cancel plan`
+from `upgrade plan`. Try `invite teammate` to find team invitations.
 Specific searches such as `billing settings`, `CSV mapping` and `API key creation`
 look for dashboard examples with matching titles or tags. When coverage is missing,
 search returns no results rather than substituting a pricing page or a UI library.

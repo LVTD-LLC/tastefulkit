@@ -26,19 +26,53 @@ SCREENS = {
     "signup": Kind.AUTH_FORM,
     "pricing": Kind.PRICING,
     "landing": Kind.LANDING,
+    "hero": Kind.HERO,
+    "navigation": Kind.NAVIGATION,
+    "footer": Kind.FOOTER,
     "dashboard": Kind.DASHBOARD,
     "uilibrary": Kind.UI_LIBRARY,
 }
-WORKFLOWS = (
-    {"billing", "settings"},
-    {"apikey"},
-    {"apikey", "creation"},
-    {"csv", "mapping"},
-    {"emptystate"},
-    {"errorstate"},
-    {"invite", "team"},
-    {"cancel", "subscription"},
-)
+# Only normalize these variants for workflow detection and evidence. A brand
+# named Map, a flow state or a visual modifier must keep its literal meaning.
+VARIANTS = {
+    "map": "mapping",
+    "teammate": "team",
+    "teammates": "team",
+    "members": "member",
+    "methods": "method",
+    "deletion": "delete",
+    "cancellation": "cancel",
+    "manage": "settings",
+    "management": "settings",
+    "plan": "subscription",
+    "importing": "import",
+}
+WORKFLOWS = {
+    Kind.AUTH_FORM: (
+        {"forgot", "password"},
+        {"reset", "password"},
+        {"2fa"},
+        {"verify", "email"},
+    ),
+    Kind.DASHBOARD: (
+        {"billing", "settings"},
+        {"payment", "method"},
+        {"apikey"},
+        {"apikey", "creation"},
+        {"csv", "mapping"},
+        {"csv", "import"},
+        {"spreadsheet", "import"},
+        {"emptystate"},
+        {"errorstate"},
+        {"no", "results"},
+        {"invite", "team"},
+        {"invite", "member"},
+        {"cancel", "subscription"},
+        {"upgrade", "subscription"},
+        {"delete", "account"},
+        {"onboarding", "checklist"},
+    ),
+}
 FILLER = set("a an and the for in to my with build design create page ui screen form".split())
 
 
@@ -56,33 +90,65 @@ def labels(design):
     return result
 
 
+def workflow_terms(terms):
+    result = {VARIANTS.get(word, word) for word in terms}
+    if {"two", "factor"} <= result:
+        result = (result - {"two", "factor"}) | {"2fa"}
+    return result
+
+
 @dataclass(frozen=True)
 class Intent:
     kind: str
     markers: set[str]
     modifiers: set[str]
 
-    def matches(self, design, *, description=False):
+    def matches(self, design):
+        return bool(self.strength(design))
+
+    def strength(self, design, *, description=False):
+        """Description-only style evidence is a browsing fallback, not a citation."""
         if design.kind != self.kind:
-            return False
+            return 0
         fields = labels(design)
-        if not self.markers <= fields:
-            return False
-        if description and self.modifiers:
-            fields.update(tokens(design.description))
+        if not self.markers <= fields | workflow_terms(fields):
+            return 0
         fields.update(tokens(design.industry))
-        return self.modifiers <= fields
+        if self.modifiers <= fields:
+            return 2
+        if description and self.modifiers <= fields | tokens(design.description):
+            return 1
+        return 0
+
+    def ranked(self, candidates):
+        direct, incidental = [], []
+        for design in candidates:
+            strength = self.strength(design, description=True)
+            if strength:
+                (direct if strength == 2 else incidental).append(design)
+        return diverse(direct) + diverse(incidental)
 
 
 def intent_for(query):
     terms = tokens(query) - FILLER
-    markers = set().union(*(group for group in WORKFLOWS if group <= terms))
-    if markers:
-        return Intent(Kind.DASHBOARD, markers, terms - markers - {"dashboard"})
+    normalized = workflow_terms(terms)
+    for kind, groups in WORKFLOWS.items():
+        markers = set().union(*(group for group in groups if group <= normalized))
+        if markers:
+            modifiers = {word for word in terms if VARIANTS.get(word, word) not in markers}
+            if "2fa" in markers:
+                modifiers -= {"two", "factor"}
+            if kind == Kind.DASHBOARD:
+                modifiers.discard("dashboard")
+            return Intent(kind, markers, modifiers)
     for word, kind in SCREENS.items():
         if word in terms:
             required = {word} if kind == Kind.AUTH_FORM else set()
-            return Intent(kind, required, terms - {word})
+            if kind == Kind.AUTH_FORM:
+                required.update(terms & {"google", "github", "apple", "sso", "passwordless"})
+            if kind == Kind.PRICING:
+                required.update(terms & {"toggle"})
+            return Intent(kind, required, terms - {word} - required)
     return None
 
 

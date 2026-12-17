@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.catalogue.models import Design, Tag
 from apps.catalogue.providers import embed
-from apps.catalogue.retrieval import diverse, intent_for, related_ids
+from apps.catalogue.retrieval import intent_for, related_ids
 from apps.catalogue.vector_store import search_vectors
 
 
@@ -47,7 +47,7 @@ def search_designs(
     intent = intent_for(query)
     if intent:
         candidates = designs.filter(kind=intent.kind)
-        return diverse(d for d in candidates if intent.matches(d, description=True)), "text"
+        return intent.ranked(candidates), "text"
     return hybrid_search(designs, query)
 
 

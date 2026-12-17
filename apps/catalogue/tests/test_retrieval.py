@@ -26,6 +26,15 @@ def reference(user, kind, title, source="example.org"):
 @pytest.mark.parametrize(
     ("query", "title", "wrong"),
     [
+        ("invite teammate", "Team invitation", "Team list"),
+        ("manage billing", "Billing settings", "Billing history"),
+        ("payment method", "Payment methods", "Payment history"),
+        ("cancel plan", "Cancel subscription", "Upgrade subscription"),
+        ("delete account", "Account deletion", "Account settings"),
+        ("CSV import", "Import CSV", "Export CSV"),
+        ("CSV mapping", "Map CSV columns", "CSV upload"),
+        ("no results", "No search results", "Search results"),
+        ("onboarding checklist", "Onboarding checklist", "Team checklist"),
         ("billing settings", "Billing settings", "Billing plans"),
         ("API key creation", "Generate an API key", "API key list"),
         ("CSV mapping", "CSV column mapping", "CSV export"),
@@ -84,3 +93,42 @@ def test_related_results_drop_weak_and_distant_matches():
     assert related_ids([(1, 1), (2, 0.91), (3, 0.88), (4, 0.78)], {1}) == [2, 3]
     assert related_ids([(2, 0.65)], set()) == []
     assert len(related_ids([(i, 0.9) for i in range(100)], set())) == 48
+
+
+@pytest.mark.parametrize(
+    ("query", "kind", "title", "wrong"),
+    [
+        ("forgot password", "auth_form", "Forgot password", "Sign in"),
+        ("password reset", "auth_form", "Reset your password", "Create account"),
+        ("2FA verification", "auth_form", "Two-factor verification", "Verify email"),
+        ("two factor", "auth_form", "2FA code", "Email code"),
+        ("verify email", "auth_form", "Verify email", "Verify phone"),
+        ("mobile navigation", "navigation", "Mobile menu", "Desktop menu"),
+        ("minimalist hero", "hero", "Minimalist headline", "Dense headline"),
+        ("pricing toggle", "pricing_page", "Monthly yearly toggle", "Plans"),
+        ("sign in with Google", "auth_form", "Google login", "Google sign up"),
+    ],
+)
+def test_specific_screen_search(user, query, kind, title, wrong):
+    reference(user, "ui_library", title)
+    correct = reference(user, kind, title)
+    reference(user, kind, wrong)
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([correct], "text")
+        assert [r["id"] for r in design_context(user, query, "", "any", 3)["references"]] == [
+            str(correct.pk)
+        ]
+        embed.assert_not_called()
+
+
+def test_descriptions_cannot_supply_actions_or_outrank_direct_style_matches(user):
+    exact = reference(user, "pricing_page", "Minimal plans")
+    fallback = reference(user, "pricing_page", "Annual plans", "other.org")
+    fallback.description = "Minimal page without a toggle"
+    fallback.save()
+    assert search_designs("minimal pricing")[0] == [exact, fallback]
+    assert search_designs("pricing toggle")[0] == []
+    login = reference(user, "auth_form", "Email login")
+    login.description = "No Google option"
+    login.save()
+    assert search_designs("Google login")[0] == []
