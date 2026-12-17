@@ -514,3 +514,11 @@ or external services. Serve only to the session owner with no-store. Never
 include image URLs or bytes in MCP; require both capture and brief consent
 for the observation, region and approximate palette. Keep uploads out of
 analytics, Markdown, public indexing, ranking and inference.
+
+
+## Project feedback
+
+Catalogue 0016 adds optional keep/change directions to region notes. Never
+infer direction from text, votes or colors. Summarize only the items returned
+in the requested project scope. Receipts flag changes on shared, current pins
+without copying note prose; do not treat a flag as visual verification.

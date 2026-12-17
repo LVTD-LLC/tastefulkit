@@ -755,7 +755,12 @@ def test_pin_regions(http, user, design, client, django_user_model, settings):
     def read(project="atlas"):
         return data(http, "get_design_context", task="pricing", project=project)["references"][0]
 
-    for invalid in [{"region": "bogus"}, {"asset": "old"}, {"observation": "x" * 401}]:
+    for invalid in [
+        {"feedback": "keep:invalid"},
+        {"region": "bogus"},
+        {"asset": "old"},
+        {"observation": "x" * 401},
+    ]:
         assert client.post(path, {**fields, **invalid}).status_code == 200
         assert not PinNote.objects.exists()
     assert client.post(path, fields).status_code == 302
@@ -853,10 +858,15 @@ def test_private_screenshots(http, user, client, django_user_model, settings, mo
         return data(http, "get_design_context", task="pricing", project=project, **kwargs)
 
     assert not read()["capture_notes"]
-    note = {**fields, "version": 2, "region": "middle-left"}
+    note = {**fields, "version": 2, "region": "middle-left", "feedback": "keep:density"}
     assert client.post(edit, note).status_code == 302
     assert read()["capture_notes"] == [
-        {"region": "middle-left", "observation": fields["observation"], "palette": ["#ffffff"]}
+        {
+            "region": "middle-left",
+            "observation": fields["observation"],
+            "palette": ["#ffffff"],
+            "feedback": "keep:density",
+        }
     ]
     assert not read("other")["capture_notes"]
     assert not read(platform="desktop")["capture_notes"]
@@ -992,3 +1002,73 @@ def test_standalone_screen_visibility(http, client, design):
         assert not data(http, tool)["items"]
         assert design.title not in client.get(path).text
         design.save()
+
+
+def test_project_feedback(http, user, client, design):
+    from apps.catalogue.briefs import image_hash
+    from apps.catalogue.models import ProjectBrief, SavedDesign
+
+    pin = SavedDesign.objects.create(user=user, design=design)
+    brief = ProjectBrief.objects.create(owner=user, project="atlas", share_mcp=True)
+    brief.pins.add(pin)
+    brief.captures.create(
+        preview=b"private", observation="Keep row gaps", feedback="keep:spacing", share_mcp=True
+    )
+    brief.captures.create(preview=b"private", observation="Private", feedback="change:color")
+    path = f"/briefs/{brief.pk}/pins/{pin.pk}/"
+    client.force_login(user)
+    assert "Change · spacing" in client.get(path).text
+    fields = {
+        "version": 1,
+        "asset": image_hash(design),
+        "region": "top-left",
+        "feedback": "change:spacing",
+        "observation": "Reduce padding",
+    }
+    assert client.post(path, fields).status_code == 302
+
+    def context(**kwargs):
+        return data(http, "get_design_context", task="pricing", project="atlas", **kwargs)
+
+    def receipt(**kwargs):
+        return data(
+            http,
+            "review_design_decisions",
+            task="pricing",
+            decisions=[
+                {
+                    "design_id": str(design.pk),
+                    "choice": "Inset header",
+                    "basis": "style",
+                    "reason": "Hierarchy",
+                }
+            ],
+            **kwargs,
+        )
+
+    private = context()
+    assert private["feedback_by_trait"] == {
+        "spacing": {"keep": [{"capture_note": 1}], "change": [], "ask_owner": False}
+    }
+    project = {"project": "atlas", "brief_version": private["brief_version"]}
+    assert not receipt(**project)["revisit_with_owner"]
+    assert client.post(path, {**fields, "version": 2, "share_mcp": "on"}).status_code == 302
+    assert receipt(**project)["available"] is False
+    shared = context()
+    assert shared["feedback_by_trait"] == {
+        "spacing": {"keep": [{"capture_note": 1}], "change": [{"reference": 1}], "ask_owner": True}
+    }
+    assert not context(platform="mobile")["feedback_by_trait"]
+    project["brief_version"] = shared["brief_version"]
+    result = receipt(**project)
+    assert result["revisit_with_owner"] == [1]
+    assert result["decisions"][0]["owner_feedback"] == {
+        "feedback": "change:spacing",
+        "region": "top-left",
+    }
+    assert "Reduce padding" not in str(result)
+    assert not receipt()["revisit_with_owner"]
+    design.screenshot = "changed.jpg"
+    design.save()
+    assert not receipt(**project)["revisit_with_owner"]
+    assert context()["feedback_by_trait"] == private["feedback_by_trait"]

@@ -369,7 +369,7 @@
 .tk-brief-editor label, .tk-brief-editor legend { font-weight: 600; }
 .tk-brief-editor p { font-size: 14px; color: var(--tk-muted); margin-top: 8px; }
 .tk-brief-editor a { text-decoration: underline; }
-.tk-brief-editor input[type=text], .tk-brief-editor textarea { width: 100%; color: var(--tk-ink); background: var(--tk-bg); padding: 12px; margin-top: 8px; border: 1px solid var(--tk-muted); border-radius: 6px; }
+.tk-brief-editor select, .tk-brief-editor input[type=text], .tk-brief-editor textarea { width: 100%; color: var(--tk-ink); background: var(--tk-bg); padding: 12px; margin-top: 8px; border: 1px solid var(--tk-muted); border-radius: 6px; }
 .tk-brief-editor textarea:focus-visible { outline: 2px solid var(--tk-accent); outline-offset: 3px; }
 .tk-brief-editor .errorlist { color: var(--tk-accent); font-weight: 600; }
 .tk-brief-pins { max-height: 300px; overflow-y: auto; margin: 8px 0; padding: 8px; background: var(--tk-soft); border-radius: 6px; }

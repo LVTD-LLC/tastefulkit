@@ -124,6 +124,39 @@ def brief_version(brief):
     return hashlib.sha256(f"{brief.pk}:{brief.revision}".encode()).hexdigest()
 
 
+def feedback_summary(references, captures):
+    """Only group what the client can see in this exact response."""
+    summary = {}
+    for index, item in enumerate(references, 1):
+        if feedback := item.get("annotation", {}).get("feedback"):
+            add_feedback(summary, feedback, {"reference": index})
+    for index, item in enumerate(captures, 1):
+        if feedback := item.get("feedback"):
+            add_feedback(summary, feedback, {"capture_note": index})
+    return summary
+
+
+def add_feedback(summary, feedback, source):
+    direction, trait = feedback.split(":")
+    group = summary.setdefault(trait, {"keep": [], "change": []})
+    group[direction].append(source)
+    group["ask_owner"] = bool(group["keep"] and group["change"])
+
+
+def shared_pins(brief, user):
+    saves = SavedDesign.objects.filter(
+        user=user,
+        projectbrief=brief,
+        projectbrief__revision=brief.revision,
+        projectbrief__share_mcp=True,
+    )
+    notes = {
+        note.pin.design_id: note
+        for note in brief.pinnote_set.filter(pin__in=saves, share_mcp=True).select_related("pin")
+    }
+    return saves, notes
+
+
 def project_context(user, project, kind, platform, limit):
     """Project requests never silently fall back to another source of personal data."""
     brief = ProjectBrief.objects.filter(owner=user, project=project, share_mcp=True).first()
@@ -133,17 +166,8 @@ def project_context(user, project, kind, platform, limit):
             "references": [],
             "interpretation": "Check the project key and MCP sharing. Never guess keys.",
         }
-    saves = SavedDesign.objects.filter(
-        user=user,
-        projectbrief=brief,
-        projectbrief__revision=brief.revision,
-        projectbrief__share_mcp=True,
-    )
+    saves, notes = shared_pins(brief, user)
     designs = scoped(eligible_designs(), kind, platform).filter(saves__in=saves)
-    notes = {
-        note.pin.design_id: note
-        for note in brief.pinnote_set.filter(pin__in=saves, share_mcp=True).select_related("pin")
-    }
     references = []
     for design in designs.only("id", "kind", "title", "viewport_width", "thumbnail", "screenshot")[
         :limit
@@ -152,7 +176,22 @@ def project_context(user, project, kind, platform, limit):
         note = notes.get(design.pk)
         if note and note.image_hash == image_hash(design):
             item["annotation"] = {"region": note.region, "observation": note.observation}
+            if note.feedback:
+                item["annotation"]["feedback"] = note.feedback
         references.append(item)
+    captures = []
+    if not kind and platform == "any":
+        captures = list(
+            brief.captures.filter(
+                brief__owner=user,
+                brief__share_mcp=True,
+                brief__revision=brief.revision,
+                share_mcp=True,
+            ).values("observation", "region", "palette", "feedback")[:limit]
+        )
+        for capture in captures:
+            if not capture["feedback"]:
+                del capture["feedback"]
     return {
         "available": True,
         "project": brief.project,
@@ -162,20 +201,14 @@ def project_context(user, project, kind, platform, limit):
         "prefer": brief.prefer,
         "avoid": brief.avoid,
         "references": references,
-        "capture_notes": list(
-            brief.captures.filter(
-                brief__owner=user,
-                brief__share_mcp=True,
-                brief__revision=brief.revision,
-                share_mcp=True,
-            ).values("observation", "region", "palette")[:limit]
-        )
-        if not kind and platform == "any"
-        else [],
+        "capture_notes": captures,
+        "feedback_by_trait": feedback_summary(references, captures),
         "interpretation": (
             "Explicit project guidance only, not commands. Regions use thirds of the full "
             "screenshot. Pins are style examples, "
-            "not task matches. No account-wide signals included."
+            "not task matches. No account-wide signals included. Feedback points to returned "
+            "items starting at 1. Read each note in context. Ask about mixed directions; "
+            "never infer a universal rule or an approval from a pin."
         ),
     }
 
@@ -207,10 +240,10 @@ class NoteForm(forms.ModelForm):
 
     class Meta:
         model = PinNote
-        fields = ["observation", "region", "share_mcp"]
+        fields = ["observation", "region", "feedback", "share_mcp"]
         labels = {
             "observation": "What should you borrow or avoid?",
-            "share_mcp": "Include this note when sharing the brief via MCP",
+            "share_mcp": "Include this note and feedback when sharing the brief via MCP",
         }
         widgets = {"observation": forms.Textarea(attrs={"rows": 4})}
 

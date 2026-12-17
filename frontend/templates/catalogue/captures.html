@@ -38,6 +38,13 @@
                     {{ form.permission.errors }}
                 </div>
             {% endif %}
+            {% if capture %}
+                <div>
+                    {{ form.feedback.label_tag }} {{ form.feedback }}
+                    {{ form.feedback.errors }}
+                    <p>After reviewing a preview, mark one trait to keep or change in this region. Explain why in your note. This only applies to this project.</p>
+                </div>
+            {% endif %}
             <div>
                 {{ form.observation.label_tag }} {{ form.observation }}
                 {{ form.observation.errors }}

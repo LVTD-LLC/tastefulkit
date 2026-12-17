@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Mark a region’s spacing, density, color or other trait to keep or change. Shared project context groups explicit feedback by source and decision receipts flag pins to revisit.
+
 - Match account recovery, team invitations, subscription actions, CSV imports and page sections by screen type and evidence instead of returning unrelated semantic results.
 
 - Find independently reviewed screen states in Explore and MCP before a full journey exists. Distinguish standalone results from steps and avoid duplicate standalone listings.

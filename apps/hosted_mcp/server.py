@@ -257,6 +257,7 @@ def review_design_decisions(
     task checks metadata; style checks visibility only; project_pin checks current membership.
     Include preview_check only for actual observations. No screenshots are analyzed.
     For project work pass the exact project and brief_version from get_design_context.
+    Revisit flagged changes with the owner; a pin does not imply approval of every trait.
     Never send secrets. Ask the owner for feedback; this does not change preferences.
     """
     with authenticated_profile() as profile:
