@@ -205,3 +205,6 @@ to prefer and avoid, and pin up to six saves per project. Briefs are private by
 default. Enable sharing individually to use `get_design_context(task="pricing",
 project="atlas")` in a trusted private session. Project mode excludes account-wide
 signals. Resetting taste switches sharing off without deleting briefs.
+
+After saving, choose **Annotate** to attach a note to a whole pin or a region.
+Agents see it only when you share both the note and its project.

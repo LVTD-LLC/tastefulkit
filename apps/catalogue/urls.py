@@ -3,6 +3,7 @@ from django.urls import path
 from apps.catalogue import arena_views, briefs, flow_views, libraries, skills, social, views
 
 urlpatterns = [
+    path("briefs/<uuid:pk>/pins/<int:pin_id>/", briefs.annotate, name="pin_note"),
     path("briefs/", briefs.editor, name="project_briefs"),
     path("briefs/<uuid:pk>/", briefs.editor, name="project_brief"),
     path("flows/", flow_views.directory, name="product_flows"),

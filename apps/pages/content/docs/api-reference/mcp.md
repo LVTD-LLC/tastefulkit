@@ -102,6 +102,14 @@ brief returns no references. Removing a save unpins it. Delete the brief or
 disable sharing to stop future reads; clients may retain past responses.
 Resetting taste turns off sharing on all briefs without deleting them.
 
+After saving a brief, choose **Annotate** below the form. Select the whole
+screenshot or one of nine regions and write one observation per pin. For example,
+“Borrow the compact totals row, not its red text.” Only when both the note and
+brief are shared will the pin include an `annotation` with `observation` and
+`region` (such as `top-left`, the first third on both axes). A replaced screenshot
+hides the note from agents until you review it again. Unpinning deletes the note
+for that project. Removing the save deletes all its project notes.
+
 ### Interpreting account-wide signals
 
 Tag counts show saves and comparisons where only one design had that tag.

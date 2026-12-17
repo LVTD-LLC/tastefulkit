@@ -726,3 +726,63 @@ def test_private_project_briefs(http, user, design, client, django_user_model, s
     assert client.post(path, delete).status_code == 200
     assert client.post(path, {**delete, "confirm": "yes"}).status_code == 302
     assert not ProjectBrief.objects.exists()
+
+
+def test_pin_regions(http, user, design, client, django_user_model, settings):
+    from apps.catalogue.briefs import image_hash
+    from apps.catalogue.models import PinNote, ProjectBrief, SavedDesign
+
+    settings.POSTHOG_API_KEY = "disabled-here"
+    pin = SavedDesign.objects.create(user=user, design=design)
+    brief = ProjectBrief.objects.create(owner=user, project="atlas", share_mcp=True)
+    second = ProjectBrief.objects.create(owner=user, project="other", share_mcp=True)
+    brief.pins.add(pin)
+    second.pins.add(pin)
+    path = f"/briefs/{brief.pk}/pins/{pin.pk}/"
+    client.force_login(user)
+    page = client.get(path, HTTP_ACCEPT="text/markdown")
+    assert page.status_code == 200 and "no-store" in page["Cache-Control"]
+    assert page.text.count('name="region"') == 10 and "disabled-here" not in page.text
+    assert path in client.get(f"/briefs/{brief.pk}/").text
+    fields = {
+        "version": 1,
+        "asset": image_hash(design),
+        "observation": "Borrow <spacing>",
+        "region": "top-left",
+    }
+
+    def read(project="atlas"):
+        return data(http, "get_design_context", task="pricing", project=project)["references"][0]
+
+    for invalid in [{"region": "bogus"}, {"asset": "old"}, {"observation": "x" * 401}]:
+        assert client.post(path, {**fields, **invalid}).status_code == 200
+        assert not PinNote.objects.exists()
+    assert client.post(path, fields).status_code == 302
+    assert "annotation" not in read()
+    assert "Borrow &lt;spacing&gt;" in client.get(path).text
+    shared = {**fields, "share_mcp": "on"}
+    assert client.post(path, shared).status_code == 200
+    assert client.post(path, {**shared, "version": 2}).status_code == 302
+    assert read()["annotation"] == {"region": "top-left", "observation": fields["observation"]}
+    assert "annotation" not in read("other")
+    assert "Borrow" not in str(data(http, "get_design_context", task="pricing"))
+    client.force_login(django_user_model.objects.create_user(username="other"))
+    assert client.get(path).status_code == client.post(path, shared).status_code == 404
+    client.force_login(user)
+    design.screenshot = "new.jpg"
+    design.save()
+    assert "annotation" not in read()
+    assert "screenshot changed" in client.get(path).text
+    assert client.post(path, {**shared, "version": 3}).status_code == 200
+    updated = {**shared, "asset": image_hash(design)}
+    assert client.post(path, {**updated, "version": 3, "action": "delete"}).status_code == 302
+    assert not PinNote.objects.exists()
+    assert client.post(path, {**updated, "version": 4}).status_code == 302
+    unpin = {"project": "atlas", "version": 5, "prefer": "airy"}
+    assert client.post(f"/briefs/{brief.pk}/", unpin).status_code == 302
+    assert not PinNote.objects.exists()
+    assert client.get(path).status_code == 404
+    second_path = f"/briefs/{second.pk}/pins/{pin.pk}/"
+    assert client.post(second_path, updated).status_code == 302
+    pin.delete()
+    assert not PinNote.objects.exists()

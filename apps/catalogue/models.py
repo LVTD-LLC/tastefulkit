@@ -313,3 +313,22 @@ class ProjectBrief(models.Model):
 
     def __str__(self):
         return str(self.pk)
+
+
+class PinNote(models.Model):
+    """One optional region observation per saved reference per brief."""
+
+    brief = models.ForeignKey(ProjectBrief, on_delete=models.CASCADE)
+    pin = models.ForeignKey(SavedDesign, on_delete=models.CASCADE)
+    observation = models.TextField(max_length=400)
+    region = models.CharField(max_length=16)
+    image_hash = models.CharField(max_length=64)
+    share_mcp = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["brief", "pin"], name="unique_brief_pin_note")
+        ]
+
+    def __str__(self):
+        return str(self.pk)

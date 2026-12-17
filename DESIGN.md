@@ -401,3 +401,7 @@ with the existing warm palette and a visible email label. Stack the field/button
 on small screens. Explain weekly content, email confirmation and unsubscribe;
 never precheck consent or capture form contents in analytics. The shared component
 works without JavaScript and links to a dedicated recoverable validation/error page.
+
+Project notes use a keyboard-accessible radio grid over the uncropped screenshot.
+The whole-image option is the default. Keep the region labels accessible and
+show both per-note consent and current brief sharing status.

@@ -55,7 +55,7 @@
                         <p><a href="{% url 'library' %}">Save a visual reference in Explore</a> to pin it here.</p>
                     {% endfor %}
                 </div>
-                <p>Removing a save unpins it from every brief.</p>
+                <p>Save the brief to annotate pins. Unpinning deletes the note here. Removing a save deletes its notes across all briefs.</p>
             </fieldset>
             <div>
                 <label>{{ form.share_mcp }} {{ form.share_mcp.label }}</label>
@@ -67,6 +67,11 @@
             </div>
         </form>
         {% if editing %}
+            <nav class="tk-brief-editor" aria-label="Reference notes">
+                {% for pin in pinned %}
+                    <a href="{% url 'pin_note' editing pin.pk %}">Annotate {{ pin.design.title }} · {{ pin.design.viewport_width }}px</a>
+                {% endfor %}
+            </nav>
             <details class="tk-taste-reset">
                 <summary>Delete this brief</summary>
                 <form method="post">
