@@ -2,17 +2,23 @@
 
 from itertools import batched
 
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import Http404
+from django.urls import reverse
 
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.context import preview
-from apps.catalogue.models import ProductFlow
-from apps.catalogue.retrieval import FILLER, tokens
+from apps.catalogue.models import Design, ProductFlow
+from apps.catalogue.retrieval import FILLER, diverse, labels, tokens
 
 
-def published_flows(platform="", flow_id=None):
+def published_flows(platform="", flow_id=None, *, containing=None):
     flows = ProductFlow.objects.filter(published=True, site__isnull=False).select_related("site")
+    if containing:
+        flows = flows.filter(
+            site_id=containing.site_id, steps__contains=[{"design_id": str(containing.pk)}]
+        )
     if platform:
         flows = flows.filter(platform=platform)
     if flow_id:
@@ -38,6 +44,7 @@ def current(flow, step, design):
 def summary(flow):
     return {
         "id": str(flow.pk),
+        "url": settings.SITE_URL.rstrip("/") + reverse("product_flow", args=[flow.pk]),
         "title": flow.title,
         "site": flow.site.name,
         "platform": flow.platform,
@@ -87,6 +94,59 @@ def search_flows(query, platform, state, page, *, screens=False):
             {**summary(flow), "match": screen(i, step, design)}
             for flow, i, step, design in current_page
         ],
+        "total": pager.count,
+        "page": current_page.number,
+        "pages": pager.num_pages,
+    }
+
+
+def related_flows(design):
+    if not design.site_id:
+        return []
+    links = []
+    for flow, _ in published_flows(containing=design):
+        for i, step in enumerate(flow.steps, 1):
+            if step["design_id"] == str(design.pk):
+                links.append((flow, i))
+                break
+        if len(links) == 4:
+            break
+    return links
+
+
+SECTIONS = {
+    k.value: k.label
+    for k in (
+        Design.Kind.HERO,
+        Design.Kind.CTA,
+        Design.Kind.NAVIGATION,
+        Design.Kind.FOOTER,
+        Design.Kind.AUTH_FORM,
+    )
+}
+
+
+def search_sections(query, kind, page):
+    """Match only prepared section captures; no inferred crops or external inference."""
+    terms = tokens(query) - FILLER - {"sections", "section"}
+    candidates = (
+        eligible_designs()
+        .filter(kind__in=SECTIONS)
+        .only("id", "title", "kind", "industry", "site__name", "viewport_width", "thumbnail")
+        .select_related("site")
+        .prefetch_related("tags")
+    )
+    if kind:
+        candidates = candidates.filter(kind=kind)
+
+    def matches_section(d):
+        metadata = f"{d.kind} {SECTIONS[d.kind]} {d.industry} {d.site.name if d.site else ''}"
+        return terms <= labels(d) | tokens(metadata)
+
+    pager = Paginator(diverse(d for d in candidates if matches_section(d)), 12)
+    current_page = pager.get_page(page)
+    return {
+        "items": [{**preview(d), "section": SECTIONS[d.kind]} for d in current_page],
         "total": pager.count,
         "page": current_page.number,
         "pages": pager.num_pages,

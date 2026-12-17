@@ -7,6 +7,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from apps.catalogue.arena import ranked_designs
+from apps.catalogue.flows import related_flows
 from apps.catalogue.models import Design, SavedDesign, Tag
 from apps.catalogue.navigation import DIRECTORY_ROUTES, discovery_navigation, selected_kind
 from apps.catalogue.services import related_designs, search_designs, visible_designs
@@ -86,6 +87,7 @@ def detail(request, pk):
         "catalogue/detail.html",
         {
             "design": design,
+            "related_flows": related_flows(design),
             "related_designs": related_designs(design)[:6],
             "is_saved": request.user.is_authenticated
             and SavedDesign.objects.filter(user=request.user, design=design).exists(),

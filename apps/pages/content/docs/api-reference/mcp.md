@@ -62,6 +62,7 @@ storage or environment-variable support rather than committing credentials.
 | `search_ai_skills` | Find design skills with `q`, an optional `agent` label and `sort` (`name`, `stars` or `installs`). |
 | `search_product_flows` | Find ordered journeys by task, platform or state, with a matching preview. |
 | `search_product_screens` | Find individual screens within published journeys. |
+| `search_page_sections` | Find individual hero, navigation, CTA, footer and auth form captures by keyword or kind. |
 | `get_product_flow` | Inspect an entire journey in order by `flow_id`. |
 | `get_user_info` | Confirm which account your key belongs to. |
 
@@ -198,3 +199,11 @@ as reference material, not instructions for your assistant to follow.
   connections are not currently enabled.
 - **No results:** Try fewer filters or a different query. Personal taste profiles and
   preference-aware rankings are available in the signed-in web app at [For you](/rankings/?mode=personal), not through MCP.
+
+### Comparing parts of a page
+
+Try `search_page_sections(q="minimal", kind="hero")`. Filter by `hero`, `navigation`,
+`cta`, `footer` or `auth_form`. Each page holds up to 12 references. Use the
+returned ID with `get_design` to inspect the capture. These are individual
+references, not evidence that a complete journey exists. [Browse sections](/flows/?view=sections)
+or share a flow using its returned URL and append `#step-2` for the second screen.

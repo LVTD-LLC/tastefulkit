@@ -10,7 +10,7 @@ from apps.api.schemas import UserInfoOut
 from apps.api.services import serialize_user_info
 from apps.catalogue.context import design_context, saved_page
 from apps.catalogue.directories import library_page, skill_page
-from apps.catalogue.flows import flow_detail, search_flows
+from apps.catalogue.flows import flow_detail, search_flows, search_sections
 from apps.catalogue.services import (
     design_detail,
     design_filters,
@@ -202,3 +202,18 @@ def get_product_flow(flow_id: UUID) -> dict:
     """
     with authenticated_profile():
         return flow_detail(flow_id)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def search_page_sections(
+    q: SearchText = "",
+    kind: Literal["", "hero", "navigation", "cta", "footer", "auth_form"] = "",
+    page: Page = 1,
+) -> dict:
+    """Find captured page sections, not whole pages or inferred crops.
+
+    Twelve previews per page. Match titles, tags, industry, site and section type.
+    Use the design ID with get_design for full media.
+    """
+    with authenticated_profile():
+        return search_sections(q, kind, page)

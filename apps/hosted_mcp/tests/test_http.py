@@ -95,6 +95,7 @@ def test_initialize_discovery_and_django_routes(http):
         "search_product_flows",
         "search_product_screens",
         "get_product_flow",
+        "search_page_sections",
     }
     for tool in tools:
         assert not {"user_id", "profile_id", "api_key", "is_superuser"} & set(
@@ -556,6 +557,9 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     find = "search_product_flows"
     read = "get_product_flow"
     flow_id = receipt["id"]
+    path_detail = f"/flows/{flow_id}/"
+    assert client.get(path_detail).status_code == 404
+    assert b"No reviewed flows yet" in client.get("/flows/").content
     assert data(http, find)["total"] == 0
     assert call(http, read, flow_id=flow_id)["isError"]
     client.force_login(user)
@@ -573,6 +577,21 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert [s["design"]["id"] for s in result["steps"]] == [str(design.pk), str(end.pk)]
     assert result["steps"][1]["alternative"] == "Invite another person"
     assert "capture" not in str(result) and "rights_basis" not in result
+    client.logout()
+    assert result["url"].endswith(path_detail)
+    detail = client.get(path_detail)
+    assert detail.status_code == 200 and "no-store" in detail["Cache-Control"]
+    assert detail.content.index(b"Open invitation") < detail.content.index(b"Invite another person")
+    assert b"rights_basis" not in detail.content
+    assert b"Invite another person" in client.get(path_detail, HTTP_ACCEPT="text/markdown").content
+    anchor = f"{path_detail}#step-2".encode()
+    assert anchor in client.get(f"/designs/{end.pk}/").content
+    listing = client.get("/flows/?view=screens&state=success&platform=desktop_web")
+    assert anchor in listing.content and b"Open invitation" not in listing.content
+    assert b"No matches" in client.get("/flows/?platform=ios").content
+    assert b"Invite a teammate" in client.get("/flows/?q=team+invite").content
+    assert client.post("/flows/").status_code == 405
+    client.force_login(user)
     for changes in (
         {"published": False},
         {"screenshot": "new.jpg"},
@@ -583,6 +602,9 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
         assert data(http, find)["total"] == 0
         assert data(http, "search_product_screens")["total"] == 0
         assert call(http, read, flow_id=flow_id)["isError"]
+        assert client.get(path_detail).status_code == 404
+        assert b"Invite a teammate" not in client.get("/flows/").content
+        assert path_detail.encode() not in client.get(f"/designs/{design.pk}/").content
         end.save()
     changed = submit(title="New", expected_revision=1)
     assert changed.status_code == 200
@@ -592,3 +614,25 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert client.post(moderation, {"published": "on", "reviewed_revision": "1"}).status_code == 200
     assert ProductFlow.objects.count() == 1
     assert data(http, find)["total"] == 0
+
+
+def test_page_section_search(http, design, client):
+    tool = "search_page_sections"
+    assert data(http, tool)["total"] == 0
+    design.kind = Design.Kind.HERO
+    design.save()
+    result = data(http, tool, q="minimal hero section", kind="hero")
+    assert result["total"] == 1
+    assert result["items"][0]["id"] == str(design.pk)
+    assert result["items"][0]["thumbnail_url"].endswith("thumb.jpg")
+    assert data(http, tool, kind="footer")["total"] == 0
+    assert call(http, tool, kind="landing_page")["isError"]
+    assert data(http, tool, q="billing settings")["total"] == 0
+    url = "/flows/?view=sections&kind=hero&q=minimal"
+    assert design.title.encode() in client.get(url).content
+    md = client.get(url, HTTP_ACCEPT="text/markdown")
+    assert md["Content-Type"].startswith("text/markdown") and design.title.encode() in md.content
+    design.published = False
+    design.save()
+    assert data(http, tool)["total"] == 0
+    assert design.title.encode() not in client.get(url).content

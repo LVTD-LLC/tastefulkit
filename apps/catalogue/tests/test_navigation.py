@@ -64,6 +64,9 @@ def test_directory_navigation_and_default_explore(client, user, components):
     assert b'aria-label="Content types"' in response.content
     assert b"/arena/?kind=ui_library" not in response.content
     assert b"/ai-skills/" in response.content
+    assert b'href="/flows/"' in response.content
+    assert b"/arena/?kind=landing_page" in client.get("/flows/").content
+    assert b"/flows/" not in client.get("/arena/").content
     client.force_login(user)
     response = client.get("/explore/")
     assert all(d.kind == "landing_page" for d in response.context["page"])

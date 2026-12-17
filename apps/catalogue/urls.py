@@ -1,8 +1,10 @@
 from django.urls import path
 
-from apps.catalogue import arena_views, libraries, skills, social, views
+from apps.catalogue import arena_views, flow_views, libraries, skills, social, views
 
 urlpatterns = [
+    path("flows/", flow_views.directory, name="product_flows"),
+    path("flows/<uuid:pk>/", flow_views.detail, name="product_flow"),
     path("ai-skills/", skills.directory, name="ai_skills"),
     path("ai-skills/<uuid:pk>/", skills.detail, name="ai_skill_detail"),
     path("ui-libraries/", libraries.directory, name="ui_libraries"),

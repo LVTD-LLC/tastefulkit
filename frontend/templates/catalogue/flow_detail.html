@@ -1,0 +1,40 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>{{ flow.title }} · {{ flow.site }} · TastefulKit</title>
+    <link rel="canonical" href="{{ flow.url }}">
+    <meta name="description" content="{{ flow.objective|truncatechars:160 }}">
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page tk-journey">
+        <a class="tk-back" href="{% url 'product_flows' %}">← Product flows</a>
+        <p class="tk-muted">{{ flow.site }} · {{ platform }} · {{ flow.step_count }} steps</p>
+        <h1>{{ flow.title }}</h1>
+        <p class="tk-description">{{ flow.objective }}</p>
+        <nav class="tk-tags" aria-label="Jump to step">
+            {% for step in flow.steps %}
+                <a href="#step-{{ step.position }}">{{ step.position }}. {{ step.pattern }}</a>
+            {% endfor %}
+        </nav>
+        <ol>
+            {% for step in flow.steps %}
+                <li id="step-{{ step.position }}" tabindex="-1">
+                    <div>
+                        <p class="tk-muted">Step {{ step.position }} of {{ flow.step_count }} · {{ step.state|capfirst }}</p>
+                        <h2>{{ step.pattern }}</h2>
+                        <p>{{ step.action }}</p>
+                        {% if step.alternative %}<p><strong>Alternative:</strong> {{ step.alternative }}</p>{% endif %}
+                        <a href="{% url 'design_detail' step.design.id %}">View full screen{% if step.has_motion %} and motion{% endif %} →</a>
+                    </div>
+                    <a class="design-preview"
+                       href="{% url 'design_detail' step.design.id %}">
+                        <img src="{{ step.design.thumbnail_url }}"
+                             alt="{{ step.design.title }}"
+                             loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                             width="640"
+                             height="480">
+                    </a>
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+{% endblock %}
