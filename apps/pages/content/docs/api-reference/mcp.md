@@ -184,8 +184,18 @@ brief before the next task. Never include secrets in tool arguments.
 ### Interpreting account-wide signals
 
 Tag counts show saves and comparisons where only one design had that tag.
-A loss doesn't prove you dislike a color or layout. Confidence is a rough count:
-none at zero observations, limited below five and tentative thereafter.
+Check `distinct_designs` before treating a tag as a preference. Saving a design
+and picking it five times in Arena still gives you just one example. Tags with
+more distinct designs appear first, up to eight tags.
+
+- `single_example`: one design won or was saved. Ask what stood out.
+- `multiple_examples`: several designs won or were saved. Compare them before
+  attributing the choices to a shared tag.
+- `mixed`: the tag also appeared on a losing design. Ask when the trait works.
+- `losses_only`: relative choices, not a rule to avoid a color or layout.
+
+Confidence describes activity in scope, not certainty about any one trait:
+none at zero votes and saves, limited below five in total and tentative thereafter.
 Resetting taste excludes old votes and saves from context but keeps your collection
 in `list_saved_designs`. Hidden references never count.
 
