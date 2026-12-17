@@ -197,7 +197,14 @@ def features(design):
     return result
 
 
-def taste_scores(user, designs):
+def current_save_ids(user, profile, by_id):
+    saves = SavedDesign.objects.filter(user=user, design_id__in=by_id)
+    if profile and profile.reset_at:
+        saves = saves.filter(created_at__gt=profile.reset_at)
+    return set(saves.values_list("design_id", flat=True))
+
+
+def taste_scores(user, designs, *, evidence=None):
     profile = TasteProfile.objects.filter(user=user).first()
     generation = profile.generation if profile else 0
     by_id = {d.pk: d for d in designs}
@@ -207,17 +214,18 @@ def taste_scores(user, designs):
         if ballot.design_a not in by_id or ballot.design_b not in by_id:
             continue
         a, b = ballot.design_a, ballot.design_b
+        if evidence is not None:
+            evidence.comparison(by_id[ballot.winner], by_id[b if ballot.winner == a else a])
         ratings[a], ratings[b] = elo_update(ratings[a], ratings[b], ballot.winner == a)
         for pk in (a, b):
             counts[pk] += 1
             for key, value in features(by_id[pk]).items():
                 affinity[key] += value * (1 if pk == ballot.winner else -1)
         used += 1
-    saves = SavedDesign.objects.filter(user=user, design_id__in=by_id)
-    if profile and profile.reset_at:
-        saves = saves.filter(created_at__gt=profile.reset_at)
-    saved_ids = set(saves.values_list("design_id", flat=True))
+    saved_ids = current_save_ids(user, profile, by_id)
     for pk in saved_ids:
+        if evidence is not None:
+            evidence.save(by_id[pk])
         for key, value in features(by_id[pk]).items():
             affinity[key] += value * 0.5
     scale = max(1, sqrt(used + len(saved_ids)))

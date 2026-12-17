@@ -200,7 +200,7 @@ by REST; there is no separate OAuth flow. See the [connection guide](https://tas
 for setup, tool arguments, and troubleshooting.
 
 The `apps/hosted_mcp/` Django app exposes list/search/detail, filter discovery, account
-info tools, all read-only. Catalogue services and API-key
+info, private get_design_context and list_saved_designs tools, all read-only. Context reuses scope-filtered current Arena replay without external inference. Reset does not remove collection access. Catalogue services and API-key
 verification are shared with REST. Key rotation and account deactivation take
 effect on the next request. Screenshot references expire after 15 minutes.
 
