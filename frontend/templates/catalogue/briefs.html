@@ -1,0 +1,87 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Project briefs · TastefulKit</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page tk-briefs" hx-history="false">
+        <a class="tk-back" href="{% url 'design_rankings' %}?mode=personal">← For you</a>
+        <h1>Project briefs</h1>
+        <p class="tk-description">Keep the preferences for one project separate from your Arena votes. Pin examples from your saves and tell your agent what to borrow or avoid.</p>
+        <nav class="tk-tabs" aria-label="Your projects">
+            <a href="{% url 'project_briefs' %}"
+               {% if not editing %}aria-current="page"{% endif %}>New brief</a>
+            {% for brief in briefs %}
+                <a href="{% url 'project_brief' brief.pk %}"
+                   {% if editing == brief.pk %}aria-current="page"{% endif %}>{{ brief.project }} · {% if brief.share_mcp %}MCP on{% else %}Private{% endif %}</a>
+            {% endfor %}
+        </nav>
+        <form method="post" class="tk-brief-editor" autocomplete="off">
+            {% csrf_token %}
+            {{ form.version }}
+            {{ form.version.errors }}
+            {{ form.non_field_errors }}
+            <div>
+                {{ form.project.label_tag }} {{ form.project }}
+                <p>{{ form.project.help_text }}</p>
+                {{ form.project.errors }}
+            </div>
+            <div>
+                {{ form.prefer.label_tag }} {{ form.prefer }}
+                <p>For example: tight tables, tabular numbers and one accent color.</p>
+                {{ form.prefer.errors }}
+            </div>
+            <div>
+                {{ form.avoid.label_tag }} {{ form.avoid }}
+                <p>For example: no autoplay or hover-only actions.</p>
+                {{ form.avoid.errors }}
+            </div>
+            <fieldset>
+                <legend>{{ form.pins.label }}</legend>
+                {{ form.pins.errors }}
+                <div class="tk-brief-pins">
+                    {% for option in form.pins %}
+                        <label>
+                            {{ option.tag }}
+                            <img src="{{ option.data.value.instance.design.thumbnail.url }}"
+                                 width="88"
+                                 height="66"
+                                 loading="lazy"
+                                 alt="">
+                            {{ option.choice_label }}
+                        </label>
+                    {% empty %}
+                        <p><a href="{% url 'library' %}">Save a visual reference in Explore</a> to pin it here.</p>
+                    {% endfor %}
+                </div>
+                <p>Removing a save unpins it from every brief.</p>
+            </fieldset>
+            <div>
+                <label>{{ form.share_mcp }} {{ form.share_mcp.label }}</label>
+                <p>Off by default. When enabled, clients using your account key can read this brief and its pins by project key. Only include information you want to share. Never include secrets.</p>
+                <p>Use <code>get_design_context</code> with your exact project key in a private session. Resetting taste turns off sharing without deleting briefs.</p>
+            </div>
+            <div>
+                <button class="tk-button" type="submit">Save brief</button>
+            </div>
+        </form>
+        {% if editing %}
+            <details class="tk-taste-reset">
+                <summary>Delete this brief</summary>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="version" value="{{ form.instance.revision }}">
+                    <label>
+                        <input type="checkbox" name="confirm" value="yes" required>
+                        Permanently delete this brief and keep my saves
+                    </label>
+                    <button class="tk-button tk-button-quiet"
+                            name="action"
+                            value="delete"
+                            type="submit">Delete brief</button>
+                </form>
+            </details>
+        {% endif %}
+    </div>
+{% endblock %}

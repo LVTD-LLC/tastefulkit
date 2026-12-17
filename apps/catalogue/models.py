@@ -290,3 +290,26 @@ class CaptureReceipt(models.Model):
 
     def __str__(self):
         return self.key
+
+
+class ProjectBrief(models.Model):
+    """Private, user-authored guidance. Not catalogue content or ranking input."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    project = models.SlugField(max_length=48)
+    prefer = models.TextField(max_length=600, blank=True)
+    avoid = models.TextField(max_length=600, blank=True)
+    pins = models.ManyToManyField(SavedDesign, blank=True)
+    share_mcp = models.BooleanField(default=False)
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "project"], name="unique_owner_brief")
+        ]
+        ordering = ["project"]
+
+    def __str__(self):
+        return str(self.pk)

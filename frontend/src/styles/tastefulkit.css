@@ -362,3 +362,16 @@
 .tk-journey li div > a, .tk-journey .tk-tags a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .tk-journey .design-preview { height: auto; aspect-ratio: 4 / 3; }
 @media (max-width: 720px) { .tk-journey li { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+.tk-briefs { max-width: 860px; overflow-wrap: anywhere; }
+.tk-brief-editor { display: grid; gap: 24px; }
+.tk-brief-editor > div, .tk-brief-editor fieldset { min-width: 0; }
+.tk-brief-editor label, .tk-brief-editor legend { font-weight: 600; }
+.tk-brief-editor p { font-size: 14px; color: var(--tk-muted); margin-top: 8px; }
+.tk-brief-editor a { text-decoration: underline; }
+.tk-brief-editor input[type=text], .tk-brief-editor textarea { width: 100%; color: var(--tk-ink); background: var(--tk-bg); padding: 12px; margin-top: 8px; border: 1px solid var(--tk-muted); border-radius: 6px; }
+.tk-brief-editor textarea:focus-visible { outline: 2px solid var(--tk-accent); outline-offset: 3px; }
+.tk-brief-editor .errorlist { color: var(--tk-accent); font-weight: 600; }
+.tk-brief-pins { max-height: 300px; overflow-y: auto; margin: 8px 0; padding: 8px; background: var(--tk-soft); border-radius: 6px; }
+.tk-brief-pins img { width: 88px; height: 66px; object-fit: contain; }
+.tk-brief-pins label { display: grid; grid-template-columns: auto 88px minmax(0, 1fr); align-items: center; gap: 12px; cursor: pointer; font-weight: 400; padding: 10px; }
