@@ -222,3 +222,5 @@ to your assistant, not saved or used as an automatic vote.
 
 In [Screens](https://tastefulkit.com/flows/?view=screens), standalone captures
 show a reviewed state without implying the steps before or after it.
+Use `basis="screen"` in decision receipts to check the cited state and,
+for journeys, the exact step number against the current published flow.

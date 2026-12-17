@@ -596,6 +596,17 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     result = data(http, read, flow_id=flow_id)
     assert [s["design"]["id"] for s in result["steps"]] == [str(design.pk), str(end.pk)]
     assert result["steps"][1]["alternative"] == "Invite another person"
+
+    def cite(task="team invite", **changes):
+        screen = dict(flow_id=flow_id, position=1, state="empty") | changes
+        return screen_review(http, design, task, screen)
+
+    assert cite()["decisions"][0]["screen_url"].endswith(path_detail + "#step-1")
+    assert cite()["needs_citation_review"] == []
+    assert cite("grow")["needs_citation_review"] == [1]
+    assert cite(state="success")["needs_citation_review"] == [1]
+    assert cite(position=2)["needs_citation_review"] == [1]
+    assert cite("mobile team invite")["needs_citation_review"] == [1]
     assert "capture" not in str(result) and "rights_basis" not in result
     client.logout()
     assert result["url"].endswith(path_detail)
@@ -619,6 +630,8 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
         {"capture_status": "failed"},
     ):
         Design.objects.filter(pk=end.pk).update(**changes)
+        row = cite()["decisions"][0]
+        assert row["citation"] == "screen_not_supported" and "screen_url" not in row
         assert data(http, find)["total"] == 0
         assert data(http, "search_product_screens")["total"] == 0
         assert call(http, read, flow_id=flow_id)["isError"]
@@ -975,6 +988,27 @@ def test_decision_review(http, user, design, django_user_model):
     assert check(**project) == missing
 
 
+def screen_review(http, design, task, screen):
+    entry = dict(
+        design_id=str(design.pk), basis="screen", screen=screen, choice="CTA", reason="Emphasis"
+    )
+    return data(http, "review_design_decisions", task=task, decisions=[entry])
+
+
+def test_invalid_screen_claims(http, design):
+    entry = dict(design_id=str(design.pk), basis="screen", choice="CTA", reason="Emphasis")
+    for changes in [
+        {},
+        dict(basis="task", screen=dict(state="empty")),
+        dict(screen=dict(state="empty", flow_id=str(design.pk))),
+        dict(screen=dict(state="empty", position=1)),
+        dict(screen=dict(state="")),
+    ]:
+        assert call(http, "review_design_decisions", task="invite", decisions=[entry | changes])[
+            "isError"
+        ]
+
+
 def test_standalone_screen_visibility(http, client, design):
     from apps.catalogue.models import CaptureReceipt, Site
 
@@ -1000,6 +1034,15 @@ def test_standalone_screen_visibility(http, client, design):
     assert data(http, tool, q="desktop dashboard")["total"] == 1
     assert data(http, tool, q="mobile dashboard")["total"] == 0
     assert item["source"] == "standalone" and item["id"] is None
+
+    def cite(task="empty dashboard", state="empty"):
+        return screen_review(http, design, task, dict(state=state))
+
+    assert cite()["decisions"][0]["screen_url"] == item["url"]
+    assert not cite()["needs_citation_review"]
+    assert cite(state="error")["needs_citation_review"] == [1]
+    assert cite("billing settings")["needs_citation_review"] == [1]
+    assert "private" not in str(cite()["decisions"])
     assert item["match"]["design"]["id"] == str(design.pk)
     assert item["match"]["position"] is None and "action" not in item["match"]
     assert item["url"].endswith(design.get_absolute_url())
@@ -1022,6 +1065,7 @@ def test_standalone_screen_visibility(http, client, design):
     ]:
         Design.objects.filter(pk=design.pk).update(**invalid)
         assert not data(http, tool)["items"]
+        assert cite()["needs_citation_review"] == [1]
         assert design.title not in client.get(path).text
         design.save()
 

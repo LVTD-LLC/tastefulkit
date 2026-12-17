@@ -6,6 +6,7 @@ from django.utils import timezone
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.briefs import brief_version, image_hash, shared_pins
 from apps.catalogue.context import scoped, task_matches
+from apps.catalogue.flows import screen_citation
 from apps.catalogue.models import ProjectBrief
 from apps.catalogue.services import reference_version
 
@@ -33,6 +34,26 @@ def preview_coverage(rows, targets):
             for i, row in enumerate(rows, 1)
             if not (row.get("preview_check") or row.get("previews"))
         ],
+    }
+
+
+def check_citation(decision, design, task, matched, pins):
+    if decision.reference_version and decision.reference_version != reference_version(design):
+        return {"citation": "reference_changed"}
+    if decision.screen:
+        if url := screen_citation(task, design, decision.screen):
+            return {"citation": "screen_match", "screen_url": url}
+        return {"citation": "screen_not_supported"}
+    if decision.basis == "task" and design.pk not in matched:
+        return {"citation": "task_not_supported_by_metadata"}
+    if decision.basis == "project_pin" and design.pk not in pins:
+        return {"citation": "not_a_current_project_pin"}
+    return {
+        "citation": {
+            "style": "visible_example",
+            "project_pin": "current_project_pin",
+            "task": "metadata_match",
+        }[decision.basis]
     }
 
 
@@ -75,20 +96,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
             note = notes.get(design.pk) if design.pk in pins else None
             if note and note.feedback and note.image_hash == image_hash(design):
                 row["owner_feedback"] = {"feedback": note.feedback, "region": note.region}
-            if decision.reference_version and decision.reference_version != reference_version(
-                design
-            ):
-                row["citation"] = "reference_changed"
-            elif decision.basis == "task" and design.pk not in matched:
-                row["citation"] = "task_not_supported_by_metadata"
-            elif decision.basis == "project_pin" and design.pk not in pins:
-                row["citation"] = "not_a_current_project_pin"
-            else:
-                row["citation"] = {
-                    "style": "visible_example",
-                    "project_pin": "current_project_pin",
-                    "task": "metadata_match",
-                }[decision.basis]
+            row.update(check_citation(decision, design, task, matched, pins))
         rows.append(row)
 
     return {
@@ -100,7 +108,8 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
         "needs_citation_review": [
             i
             for i, row in enumerate(rows, 1)
-            if row["citation"] not in {"visible_example", "current_project_pin", "metadata_match"}
+            if row["citation"]
+            not in {"visible_example", "current_project_pin", "metadata_match", "screen_match"}
         ],
         "unversioned_citations": [
             i for i, row in enumerate(rows, 1) if "reference_version" not in row
