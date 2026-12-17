@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Recognize common sign-up, verification and navigation phrases, and require action evidence for searches like API key rotation, payment changes and CSV uploads.
+
 - Explore now links to matching screens in another tab without losing your search, filters or saved-only scope.
 
 - Check mobile and desktop screen queries against captured widths, not mentions of responsive layouts in descriptions.

@@ -26,6 +26,19 @@ def reference(user, kind, title, source="example.org"):
 @pytest.mark.parametrize(
     ("query", "title", "wrong"),
     [
+        (
+            "cancel subscription confirmation",
+            "Confirm cancellation of subscription",
+            "Cancel subscription",
+        ),
+        ("change payment method", "Update payment method", "Payment methods"),
+        ("upload CSV", "CSV upload", "CSV download"),
+        ("map columns", "Column mapping", "Export columns"),
+        ("empty dashboard", "Dashboard empty state", "Dashboard totals"),
+        ("API key rotation", "Rotate API key", "API key list"),
+        ("revoke API key", "Revoke API key", "New API key"),
+        ("billing settings", "Billing preferences", "Invoice history"),
+        ("add team member", "Add member", "Team directory"),
         ("invite teammate", "Team invitation", "Team list"),
         ("manage billing", "Billing settings", "Billing history"),
         ("payment method", "Payment methods", "Payment history"),
@@ -98,6 +111,13 @@ def test_related_results_drop_weak_and_distant_matches():
 @pytest.mark.parametrize(
     ("query", "kind", "title", "wrong"),
     [
+        ("dark hero section", "hero", "Dark hero", "Light hero"),
+        ("create an account", "auth_form", "Sign up", "Sign in"),
+        ("log into account", "auth_form", "Login", "Create account"),
+        ("sign in using github", "auth_form", "GitHub login", "Login"),
+        ("two-factor authentication", "auth_form", "2FA setup", "Email verification"),
+        ("verify email address", "auth_form", "Email verification", "Verify phone number"),
+        ("send password reset link", "auth_form", "Request password reset link", "Reset password"),
         ("forgot password", "auth_form", "Forgot password", "Sign in"),
         ("password reset", "auth_form", "Reset your password", "Create account"),
         ("2FA verification", "auth_form", "Two-factor verification", "Verify email"),
@@ -131,6 +151,22 @@ def test_descriptions_cannot_supply_actions_or_outrank_direct_style_matches(user
     login.description = "No Google option"
     login.save()
     assert search_designs("Google login")[0] == []
+
+
+def test_action_evidence_cannot_come_from_description(user):
+    listing = reference(user, "dashboard", "API keys")
+    listing.description = "Revoke or rotate API keys from the settings page."
+    listing.save()
+    for task in ("API key rotation", "revoke API key"):
+        assert search_designs(task) == ([], "text")
+        assert not design_context(user, task, "", "any", 3)["references"]
+
+
+def test_navbar_is_a_navigation_query(user):
+    nav = reference(user, "navigation", "Header")
+    reference(user, "ui_library", "Desktop navbar")
+    assert search_designs("desktop navbar") == ([nav], "text")
+    assert search_designs("mobile nav bar") == ([], "text")
 
 
 def test_capture_width_overrides_incidental_mobile_mentions(user):

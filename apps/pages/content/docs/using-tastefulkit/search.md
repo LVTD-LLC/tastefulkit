@@ -20,8 +20,12 @@ Choose your filters, then submit with **Find inspiration ↗**. Filters combine:
 
 ## Find a specific screen
 
-Choose the matching content tab first. In auth forms, `sign in` and `login` find
-the same task. Try `registration` for account creation. A link to sign in from
+Start in any visual tab. If another tab has matches for a specific screen,
+follow the link below the search form to see them. It keeps your filters
+and stays within your saved references if that’s where you started.
+
+In auth forms, `sign in` and `login` find
+the same task. Try `registration` or `create an account` for sign-up forms. A link to sign in from
 another page isn't enough to count as a sign-in screen. For pricing, try
 `minimal pricing` in pricing pages. Remove `minimal` to see more options.
 
@@ -34,7 +38,9 @@ a mobile menu in its description is not a mobile example. These terms also
 filter [screens, flows and sections](/flows/) by capture width.
 
 Dashboard searches distinguish `CSV import` from `CSV mapping` and `cancel plan`
-from `upgrade plan`. Try `invite teammate` to find team invitations.
+from `upgrade plan`. A list of keys alone won’t match `API key rotation` or
+`revoke API key`. Likewise, try `change payment method` for the action or
+`payment method` for a wider search. Try `invite teammate` to find team invitations.
 Specific searches such as `billing settings`, `CSV mapping` and `API key creation`
 look for dashboard examples with matching titles or tags. When coverage is missing,
 search returns no results rather than substituting a pricing page or a UI library.
