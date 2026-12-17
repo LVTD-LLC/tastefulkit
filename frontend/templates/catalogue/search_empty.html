@@ -1,0 +1,15 @@
+{% if alternative %}
+    <h2>No matches in this tab</h2>
+    <p>
+        <a class="underline" href="?{{ alternative.params }}">View {{ alternative.count }} {% if saved %}saved {% endif %}match{{ alternative.count|pluralize:"es" }} in {{ alternative.label }} →</a>
+    </p>
+{% elif q %}
+    <h2>No matching {% if saved %}saved {% endif %}references</h2>
+    <p>Try a broader description or fewer filters. We may not have this screen yet.</p>
+{% elif saved %}
+    <h2>Your taste, collected.</h2>
+    <p>Save designs that catch your eye. You'll find them here.</p>
+{% else %}
+    <h2>Nothing quite like that. Yet.</h2>
+    <p>Try a broader description or fewer filters.</p>
+{% endif %}
