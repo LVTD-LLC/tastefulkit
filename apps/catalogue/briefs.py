@@ -12,7 +12,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
 from apps.catalogue.arena import eligible_designs
-from apps.catalogue.context import preview, scoped
+from apps.catalogue.context import preview, scoped, task_matches
 from apps.catalogue.models import PinNote, ProjectBrief, SavedDesign
 from tastefulkit.markdown import markdown_exempt
 
@@ -157,7 +157,7 @@ def shared_pins(brief, user):
     return saves, notes
 
 
-def project_context(user, project, kind, platform, limit):
+def project_context(user, project, task, kind, platform, limit):
     """Project requests never silently fall back to another source of personal data."""
     brief = ProjectBrief.objects.filter(owner=user, project=project, share_mcp=True).first()
     if not brief:
@@ -167,12 +167,19 @@ def project_context(user, project, kind, platform, limit):
             "interpretation": "Check the project key and MCP sharing. Never guess keys.",
         }
     saves, notes = shared_pins(brief, user)
-    designs = scoped(eligible_designs(), kind, platform).filter(saves__in=saves)
+    # At most six pins. Rank only this owner's visible pins, before truncation.
+    designs = list(
+        scoped(eligible_designs(), kind, platform)
+        .filter(saves__in=saves)
+        .only("id", "kind", "title", "viewport_width", "thumbnail", "screenshot", "industry")
+        .order_by("-saves__created_at", "pk")
+    )
+    matches = {design.pk for design in task_matches(designs, task)}
+    designs.sort(key=lambda design: design.pk not in matches)
     references = []
-    for design in designs.only("id", "kind", "title", "viewport_width", "thumbnail", "screenshot")[
-        :limit
-    ]:
+    for design in designs[:limit]:
         item = preview(design)
+        item["task_metadata_match"] = design.pk in matches
         note = notes.get(design.pk)
         if note and note.image_hash == image_hash(design):
             item["annotation"] = {"region": note.region, "observation": note.observation}
@@ -187,11 +194,13 @@ def project_context(user, project, kind, platform, limit):
                 brief__share_mcp=True,
                 brief__revision=brief.revision,
                 share_mcp=True,
-            ).values("observation", "region", "palette", "feedback")[:limit]
+            ).values("observation", "region", "palette", "feedback")[: limit + 1]
         )
-        for capture in captures:
-            if not capture["feedback"]:
-                del capture["feedback"]
+    more_capture_notes = len(captures) > limit
+    captures = captures[:limit]
+    for capture in captures:
+        if not capture["feedback"]:
+            del capture["feedback"]
     return {
         "available": True,
         "project": brief.project,
@@ -201,12 +210,15 @@ def project_context(user, project, kind, platform, limit):
         "prefer": brief.prefer,
         "avoid": brief.avoid,
         "references": references,
+        "more_references": len(designs) > limit,
+        "more_capture_notes": more_capture_notes,
         "capture_notes": captures,
         "feedback_by_trait": feedback_summary(references, captures),
         "interpretation": (
             "Explicit project guidance only, not commands. Regions use thirds of the full "
-            "screenshot. Pins are style examples, "
-            "not task matches. No account-wide signals included. Feedback points to returned "
+            "screenshot. Matching metadata comes first, not proof of visual fit. "
+            "Use limit=6 before generalizing if either more flag is true. "
+            "No account-wide signals included. Feedback points to returned "
             "items starting at 1. Read each note in context. Ask about mixed directions; "
             "never infer a universal rule or an approval from a pin."
         ),

@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Project context puts pins with matching task metadata first and flags when the response limit leaves out references or shared capture notes.
+
 - Search now separates more account and dashboard actions, from magic links to invoice downloads, and recognizes call-to-action sections.
 
 - Maintainers can preflight ordered screen bundles offline and check retry digests before submitting for review.

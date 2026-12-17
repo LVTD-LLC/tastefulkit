@@ -115,8 +115,14 @@ try `get_design_context(task="pricing", project="atlas", limit=6)`. The project
 key is a label, not a second password. Only connect trusted clients.
 
 This mode returns only the named brief, with its edit time and currently visible
-pins matching your kind and platform filters. These are style examples, not task
-matches. No account-wide signals or other briefs are mixed in. An unavailable
+pins matching your kind and platform filters. Pins with `task_metadata_match`
+set to true come first, using the same metadata check as a task citation.
+Inspect the image before relying on it. Other pins are style examples only.
+If `more_references` or `more_capture_notes` is true, repeat the same request
+with `limit=6` before drawing conclusions about feedback. Only returned items
+contribute to the summary. Private notes never supply task evidence.
+
+No account-wide signals or other briefs are mixed in. An unavailable
 brief returns no references. Removing a save unpins it. Delete the brief or
 disable sharing to stop future reads; clients may retain past responses.
 Resetting taste turns off sharing on all briefs without deleting them.

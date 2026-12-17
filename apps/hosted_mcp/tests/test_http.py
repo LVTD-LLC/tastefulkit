@@ -1085,3 +1085,60 @@ def test_project_feedback(http, user, client, design):
     design.save()
     assert not receipt(**project)["revisit_with_owner"]
     assert context()["feedback_by_trait"] == private["feedback_by_trait"]
+
+
+def test_project_pin_task_priority_before_limit(http, user, design):
+    from apps.catalogue.models import ProjectBrief, SavedDesign
+
+    brief = ProjectBrief.objects.create(owner=user, project="demo", share_mcp=True)
+    design.kind = "dashboard"
+    design.title = "Download invoice"
+    design.save()
+    brief.pins.add(SavedDesign.objects.create(user=user, design=design))
+    decoy = Design.objects.create(
+        title="Billing history",
+        description="Download invoice",
+        kind="dashboard",
+        submitted_by=user,
+        fingerprint="b" * 64,
+        source_url="https://example.org/",
+        capture_status="ready",
+        screenshot="two.jpg",
+        thumbnail="small.jpg",
+    )
+    brief.pins.add(SavedDesign.objects.create(user=user, design=decoy))
+    for index in range(3):
+        brief.captures.create(
+            preview=b"private",
+            observation=f"Download invoice {index}",
+            feedback="change:spacing",
+            share_mcp=index < 2,
+        )
+
+    def read(limit, **scope):
+        return data(
+            http,
+            "get_design_context",
+            task="download invoice",
+            project="demo",
+            limit=limit,
+            **scope,
+        )
+
+    first = read(1)
+    assert first["references"][0]["id"] == str(design.pk)
+    assert first["more_references"] and first["more_capture_notes"]
+    assert len(first["capture_notes"]) == 1
+    assert first["feedback_by_trait"]["spacing"]["change"] == [{"capture_note": 1}]
+    full = read(2)
+    assert not full["more_references"] and not full["more_capture_notes"]
+    assert [r["task_metadata_match"] for r in full["references"]] == [True, False]
+    assert len(full["capture_notes"]) == 2 and "Download invoice 2" not in str(full)
+    mobile = read(1, platform="mobile")
+    assert not mobile["more_references"] and not mobile["more_capture_notes"]
+    assert not mobile["references"] and not mobile["capture_notes"]
+    design.published = False
+    design.save()
+    remaining = read(1)
+    assert not remaining["more_references"]
+    assert not remaining["references"][0]["task_metadata_match"]
