@@ -3,17 +3,58 @@ from uuid import UUID
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
-from ninja import File, Router, UploadedFile
+from ninja import File, Router, Schema, UploadedFile
 from ninja.errors import HttpError
 
 from apps.api.auth import api_key_auth, superuser_api_auth
-from apps.catalogue.ingestion import IngestionUnavailable, submit_design
+from apps.catalogue.ingestion import CaptureConflict, IngestionUnavailable, submit_design
 from apps.catalogue.models import Design
-from apps.catalogue.schemas import DesignIn, SiteLinkIn
+from apps.catalogue.schemas import DesignIn, ScreenIn, SiteLinkIn
 from apps.catalogue.services import design_detail, design_page, serialize_design
 from apps.catalogue.sites import prepare_site, resolve_site
 
 router = Router(tags=["designs"], auth=api_key_auth)
+
+
+capture_router = Router(tags=["screen-captures"], auth=superuser_api_auth)
+
+
+class ScreenOut(Schema):
+    id: UUID
+    published: bool
+
+
+def persist_bundle(request, payload, screenshot, thumbnail, design_md, video):
+    try:
+        return submit_design(
+            payload, request.auth.user, screenshot, thumbnail, design_md, video=video
+        )
+    except ValueError as exc:
+        raise HttpError(422, str(exc)) from None
+    except CaptureConflict:
+        raise HttpError(409, "Capture key already used for a different bundle.") from None
+    except IngestionUnavailable:
+        raise HttpError(
+            503, "Storage or indexing unavailable. Retry the complete submission."
+        ) from None
+
+
+@capture_router.post(
+    "",
+    include_in_schema=False,
+    response={200: ScreenOut, 201: ScreenOut, 401: dict, 409: dict, 422: dict, 503: dict},
+)
+def create_screen(
+    request,
+    payload: ScreenIn,
+    screenshot: File[UploadedFile],
+    thumbnail: File[UploadedFile],
+    design_md: File[UploadedFile],
+    video: File[UploadedFile] = None,
+):
+    """Submit an immutable screen state for moderation; never publish on upload."""
+    design, created = persist_bundle(request, payload, screenshot, thumbnail, design_md, video)
+    return (201 if created else 200), design
 
 
 @router.post(
@@ -35,16 +76,7 @@ def create_design(
     Multipart fields: payload (JSON), screenshot, thumbnail, design_md (UTF-8 DESIGN.md).
     No captures, transformations, inference or background enrichment are performed.
     """
-    try:
-        design, created = submit_design(
-            payload, request.auth.user, screenshot, thumbnail, design_md, video=video
-        )
-    except ValueError as exc:
-        raise HttpError(422, str(exc)) from None
-    except IngestionUnavailable:
-        raise HttpError(
-            503, "Storage or indexing unavailable. Retry the complete submission."
-        ) from None
+    design, created = persist_bundle(request, payload, screenshot, thumbnail, design_md, video)
     return (201 if created else 200), serialize_design(
         design, admin=True, detail=True, include_design_markdown=True
     )

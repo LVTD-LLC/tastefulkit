@@ -194,6 +194,8 @@ unchanged. No externally supplied asset URL is fetched by the app.
 
 ## Product flows
 
+New same-URL states use the private superuser-only POST /api/v1/screen-captures. It reuses complete design bundles with immutable capture keys, requires site and attestation, and creates unpublished designs for review. Never route a state submission through ordinary auto-publishing design ingestion.
+
 The public /flows/ directory and MCP read the same validated manifests. Use search_page_sections for individual captures, not inferred tasks. Keep flow links and design backlinks gated on the entire current manifest.
 
 Ordered manifests reference existing published visual captures at one site.

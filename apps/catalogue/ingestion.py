@@ -1,6 +1,7 @@
 """The sole creation path: accept a complete, agent-prepared reference."""
 
 import hashlib
+import json
 import logging
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ from django.db import transaction
 from django.utils.text import slugify
 
 from apps.catalogue.artifacts import read_design_markdown, read_image
-from apps.catalogue.models import Design, Tag, UILibrary
+from apps.catalogue.models import CaptureReceipt, Design, Tag, UILibrary
 from apps.catalogue.motion import read_video
 from apps.catalogue.providers import public_url
 from apps.catalogue.sites import prepare_site, resolve_site
@@ -21,6 +22,31 @@ from apps.catalogue.vector_store import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class CaptureConflict(Exception):
+    pass
+
+
+def capture_defaults(payload, shot, thumb, guide, clip):
+    """Fingerprint normalized metadata and each artifact separately for safe replay."""
+    metadata = json.dumps(payload.model_dump(mode="json"), sort_keys=True).encode()
+    pieces = (metadata, shot, thumb, guide.encode(), clip or b"")
+    hashes = [hashlib.sha256(piece).digest() for piece in pieces]
+    return {
+        **payload.capture.model_dump(),
+        "digest": hashlib.sha256(b"".join(hashes)).hexdigest(),
+        "screenshot_digest": hashes[1].hex(),
+    }
+
+
+def verify_capture(design, receipt, created):
+    if not receipt:
+        return
+    if created:
+        CaptureReceipt.objects.create(design=design, **receipt)
+    elif not CaptureReceipt.objects.filter(design=design, digest=receipt["digest"]).exists():
+        raise CaptureConflict
 
 
 class IngestionUnavailable(Exception):
@@ -47,10 +73,31 @@ def _cleanup_files(storage, names, design_id):
             _log_failure("design.asset_cleanup.failed", design_id, exc)
 
 
+def design_fingerprint(data, library, capture):
+    identity_fields = (
+        ("source_url", "kind") if library else ("source_url", "kind", "selector", "viewport_width")
+    )
+    identity = "\n".join(str(data[k]) for k in identity_fields)
+    if capture:
+        # Legacy identity fields cannot contain NUL. Keep the namespaces disjoint.
+        identity = "screen-v1\0" + capture["key"]
+    return hashlib.sha256(identity.encode()).hexdigest()
+
+
+def store_images(design, shot, thumb, stored):
+    for field, (content, extension) in (
+        (design.screenshot, shot),
+        (design.thumbnail, thumb),
+    ):
+        field.save(f"{design.pk}-{uuid4().hex}.{extension}", ContentFile(content), save=False)
+        stored.append(field.name)
+
+
 def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=False, video=None):
     if not user.is_active or not user.is_superuser:
         raise PermissionError("Only active administrators can submit designs.")
     data = payload.model_dump()
+    capture = data.pop("capture", None)
     library_data = _prepare_library(payload, data, library)
     site_supplied = "site" in payload.model_fields_set
     site_data = prepare_site(data.pop("site"))
@@ -58,11 +105,7 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
     vector = data.pop("embedding")
     tags = sorted({slugify(tag) for tag in data.pop("tags") if slugify(tag)})
     data["source_url"] = public_url(data["source_url"])
-    identity_fields = (
-        ("source_url", "kind") if library else ("source_url", "kind", "selector", "viewport_width")
-    )
-    identity = "\n".join(str(data[k]) for k in identity_fields)
-    fingerprint = hashlib.sha256(identity.encode()).hexdigest()
+    fingerprint = design_fingerprint(data, library, capture)
     data["design_markdown"] = read_design_markdown(design_md)
     shot = read_image(
         screenshot, viewport_width=None if data["selector"] else data["viewport_width"]
@@ -70,6 +113,11 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
     thumb = read_image(thumbnail, thumbnail=True)
     clip, metadata = _prepare_motion(data, video, library)
     data.update(metadata)
+    receipt = (
+        capture_defaults(payload, shot[0], thumb[0], data["design_markdown"], clip)
+        if capture
+        else None
+    )
     stored = []
     design_id = None
     previous = None
@@ -83,6 +131,7 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
             # Serializes duplicate/replacement requests for the same reference.
             design = Design.objects.select_for_update().get(pk=design.pk)
             design_id = design.pk
+            verify_capture(design, receipt, created)
             if not created and not replace:
                 return design, False
             if created or site_supplied:
@@ -93,20 +142,13 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
             previous = snapshot_vector(design.pk) if not created else None
             for key, value in data.items():
                 setattr(design, key, value)
-            for field, (content, extension) in (
-                (design.screenshot, shot),
-                (design.thumbnail, thumb),
-            ):
-                field.save(
-                    f"{design.pk}-{uuid4().hex}.{extension}", ContentFile(content), save=False
-                )
-                stored.append(field.name)
+            store_images(design, shot, thumb, stored)
             _save_motion(design, clip, stored)
             design.capture_status = Design.Status.READY
             design.capture_error = design.embedding_error = ""
             design.processing_at = None
             if created:
-                design.published = True
+                design.published = not capture
             design.review_summary = ""
             design.save()
             _save_library(design, library_data)
@@ -120,6 +162,8 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
                 raise
             transaction.on_commit(lambda: _cleanup_files(storage, old_files, design.pk))
         return design, created
+    except CaptureConflict:
+        raise
     except Exception as exc:
         if index_updated:
             _restore_index(design_id, previous)
