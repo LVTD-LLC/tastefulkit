@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Explore now links to matching screens in another tab without losing your search, filters or saved-only scope.
+
 - Check mobile and desktop screen queries against captured widths, not mentions of responsive layouts in descriptions.
 
 - Mark a region’s spacing, density, color or other trait to keep or change. Shared project context groups explicit feedback by source and decision receipts flag pins to revisit.

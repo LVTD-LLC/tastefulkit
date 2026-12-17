@@ -67,3 +67,46 @@ def test_guest_cannot_read_unavailable_designs(client, guide_design, overrides):
 )
 def test_explore_menu_destinations_are_public(client, path):
     assert client.get(path).status_code == 200
+
+
+@pytest.mark.parametrize("saved", [True, False])
+def test_alternate_tab_preserves_only_search_scope(client, guide_design, user, saved):
+    from urllib.parse import parse_qs
+
+    guide_design.kind = Design.Kind.AUTH_FORM
+    guide_design.title = "Sign in"
+    guide_design.industry = "Apps & tools"
+    guide_design.save()
+    filters = {"q": 'sign in & "<>"', "industry": guide_design.industry}
+    if saved:
+        client.force_login(user)
+        filters["saved"] = "1"
+        assert not client.get("/explore/", filters).context["alternative"]
+        SavedDesign.objects.create(user=user, design=guide_design)
+    response = client.get("/explore/", {**filters, "page": "9", "extra": "discard"})
+    assert not response.context["page"]
+    link = response.context["alternative"]
+    assert link["count"] == 1
+    assert b"match in Auth form" in response.content
+    assert parse_qs(link["params"]) == {
+        **{k: [v] for k, v in filters.items()},
+        "kind": ["auth_form"],
+    }
+    destination = client.get("/explore/?" + link["params"])
+    assert list(destination.context["page"]) == [guide_design]
+    assert not destination.context["alternative"]
+
+
+def test_search_recovery_never_relaxes_filters_or_visibility(client, guide_design):
+    guide_design.kind = Design.Kind.HERO
+    guide_design.save()
+    for params in (
+        {"has_motion": "1"},
+        {"tag": "missing"},
+        {"site": "invalid"},
+        {"industry": "Other"},
+    ):
+        assert not client.get("/explore/", {"q": "hero", **params}).context["alternative"]
+    guide_design.published = False
+    guide_design.save()
+    assert not client.get("/explore/", {"q": "hero"}).context["alternative"]
