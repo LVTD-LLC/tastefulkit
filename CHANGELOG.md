@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Screen search now checks individual steps and tags rather than matching every screen in a journey by its objective. Flow results preview the closest matching step.
+
 - Project context puts pins with matching task metadata first and flags when the response limit leaves out references or shared capture notes.
 
 - Search now separates more account and dashboard actions, from magic links to invoice downloads, and recognizes call-to-action sections.

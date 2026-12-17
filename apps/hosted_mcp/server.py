@@ -187,7 +187,7 @@ ScreenState = Literal[
 def search_product_flows(
     q: SearchText = "", platform: FlowPlatform = "", state: ScreenState = "", page: Page = 1
 ) -> dict:
-    """Find ordered product journeys by task with one matching screen preview per flow.
+    """Find ordered product journeys by task. The closest step previews the journey.
 
     Eight per page. Empty means no published coverage. Never invent missing actions.
     """
@@ -201,6 +201,7 @@ def search_product_screens(
 ) -> dict:
     """Find reviewed standalone screens and flow steps by keyword, platform and state.
 
+    Keywords must match the step or site, not just the journey objective.
     Eight per page. Use match.design.id for get_design. Only source=flow has an outer ID
     for get_product_flow. Never infer a sequence or actions from standalone results.
     """

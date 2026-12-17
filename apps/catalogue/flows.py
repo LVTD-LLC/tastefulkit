@@ -71,20 +71,41 @@ def flow_detail(flow_id):
     raise Http404
 
 
+def screen_terms(terms):
+    """Keep general names literal; normalize only the paired mapping action."""
+    if terms & {"map", "mapping"} and terms & {"column", "columns"}:
+        return (terms - {"map", "columns"}) | {"mapping", "column"}
+    return terms
+
+
 def matches(query, platform, state, screens):
-    terms = tokens(query) - FILLER
+    terms = screen_terms(tokens(query) - FILLER)
+    keywords = terms - VIEWPORTS
     for flow, designs in published_flows(platform):
-        common = tokens(f"{flow.site.name} {flow.title} {flow.objective}")
+        site = tokens(flow.site.name)
+        journey = screen_terms(tokens(f"{flow.title} {flow.objective}"))
+        best, best_score = None, -1
         for i, step in enumerate(flow.steps, 1):
             if state and step["state"] != state:
                 continue
             design = designs[step["design_id"]]
-            text = f"{step['pattern']} {step['state']} {step['action']} {design.title}"
-            evidence = common | tokens(text) | tokens(f"{step['state']} state")
-            if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
-                yield flow, i, step, design
-                if not screens:
-                    break
+            if not matches_viewport(terms, design):
+                continue
+            local = labels(design) | tokens(design.kind) | tokens(step["pattern"])
+            local |= (
+                tokens(step["action"]) | tokens(step["state"]) | tokens(f"{step['state']} state")
+            )
+            evidence = site | screen_terms(local)
+            if screens:
+                # A journey objective is not proof every step shows that task.
+                if keywords <= evidence:
+                    yield flow, i, step, design
+            elif keywords <= evidence | journey:
+                score = len(keywords & evidence)
+                if score > best_score:
+                    best, best_score = (flow, i, step, design), score
+        if best:
+            yield best
 
 
 def standalone(query, platform, state, included):
@@ -110,7 +131,7 @@ def standalone(query, platform, state, included):
         candidates = candidates.filter(receipt__platform=platform)
     if state:
         candidates = candidates.filter(receipt__state=state)
-    terms = tokens(query) - FILLER
+    terms = screen_terms(tokens(query) - FILLER)
     for design in candidates.iterator(chunk_size=64):
         if design.pk in included:
             continue
@@ -118,7 +139,7 @@ def standalone(query, platform, state, included):
         if (design.viewport_width >= 768) != (receipt.platform == "desktop_web"):
             continue
         metadata = tokens(f"{design.site.name} {design.kind} {receipt.state}")
-        evidence = metadata | labels(design) | tokens(f"{receipt.state} state")
+        evidence = screen_terms(metadata | labels(design) | tokens(f"{receipt.state} state"))
         if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
             yield design
 
