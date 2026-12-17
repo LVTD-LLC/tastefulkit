@@ -1,0 +1,79 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Private screenshots · TastefulKit</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page tk-briefs" hx-history="false">
+        <a class="tk-back" href="{% url 'project_brief' brief.pk %}">← {{ brief.project }}</a>
+        <h1>Private screenshots</h1>
+        <p class="tk-description">Only you can see these images. Your agent can read notes and approximate colors only if you share both the capture details and this brief.</p>
+        <form method="post"
+              class="tk-brief-editor"
+              autocomplete="off"
+              enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.version }}
+            {{ form.non_field_errors }}
+            {% if capture %}
+                <a href="{% url 'project_captures' brief.pk %}">All screenshots</a>
+                {% url 'capture_image' brief.pk capture.pk as screenshot %}
+                {% include "catalogue/_region.html" with screenshot=screenshot title="your private capture" %}
+                <div>
+                    <h2>Approximate colors</h2>
+                    <p>From the whole image, most common first. These are not verified design tokens.</p>
+                    {% for color in capture.palette %}
+                        <span class="tk-swatch"><span style="background-color: {{ color }}"></span><code>{{ color }}</code></span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div>
+                    {{ form.screenshot.label_tag }} {{ form.screenshot }}
+                    {{ form.screenshot.errors }}
+                    <p>Static PNG, JPEG or WebP up to 4 MiB and 8 megapixels. We store a flattened JPEG preview up to 1600 px, not your original. Upload up to 6 per project and 12 per account.</p>
+                </div>
+                <div>
+                    <label>{{ form.permission }} {{ form.permission.label }}</label>
+                    {{ form.permission.errors }}
+                </div>
+            {% endif %}
+            <div>
+                {{ form.observation.label_tag }} {{ form.observation }}
+                {{ form.observation.errors }}
+            </div>
+            {% if capture %}
+                <div>
+                    <label>{{ form.share_mcp }} {{ form.share_mcp.label }}</label>
+                    <p>This brief is {% if brief.share_mcp %}shared{% else %}private{% endif %}. Never include secrets.</p>
+                </div>
+            {% endif %}
+            <div>
+                {% if capture %}
+                    <button class="tk-button" type="submit">Save note</button>
+                    <button class="tk-button tk-button-quiet"
+                            type="submit"
+                            name="action"
+                            value="delete"
+                            formnovalidate>Delete screenshot and note</button>
+                {% else %}
+                    <button class="tk-button" type="submit">Add private screenshot</button>
+                {% endif %}
+            </div>
+        </form>
+        {% if not capture %}
+            <nav class="tk-brief-editor" aria-label="Edit screenshots">
+                {% for item in items %}
+                    <a class="tk-capture" href="{% url 'edit_capture' brief.pk item.pk %}">
+                        <img src="{% url 'capture_image' brief.pk item.pk %}"
+                             alt=""
+                             loading="lazy">
+                        <span>{{ item.observation }} · {% if item.share_mcp and brief.share_mcp %}Details shared{% elif item.share_mcp %}Ready to share with brief{% else %}Private{% endif %}</span>
+                    </a>
+                {% empty %}
+                    <p>Add a screenshot, then open it to mark a region, see the palette or share your note.</p>
+                {% endfor %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

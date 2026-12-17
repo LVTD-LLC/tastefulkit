@@ -405,3 +405,6 @@ works without JavaScript and links to a dedicated recoverable validation/error p
 Project notes use a keyboard-accessible radio grid over the uncropped screenshot.
 The whole-image option is the default. Keep the region labels accessible and
 show both per-note consent and current brief sharing status.
+
+Private screenshots reuse the region picker. Pair each palette swatch with
+its hex text and make clear that the estimate covers the entire image.

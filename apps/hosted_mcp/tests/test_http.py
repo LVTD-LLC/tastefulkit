@@ -786,3 +786,91 @@ def test_pin_regions(http, user, design, client, django_user_model, settings):
     assert client.post(second_path, updated).status_code == 302
     pin.delete()
     assert not PinNote.objects.exists()
+
+
+def test_private_screenshots(http, user, client, django_user_model, settings, monkeypatch):
+    from io import BytesIO
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    from apps.catalogue import captures
+    from apps.catalogue.arena import reset_taste
+    from apps.catalogue.models import PrivateCapture, ProjectBrief
+
+    brief = ProjectBrief.objects.create(
+        owner=user, project="atlas", prefer="tables", share_mcp=True
+    )
+    other = ProjectBrief.objects.create(owner=user, project="other", share_mcp=True)
+    settings.POSTHOG_API_KEY = "analytics-disabled-here"
+    settings.SENTRY_BROWSER_DSN = "https://public@example.org/1"
+    path = f"/briefs/{brief.pk}/captures/"
+    assert client.get(path).status_code == 302
+    client.force_login(user)
+
+    def upload():
+        buf = BytesIO()
+        meta = Image.Exif()
+        meta[270] = "remove-location"
+        Image.new("RGBA", (1800, 900), (255, 0, 0, 0)).save(buf, "PNG", exif=meta)
+        return SimpleUploadedFile("sensitive-name.png", buf.getvalue())
+
+    fields = {"version": 1, "permission": "on", "observation": "Read <spacing>", "share_mcp": "on"}
+    assert (
+        client.post(path, {**fields, "screenshot": upload(), "permission": ""}).status_code == 200
+    )
+    assert not PrivateCapture.objects.exists()
+    assert client.post(path, {**fields, "screenshot": upload()}).status_code == 302
+    capture = PrivateCapture.objects.get()
+    assert not capture.share_mcp
+    edit = f"{path}{capture.pk}/"
+    url = edit + "image/"
+    for page in [path, edit]:
+        resp = client.get(page, HTTP_ACCEPT="text/markdown")
+        assert "no-store" in resp["Cache-Control"]
+        assert "analytics-disabled-here" not in resp.text and "sentry-config" not in resp.text
+        assert "Read &lt;spacing&gt;" in resp.text and url in resp.text
+        assert "sensitive-name" not in resp.text
+    resp = client.get(url, HTTP_ACCEPT="text/markdown")
+    assert resp["Content-Type"] == "image/jpeg"
+    assert resp["Cross-Origin-Resource-Policy"] == "same-origin"
+    assert "no-store" in resp["Cache-Control"]
+    assert b"remove-location" not in resp.content
+    with Image.open(BytesIO(resp.content)) as img:
+        assert img.size == (1600, 800) and not img.getexif()
+        assert img.getpixel((0, 0)) == (255, 255, 255)
+    assert capture.palette == ["#ffffff"]
+    assert client.get(url.replace(str(brief.pk), str(other.pk))).status_code == 404
+    assert client.post(path, {**fields, "screenshot": upload()}).status_code == 200
+    monkeypatch.setattr(captures, "MAX_PER_USER", 1)
+    assert (
+        "limit reached" in client.post(path, {**fields, "version": 2, "screenshot": upload()}).text
+    )
+    assert PrivateCapture.objects.count() == 1
+
+    def read(project="atlas", **kwargs):
+        return data(http, "get_design_context", task="pricing", project=project, **kwargs)
+
+    assert not read()["capture_notes"]
+    note = {**fields, "version": 2, "region": "middle-left"}
+    assert client.post(edit, note).status_code == 302
+    assert read()["capture_notes"] == [
+        {"region": "middle-left", "observation": fields["observation"], "palette": ["#ffffff"]}
+    ]
+    assert not read("other")["capture_notes"]
+    assert not read(platform="desktop")["capture_notes"]
+    assert not read(kind="landing")["capture_notes"]
+    assert "spacing" not in str(data(http, "get_design_context", task="pricing"))
+    client.force_login(django_user_model.objects.create_user(username="other"))
+    for page in [path, edit, url]:
+        assert client.get(page).status_code == 404
+    assert client.post(edit, {"action": "delete", "version": 3}).status_code == 404
+    client.force_login(user)
+    reset_taste(user)
+    assert not read()["available"]
+    assert client.post(edit, {"action": "delete", "version": 3}).status_code == 200
+    assert client.post(edit, {"action": "delete", "version": 4}).status_code == 302
+    assert not PrivateCapture.objects.exists() and client.get(url).status_code == 404
+    assert client.post(path, {**fields, "version": 5, "screenshot": upload()}).status_code == 302
+    brief.delete()
+    assert not PrivateCapture.objects.exists()

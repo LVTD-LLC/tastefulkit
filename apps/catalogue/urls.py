@@ -1,8 +1,22 @@
 from django.urls import path
 
-from apps.catalogue import arena_views, briefs, flow_views, libraries, skills, social, views
+from apps.catalogue import (
+    arena_views,
+    briefs,
+    captures,
+    flow_views,
+    libraries,
+    skills,
+    social,
+    views,
+)
 
 urlpatterns = [
+    path("briefs/<uuid:pk>/captures/", captures.gallery, name="project_captures"),
+    path("briefs/<uuid:pk>/captures/<uuid:capture_id>/", captures.gallery, name="edit_capture"),
+    path(
+        "briefs/<uuid:pk>/captures/<uuid:capture_id>/image/", captures.image, name="capture_image"
+    ),
     path("briefs/<uuid:pk>/pins/<int:pin_id>/", briefs.annotate, name="pin_note"),
     path("briefs/", briefs.editor, name="project_briefs"),
     path("briefs/<uuid:pk>/", briefs.editor, name="project_brief"),

@@ -504,3 +504,12 @@ npm run lint
 - Skills have no screenshots, embeddings, pairwise voting or personalized ranking.
   Source links and installation instructions are inert, escaped text: never fetch,
   install, or execute submitted instructions. Moderation visibility survives replacement.
+
+## Private captures
+
+Private project screenshots are not catalogue submissions. Only store bounded,
+re-encoded previews in PostgreSQL (catalogue 0015), never media storage, logs
+or external services. Serve only to the session owner with no-store. Never
+include image URLs or bytes in MCP; require both capture and brief consent
+for the observation, region and approximate palette. Keep uploads out of
+analytics, Markdown, public indexing, ranking and inference.

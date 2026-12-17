@@ -59,7 +59,7 @@
             </fieldset>
             <div>
                 <label>{{ form.share_mcp }} {{ form.share_mcp.label }}</label>
-                <p>Off by default. When enabled, clients using your account key can read this brief and its pins by project key. Only include information you want to share. Never include secrets.</p>
+                <p>Off by default. When enabled, clients using your account key can read this brief and its pins, shared notes and shared palettes by project key. Only include information you want to share. Never include secrets.</p>
                 <p>Use <code>get_design_context</code> with your exact project key in a private session. Resetting taste turns off sharing without deleting briefs.</p>
             </div>
             <div>
@@ -68,6 +68,7 @@
         </form>
         {% if editing %}
             <nav class="tk-brief-editor" aria-label="Reference notes">
+                <a href="{% url 'project_captures' editing %}">Manage private screenshots</a>
                 {% for pin in pinned %}
                     <a href="{% url 'pin_note' editing pin.pk %}">Annotate {{ pin.design.title }} · {{ pin.design.viewport_width }}px</a>
                 {% endfor %}
@@ -79,7 +80,7 @@
                     <input type="hidden" name="version" value="{{ form.instance.revision }}">
                     <label>
                         <input type="checkbox" name="confirm" value="yes" required>
-                        Permanently delete this brief and keep my saves
+                        Permanently delete this brief, its notes and uploads. Keep my saves.
                     </label>
                     <button class="tk-button tk-button-quiet"
                             name="action"
