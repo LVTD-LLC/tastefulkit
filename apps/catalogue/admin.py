@@ -10,7 +10,7 @@ from apps.catalogue.models import AISkill, Design, ProductFlow, SavedDesign, Sit
 class DesignAdmin(admin.ModelAdmin):
     list_display = ["title", "kind", "site", "capture_status", "published", "created_at"]
     list_filter = ["kind", "capture_status", "published"]
-    search_fields = ["title", "source_url", "description"]
+    search_fields = ["title", "source_url", "description", "receipt__key"]
     autocomplete_fields = ["site"]
     readonly_fields = [
         "id",
@@ -21,6 +21,7 @@ class DesignAdmin(admin.ModelAdmin):
         "design_markdown",
         "submitted_by",
         "fingerprint",
+        "capture_provenance",
         "source_url",
         "kind",
         "selector",
@@ -42,6 +43,13 @@ class DesignAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     ]
+
+    @admin.display(description="Capture key · platform · state · rights basis")
+    def capture_provenance(self, obj):
+        receipt = getattr(obj, "receipt", None)
+        if receipt:
+            return " · ".join([receipt.key, receipt.platform, receipt.state, receipt.rights_basis])
+        return None
 
     def has_add_permission(self, request):
         return False  # Complete prepared designs enter only through the admin POST.

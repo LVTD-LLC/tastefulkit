@@ -40,6 +40,20 @@ class SiteLinkIn(Schema):
     site: SiteIn | None
 
 
+Platform = Literal["desktop_web", "mobile_web", "ios", "android"]
+State = Literal["default", "empty", "loading", "error", "success", "confirmation", "disabled"]
+RightsBasis = Literal["owned", "licensed", "permission"]
+
+
+class CaptureIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=100)
+    platform: Platform
+    state: State
+    rights_basis: RightsBasis
+
+
 class DesignIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
@@ -78,6 +92,22 @@ class DesignIn(Schema):
         if any(not tag.strip() or len(tag) > 50 for tag in tags):
             raise ValueError("Tags must contain between 1 and 50 characters.")
         return tags
+
+
+class ScreenIn(DesignIn):
+    capture: CaptureIn
+    site: SiteIn
+    kind: Design.Kind
+
+    @model_validator(mode="after")
+    def check_capture(self):
+        if self.kind == Design.Kind.UI_LIBRARY or self.replace_existing:
+            raise ValueError("State captures require a site, a visual kind and no replacement.")
+        if (self.viewport_width >= 768) != (self.capture.platform == "desktop_web"):
+            raise ValueError("Capture width must match the declared platform.")
+        if any(c in self.source_url or c in self.site.url for c in "?#"):
+            raise ValueError("Use stable public URLs without queries or fragments.")
+        return self
 
 
 class LibraryPriceIn(Schema):

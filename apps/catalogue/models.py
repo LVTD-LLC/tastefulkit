@@ -273,3 +273,20 @@ class ProductFlow(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class CaptureReceipt(models.Model):
+    """Private, immutable provenance for an independently reviewed screen state."""
+
+    design = models.OneToOneField(
+        Design, primary_key=True, on_delete=models.CASCADE, related_name="receipt"
+    )
+    key = models.SlugField(max_length=100, unique=True)
+    platform = models.CharField(max_length=24)
+    state = models.CharField(max_length=24)
+    rights_basis = models.CharField(max_length=24)
+    digest = models.CharField(max_length=64)
+    screenshot_digest = models.CharField(max_length=64)
+
+    def __str__(self):
+        return self.key

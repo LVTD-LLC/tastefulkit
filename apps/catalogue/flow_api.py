@@ -1,6 +1,6 @@
 """Private, retry-safe product flow submissions against existing reviewed captures."""
 
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from django.db import transaction
@@ -11,6 +11,7 @@ from pydantic import ConfigDict, Field, StringConstraints
 from apps.api.auth import superuser_api_auth
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.models import ProductFlow
+from apps.catalogue.schemas import Platform, RightsBasis, State
 
 router = Router(tags=["flows"], auth=superuser_api_auth)
 Title = Annotated[
@@ -27,7 +28,7 @@ class StepIn(Schema):
     model_config = ConfigDict(extra="forbid")
     design_id: UUID
     pattern: Title
-    state: Literal["default", "empty", "loading", "error", "success", "confirmation", "disabled"]
+    state: State
     action: Note
     alternative: Note | None = None
 
@@ -37,8 +38,8 @@ class FlowIn(Schema):
     key: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=100)
     title: Title
     objective: Note
-    platform: Literal["desktop_web", "mobile_web", "ios", "android"]
-    rights_basis: Literal["owned", "licensed", "permission"]
+    platform: Platform
+    rights_basis: RightsBasis
     steps: list[StepIn] = Field(min_length=2, max_length=24)
     expected_revision: int = Field(default=0, ge=0)
 
@@ -49,13 +50,37 @@ class FlowReceipt(Schema):
     published: bool
 
 
+def validate_receipts(payload, by_id):
+    seen = set()
+    for step in payload.steps:
+        receipt = getattr(by_id[step.design_id], "receipt", None)
+        if not receipt:
+            continue
+        if (receipt.platform, receipt.state, receipt.rights_basis) != (
+            payload.platform,
+            step.state,
+            payload.rights_basis,
+        ):
+            raise HttpError(422, "Step conflicts with the capture platform, state or rights basis.")
+        if receipt.screenshot_digest in seen:
+            raise HttpError(422, "Distinct states require distinct screenshots.")
+        seen.add(receipt.screenshot_digest)
+
+
 def manifest(payload):
     ids = {step.design_id for step in payload.steps}
-    designs = eligible_designs().select_for_update().filter(pk__in=ids).order_by("pk")
+    designs = (
+        eligible_designs()
+        .select_for_update()
+        .filter(pk__in=ids)
+        .prefetch_related("receipt")
+        .order_by("pk")
+    )
     by_id = {d.pk: d for d in designs}
     sites = {d.site_id for d in by_id.values()}
     if len(ids) != len(payload.steps) or len(by_id) != len(ids) or len(sites) != 1 or None in sites:
         raise HttpError(422, "Use distinct visible visual captures linked to one site.")
+    validate_receipts(payload, by_id)
     desktop = payload.platform == "desktop_web"
     if any((d.viewport_width >= 768) != desktop for d in by_id.values()):
         raise HttpError(422, "Capture widths must match the platform.")

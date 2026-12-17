@@ -8,13 +8,16 @@ Use synthetic data in the approved demo. Do not invent missing transitions.
 
 1. Choose one task and platform. Capture the ordered states, including real errors
    or alternatives where observed. Use a disposable demo tenant. Confirm every
-   individual screen is cleared for **public** display before submitting it:
-   individual design ingestion publishes immediately, independent of flow review.
-2. Follow [prepared design ingestion](design-ingestion.md) for each unique screen,
-   with the same canonical site. Reuse an existing ID when appropriate. Distinct
-   states on the same URL need distinct real capture selectors or stable public
-   demo routes. If the fingerprint would collide, stop rather than overwrite a
-   different state. For motion include the permitted MP4 and notes there.
+   individual screen is cleared for **public** display before submitting it.
+   Moderation limits discovery; storage and indexing are not a private vault.
+2. Follow [prepared design ingestion](design-ingestion.md) to prepare assets,
+   but use the **screen capture** endpoint below for new states. Keep the same
+   canonical site. Capture each state as observed, even when URL, selector and
+   viewport are identical. Never change a selector or add URL parameters just
+   to force uniqueness. Use existing published design IDs where appropriate.
+   For motion include the permitted MP4 and notes. Review each new screen in
+   Django admin → Designs (search by capture key), confirm the site, inspect
+   the files, check consent and publish only cleared screens.
 3. Save the returned IDs and a stable lowercase hyphenated key per task, variant
    and platform. Submit the full sequence to the private superuser-only endpoint
    below. No URLs or assets are fetched. Do not put keys in command arguments
@@ -64,3 +67,82 @@ print(response.json())  # id, revision, published only
   After a replacement resubmit with the reviewed revision and review again.
   Verify with search_product_flows and get_product_flow. No seed data or
   scheduled collector is installed by this change.
+
+## Submit a screen before assembling the flow
+
+Use only the hidden superuser endpoint `POST /api/v1/screen-captures`. Do **not**
+use the general design POST for new flow captures: it publishes on creation.
+Send the same multipart fields, plus the required `site`, visual `kind` and
+`capture` fields **inside payload**. Use public, stable URLs without queries,
+fragments, private identifiers or credentials. Review image metadata as well as pixels.
+Never submit real API keys, billing records, inbox data or other users' content.
+
+Example: in an authorized staging environment, start from a complete,
+pre-reviewed local bundle for one state (not a template with made-up vectors).
+Do not print request data, response bodies, asset links or keys.
+
+```python
+import json
+import os
+from pathlib import Path
+
+import httpx
+
+payload = json.loads(Path("payload.json").read_text())
+payload.update(
+    kind="dashboard",
+    site={"name": "Demo", "url": "https://example.org/"},
+    capture={
+        "key": "demo-team-desktop-empty-v1",
+        "platform": "desktop_web",
+        "state": "empty",
+        "rights_basis": "owned",
+    },
+)
+response = httpx.post(
+    "https://staging.example.org/api/v1/screen-captures",
+    headers={"Authorization": "Bearer " + os.environ["ADMIN_KEY"]},
+    data={"payload": json.dumps(payload)},
+    files={
+        "screenshot": ("screen.png", Path("screen.png").read_bytes(), "image/png"),
+        "thumbnail": ("thumb.png", Path("thumb.png").read_bytes(), "image/png"),
+        "design_md": ("DESIGN.md", Path("DESIGN.md").read_bytes(), "text/markdown"),
+    },
+    timeout=60,
+)
+response.raise_for_status()
+receipt = response.json()  # id + current published boolean
+```
+
+- Choose a globally unique, stable key (1–100 lowercase letters/digits, single
+  hyphens between groups) per product, task, platform, state and version.
+  A new key returns 201 with published=false. Replaying the same normalized
+  metadata and files returns 200 with current visibility, never republishes
+  withdrawn screens and never reindexes. Preserve timestamps and file bytes.
+- After timeout or 503, retry the same bundle. A changed bundle under the same
+  key returns 409. Stop and inspect the private ledger. If genuinely replacing
+  a capture, use a new versioned key, approve the new screen and resubmit the
+  flow with the previous revision. Never set replace_existing. Withdraw obsolete
+  references explicitly after reviewing their other uses.
+- A flow can only use published captures. State, platform and rights basis must
+  agree with each keyed receipt. Repeating identical screenshot bytes under
+  different keys does not constitute a transition. Review for near-duplicates,
+  missing actions and ordering manually as well.
+
+## Incremental collection checklist
+
+Choose one missing task per run, verify the existing inventory first, and
+record **missing** rather than submitting an unobserved state. Suggested paths
+in owned or licensed disposable demos only:
+
+- Empty dashboard → add first record → populated table; capture filters and a
+  zero-result search separately from the account's initial empty state.
+- Team invite → invalid synthetic address → corrected confirmation. Disable delivery.
+- API key form → validation → masked success. Use a simulator that generates no secrets.
+- Billing settings → cancellation options → confirmation dialog. No live charges or cancellation.
+- CSV import → field mapping → validation error → corrected preview. Synthetic rows only.
+- Onboarding → choices → first usable screen; document skip only if observed.
+
+Keep a private per-run inventory of permission evidence, versioned keys, IDs,
+review decisions and genuine gaps. Do not mix platform variants or submit slides
+of the same screenshot. This checklist does not authorize collection or publication.

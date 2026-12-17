@@ -2,6 +2,8 @@
 
 Repository-only operator reference; not served by the public documentation site.
 
+For multi-state journeys, follow [screen capture ingestion](product-flows.md) instead. The dedicated screen endpoint requires a key and moderation, unlike the general design endpoint below.
+
 ## Submit a prepared example (administrators)
 
 Prepare the complete example outside TastefulKit. The application does not visit

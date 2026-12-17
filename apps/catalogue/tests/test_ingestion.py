@@ -293,3 +293,130 @@ def test_commit_failure_removes_new_vector(client, admin_key, qdrant_store):
     assert response.status_code == 503
     assert not Design.objects.exists()
     assert qdrant_store.get_collection("test-designs").points_count == 0
+
+
+CAPTURE = {
+    "key": "demo-team-empty",
+    "state": "empty",
+    "platform": "mobile_web",
+    "rights_basis": "owned",
+}
+SITE = {"name": "Demo", "url": "https://example.com/"}
+
+
+def state_files(**changes):
+    return bundle(**{"kind": "dashboard", "site": SITE, "capture": CAPTURE, **changes})
+
+
+def submit_screen(client, key, files):
+    with patch("apps.catalogue.ingestion.public_url", return_value="https://example.com/"):
+        return client.post("/api/v1/screen-captures", files, HTTP_X_API_KEY=key)
+
+
+def test_screen_endpoint_requires_superuser_and_receipt(client, user, admin_key):
+    assert submit(client, admin_key, state_files()).status_code == 422
+    assert submit_screen(client, admin_key, bundle(site=SITE, kind="dashboard")).status_code == 422
+    assert submit_screen(client, admin_key, state_files(capture=None)).status_code == 422
+    assert "/v1/screen-captures" not in client.get("/api/openapi.json").text
+    user.is_superuser = False
+    user.save()
+    assert submit_screen(client, admin_key, state_files()).status_code == 401
+    assert not Design.objects.exists()
+
+
+def test_capture_namespace_moderation_and_retry(client, user, admin_key, qdrant_store):
+    legacy = submit(client, admin_key, bundle(kind="dashboard"))
+    first = submit_screen(client, admin_key, state_files())
+    assert first.status_code == 201, first.content
+    pk = first.json()["id"]
+    assert first.json() == {"id": pk, "published": False}
+    assert legacy.json()["id"] != pk
+    assert client.get(f"/designs/{pk}/").status_code == 404
+    assert client.get("/api/v1/designs", HTTP_X_API_KEY=admin_key).json()["total"] == 1
+    assert "CaptureIn" not in client.get("/api/openapi.json").text
+    design = Design.objects.get(pk=pk)
+    client.force_login(user)
+    path = f"/admin/catalogue/design/{pk}/change/"
+    assert CAPTURE["key"] in client.get(path).text
+    result = client.post(
+        path, {"site": str(design.site_id), "published": "on", "review_summary": ""}
+    )
+    assert result.status_code == 302
+    client.logout()
+    assert client.get(f"/designs/{pk}/").status_code == 200
+    assert CAPTURE["key"] not in client.get(f"/designs/{pk}/").text
+    with patch("apps.catalogue.ingestion.upsert_vector") as write:
+        retry = submit_screen(client, admin_key, state_files())
+        assert retry.status_code == 200 and retry.json() == {"id": pk, "published": True}
+        for files in (
+            state_files(title="Changed metadata"),
+            {**state_files(), "thumbnail": image_file(height=180)},
+        ):
+            assert submit_screen(client, admin_key, files).status_code == 409
+        write.assert_not_called()
+    original = design.screenshot.name
+    design.refresh_from_db()
+    assert design.screenshot.name == original
+    assert Design.objects.count() == 2
+
+
+def test_keyed_capture_validation_and_rollback(client, admin_key, qdrant_store):
+    from apps.catalogue.models import CaptureReceipt
+
+    for changes in (
+        {"site": None},
+        {"replace_existing": True},
+        {"source_url": "https://example.com/?tenant=abc"},
+        {"capture": {**CAPTURE, "key": "bad key"}},
+        {"capture": {**CAPTURE, "state": "bogus"}},
+        {"capture": {**CAPTURE, "platform": "desktop_web"}},
+        {"capture": {**CAPTURE, "published": True}},
+        {"capture": {**CAPTURE, "rights_basis": "unknown"}},
+    ):
+        assert submit_screen(client, admin_key, state_files(**changes)).status_code == 422
+    with patch("apps.catalogue.ingestion.upsert_vector", side_effect=RuntimeError):
+        assert submit_screen(client, admin_key, state_files()).status_code == 503
+    assert not CaptureReceipt.objects.exists() and not Design.objects.exists()
+    assert submit_screen(client, admin_key, state_files()).status_code == 201
+
+
+def test_flow_checks_capture_evidence(client, admin_key, qdrant_store):
+    def upload(key, state, height):
+        files = state_files(capture={**CAPTURE, "key": key, "state": state})
+        files["screenshot"] = image_file(height=height)
+        return submit_screen(client, admin_key, files).json()["id"]
+
+    first = upload("team-empty", "empty", 240)
+    copy = upload("team-duplicate", "success", 240)
+    last = upload("team-sent", "success", 250)
+    assert len({first, copy, last}) == 3
+
+    def send(end, state="success", **overrides):
+        payload = {
+            "key": "demo-invite",
+            "title": "Invite a teammate",
+            "objective": "Grow a team",
+            "platform": "mobile_web",
+            "rights_basis": "owned",
+            "steps": [
+                {"design_id": first, "state": "empty", "pattern": "Team", "action": "Send invite"},
+                {
+                    "design_id": end,
+                    "state": state,
+                    "pattern": "Receipt",
+                    "action": "Return to dashboard",
+                },
+            ],
+            **overrides,
+        }
+        return client.post(
+            "/api/v1/flows", payload, content_type="application/json", HTTP_X_API_KEY=admin_key
+        )
+
+    assert send(last).status_code == 422
+    Design.objects.update(published=True)
+    assert send(copy).status_code == 422
+    assert send(last, state="error").status_code == 422
+    assert send(last, platform="ios").status_code == 422
+    assert send(last, rights_basis="permission").status_code == 422
+    assert send(last).status_code == 201

@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Allow distinct screen states at the same URL with private, retry-safe submissions, per-screen moderation and validation against flow steps.
+
 - Browse reviewed product flows and screen states, jump between steps and reference pages, and search captured page sections in Explore or hosted MCP.
 
 - Add reviewed product journeys and screen-state discovery via hosted MCP. Ordered flows require complete, visible captures and a moderated revision. No example flows are seeded.
