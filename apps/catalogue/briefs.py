@@ -120,6 +120,10 @@ def editor(request, pk=None):
     )
 
 
+def brief_version(brief):
+    return hashlib.sha256(f"{brief.pk}:{brief.revision}".encode()).hexdigest()
+
+
 def project_context(user, project, kind, platform, limit):
     """Project requests never silently fall back to another source of personal data."""
     brief = ProjectBrief.objects.filter(owner=user, project=project, share_mcp=True).first()
@@ -152,6 +156,7 @@ def project_context(user, project, kind, platform, limit):
     return {
         "available": True,
         "project": brief.project,
+        "brief_version": brief_version(brief),
         "source": "owner-authored",
         "updated_at": brief.updated_at.isoformat(),
         "prefer": brief.prefer,

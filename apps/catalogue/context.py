@@ -17,7 +17,7 @@ def scoped(designs, kind, platform):
     if platform == "desktop":
         designs = designs.filter(viewport_width__gte=768)
     return designs.only(
-        "id", "kind", "title", "viewport_width", "thumbnail", "industry"
+        "id", "kind", "title", "viewport_width", "thumbnail", "industry", "site_id", "source_url"
     ).prefetch_related("tags")
 
 
@@ -86,13 +86,7 @@ def design_context(user, task, kind, platform, limit):
     summary = taste_scores(user, designs, evidence=evidence)
     observations = summary["votes"] + summary["saves"]
     terms = tokens(task) - FILLER
-    intent = intent_for(task)
-    if intent:
-        matches = [d for d in designs if intent.matches(d)]
-    else:
-        matches = [
-            d for d in designs if terms and terms <= labels(d) | tokens(f"{d.kind} {d.industry}")
-        ]
+    matches = task_matches(designs, task)
     matches.sort(key=lambda d: -d.personal_score)
     matches = diverse(matches)
     return {
@@ -121,3 +115,12 @@ def design_context(user, task, kind, platform, limit):
             for d in matches[:limit]
         ],
     }
+
+
+def task_matches(designs, task):
+    """Use the same conservative local evidence for context and decision review."""
+    intent = intent_for(task)
+    if intent:
+        return [d for d in designs if intent.matches(d)]
+    terms = tokens(task) - FILLER
+    return [d for d in designs if terms and terms <= labels(d) | tokens(f"{d.kind} {d.industry}")]

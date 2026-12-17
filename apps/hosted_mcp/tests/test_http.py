@@ -25,6 +25,7 @@ EXPECTED_TOOLS = {
     "get_design_filters",
     "get_user_info",
     "get_design_context",
+    "review_design_decisions",
     "list_saved_designs",
     "search_ui_libraries",
     "search_ai_skills",
@@ -874,3 +875,71 @@ def test_private_screenshots(http, user, client, django_user_model, settings, mo
     assert client.post(path, {**fields, "version": 5, "screenshot": upload()}).status_code == 302
     brief.delete()
     assert not PrivateCapture.objects.exists()
+
+
+def test_decision_review(http, user, design, django_user_model):
+    from apps.catalogue.arena import reset_taste
+    from apps.catalogue.models import ProjectBrief, SavedDesign
+
+    tool = "review_design_decisions"
+    entry = {
+        "design_id": str(design.pk),
+        "basis": "task",
+        "choice": "Quiet hero",
+        "reason": "Prioritize the CTA",
+    }
+
+    def check(task="warm landing", decisions=None, **kw):
+        return data(http, tool, task=task, decisions=decisions or [entry], **kw)
+
+    result = check()
+    row = result["decisions"][0]
+    assert row["citation"] == "metadata_match"
+    assert row["reference"]["url"].endswith(design.get_absolute_url())
+    assert result["missing_preview_checks"] == [1]
+    assert result["needs_citation_review"] == []
+    assert not SavedDesign.objects.exists()
+    assert check(platform="mobile")["decisions"][0]["citation"] == "unavailable_or_out_of_scope"
+    style = {**entry, "basis": "style", "preview_check": "At 390px the CTA wraps"}
+    pin = {**entry, "basis": "project_pin"}
+    mismatch = check("billing settings", [entry, style, pin])
+    assert mismatch["needs_citation_review"] == [1, 3]
+    assert mismatch["missing_preview_checks"] == [1, 3]
+    assert "thumbnail" not in str(mismatch)
+    for invalid in [
+        [],
+        [entry] * 7,
+        [{**entry, "choice": " "}],
+        [{**entry, "basis": "inferred"}],
+        [{**entry, "user_id": 1}],
+    ]:
+        assert call(http, tool, task="warm", decisions=invalid)["isError"]
+
+    brief = ProjectBrief.objects.create(
+        owner=user, project="atlas", prefer="private text", share_mcp=True
+    )
+    save = SavedDesign.objects.create(user=user, design=design)
+    brief.pins.add(save)
+    context = data(http, "get_design_context", task="pricing", project="atlas")
+    project = {"project": "atlas", "brief_version": context["brief_version"]}
+    result = check(decisions=[pin], **project)
+    assert result["decisions"][0]["citation"] == "current_project_pin"
+    assert "private text" not in str(result) and "atlas" not in str(result)
+    missing = check(project="atlas")
+    assert not missing["available"] and not missing["decisions"]
+    old = http.headers["Authorization"]
+    other = django_user_model.objects.create_user(username="other")
+    http.headers["Authorization"] = f"Bearer {other.profile.rotate_api_key()}"
+    assert check(**project) == missing
+    http.headers["Authorization"] = old
+    save.delete()
+    assert check(decisions=[pin], **project)["needs_citation_review"] == [1]
+    design.published = False
+    design.save()
+    assert "reference" not in check()["decisions"][0]
+    reset_taste(user)
+    assert check(**project) == missing
+    brief.refresh_from_db()
+    brief.share_mcp = True
+    brief.save()
+    assert check(**project) == missing
