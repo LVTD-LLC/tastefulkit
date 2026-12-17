@@ -1,0 +1,194 @@
+"""Owner-only project screenshots; no public storage, inference or external URLs."""
+
+import warnings
+from io import BytesIO
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
+from django.db import transaction
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_GET, require_http_methods
+from PIL import Image, ImageOps
+
+from apps.catalogue.briefs import REGIONS
+from apps.catalogue.models import PrivateCapture, ProjectBrief
+from tastefulkit.markdown import markdown_exempt
+
+MAX_BYTES = 4 * 1024 * 1024
+MAX_PER_BRIEF = 6
+MAX_PER_USER = 12
+
+
+def normalize(upload):
+    if upload.size > MAX_BYTES:
+        raise forms.ValidationError("Choose a file up to 4 MiB.")
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(upload, formats=["PNG", "JPEG", "WEBP"]) as source:
+                if (
+                    source.width * source.height > 8_000_000
+                    or max(source.size) > 8192
+                    or min(source.size) < 32
+                    or getattr(source, "is_animated", False)
+                ):
+                    raise ValueError
+                source.thumbnail((1600, 1600))
+                layer = ImageOps.exif_transpose(source).convert("RGBA")
+                # Composite onto a new canvas; discard transparent pixels and metadata.
+                image = Image.new("RGB", layer.size, "white")
+                image.paste(layer, mask=layer.getchannel("A"))
+                output = BytesIO()
+                image.save(output, format="JPEG", quality=85)
+                if output.tell() > 512 * 1024:
+                    raise forms.ValidationError("Preview is too large. Crop the screenshot first.")
+                image.thumbnail((128, 128))
+                colors = image.quantize(colors=5).convert("RGB").getcolors()
+                palette = ["#" + bytes(rgb).hex() for _, rgb in sorted(colors, reverse=True)]
+                return output.getvalue(), palette
+    except (
+        OSError,
+        SyntaxError,
+        ValueError,
+        OverflowError,
+        Image.DecompressionBombWarning,
+        Image.DecompressionBombError,
+    ) as exc:
+        raise forms.ValidationError(
+            "Choose a static PNG, JPEG or WebP (32–8192 px per side, up to 8 megapixels)."
+        ) from exc
+
+
+class UploadForm(forms.Form):
+    version = forms.IntegerField(widget=forms.HiddenInput)
+    screenshot = forms.FileField(
+        widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"})
+    )
+    observation = forms.CharField(
+        max_length=400,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        label="What should you borrow or avoid?",
+    )
+    permission = forms.BooleanField(
+        label="I can store this screenshot and have removed sensitive content."
+    )
+
+
+class CaptureForm(forms.ModelForm):
+    version = forms.IntegerField(widget=forms.HiddenInput)
+    region = forms.ChoiceField(widget=forms.RadioSelect, choices=REGIONS)
+
+    class Meta:
+        model = PrivateCapture
+        fields = ["observation", "region", "share_mcp"]
+        labels = {
+            "observation": "What should you borrow or avoid?",
+            "share_mcp": "Share this note, region and palette when the brief is shared via MCP",
+        }
+        widgets = {"observation": forms.Textarea(attrs={"rows": 3})}
+
+
+def add_capture(user, brief, form):
+    # Caller holds an account lock so simultaneous uploads across projects share a quota.
+    if (
+        brief.captures.count() >= MAX_PER_BRIEF
+        or PrivateCapture.objects.filter(brief__owner=user).count() >= MAX_PER_USER
+    ):
+        form.add_error(None, "Capture limit reached. Remove a capture before adding another.")
+        return False
+    key = f"capture-upload:{user.pk}"
+    if not cache.add(key, 1, timeout=60):
+        try:
+            attempts = cache.incr(key)
+        except ValueError:  # Previous minute expired between add and increment.
+            cache.set(key, 1, timeout=60)
+            attempts = 1
+    else:
+        attempts = 1
+    if attempts > 12:
+        form.add_error(None, "Please wait a minute before uploading again.")
+        return False
+    try:
+        preview, palette = normalize(form.cleaned_data["screenshot"])
+    except forms.ValidationError as exc:
+        form.add_error("screenshot", exc)
+        return False
+    brief.captures.create(
+        preview=preview, palette=palette, observation=form.cleaned_data["observation"]
+    )
+    return True
+
+
+@markdown_exempt
+@never_cache
+@login_required
+@sensitive_post_parameters()
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def gallery(request, pk, capture_id=None):
+    posting = request.method == "POST"
+    briefs = ProjectBrief.objects.filter(owner=request.user)
+    if posting:
+        if not capture_id:
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        briefs = briefs.select_for_update()
+    brief = get_object_or_404(briefs, pk=pk)
+    items = brief.captures.defer("preview")
+    capture = get_object_or_404(items, pk=capture_id) if capture_id else None
+    initial = {"version": brief.revision}
+    data = request.POST if posting else None
+    if capture:
+        form = CaptureForm(data, instance=capture, initial=initial)
+    else:
+        form = UploadForm(data, request.FILES, initial=initial)
+    if posting:
+        changed = False
+        if data.get("version") != str(brief.revision):
+            form.add_error(None, "This project changed. Reload before editing.")
+        elif capture and data.get("action") == "delete":
+            capture.delete()
+            changed = True
+        elif form.is_valid():
+            if capture:
+                form.save()
+                changed = True
+            else:
+                changed = add_capture(request.user, brief, form)
+        if changed:
+            brief.revision += 1
+            brief.save(update_fields=["revision", "updated_at"])
+            messages.success(request, "Project captures updated.")
+            return redirect("project_captures", pk=pk)
+    return render(
+        request,
+        "catalogue/captures.html",
+        {
+            "brief": brief,
+            "items": items,
+            "capture": capture,
+            "form": form,
+            "posthog_api_key": "",
+            "sentry_config": None,
+        },
+    )
+
+
+@markdown_exempt
+@never_cache
+@login_required
+@require_GET
+def image(request, pk, capture_id):
+    capture = get_object_or_404(
+        PrivateCapture, brief__owner=request.user, brief_id=pk, pk=capture_id
+    )
+    response = HttpResponse(bytes(capture.preview), content_type="image/jpeg")
+    response["Cross-Origin-Resource-Policy"] = "same-origin"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Disposition"] = 'inline; filename="preview.jpg"'
+    return response

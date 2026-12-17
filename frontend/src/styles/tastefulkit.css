@@ -383,3 +383,9 @@
 .tk-region-map label:hover { background: #0002; }
 .tk-region-map label:has(:checked), .tk-region-map label:focus-within { outline: 4px solid var(--tk-accent); outline-offset: -5px; background: #0003; }
 .tk-region-map input { width: 20px; height: 20px; accent-color: var(--tk-accent); }
+
+.tk-capture { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 16px; }
+.tk-capture img { width: 96px; height: 96px; object-fit: contain; }
+.tk-brief-editor input[type=file] { display: block; max-width: 100%; margin-top: 8px; }
+.tk-swatch { display: inline-flex; gap: 6px; align-items: center; margin: 8px 12px 0 0; }
+.tk-swatch > span { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--tk-muted); }

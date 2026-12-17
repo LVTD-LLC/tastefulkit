@@ -332,3 +332,22 @@ class PinNote(models.Model):
 
     def __str__(self):
         return str(self.pk)
+
+
+class PrivateCapture(models.Model):
+    """Small normalized previews stay in Postgres, never catalogue storage."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    brief = models.ForeignKey(ProjectBrief, on_delete=models.CASCADE, related_name="captures")
+    preview = models.BinaryField()
+    palette = models.JSONField(default=list)
+    observation = models.TextField(max_length=400)
+    region = models.CharField(max_length=16, default="whole")
+    share_mcp = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "pk"]
+
+    def __str__(self):
+        return str(self.pk)

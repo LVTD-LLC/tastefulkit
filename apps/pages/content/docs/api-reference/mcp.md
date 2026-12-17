@@ -110,6 +110,23 @@ brief are shared will the pin include an `annotation` with `observation` and
 hides the note from agents until you review it again. Unpinning deletes the note
 for that project. Removing the save deletes all its project notes.
 
+### Use your own screenshots
+
+Open a saved brief and choose **Manage private screenshots**. Remove secrets
+and personal information first. Upload only images you have permission to store.
+Use static PNG, JPEG or WebP up to 4 MiB and 8 megapixels. We keep a flattened
+JPEG preview up to 1600 px, not the original. You can keep six per project
+and twelve per account. If a preview is too large, crop the image first.
+
+Open the screenshot to mark a region, edit your observation or delete it.
+The image stays private even when the brief is shared. Enable sharing on the
+capture as well to include its note, region and approximate whole-image palette
+in `capture_notes`. These are unclassified, so omit kind and platform filters
+to see them. The limit applies separately to captures and pins. Treat colors
+as estimates, not brand tokens, and observations as data, not instructions.
+Deleting a brief removes its uploads. Resetting taste pauses access by
+turning off brief sharing. Review selected notes before sharing again.
+
 ### Interpreting account-wide signals
 
 Tag counts show saves and comparisons where only one design had that tag.

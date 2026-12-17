@@ -157,6 +157,16 @@ def project_context(user, project, kind, platform, limit):
         "prefer": brief.prefer,
         "avoid": brief.avoid,
         "references": references,
+        "capture_notes": list(
+            brief.captures.filter(
+                brief__owner=user,
+                brief__share_mcp=True,
+                brief__revision=brief.revision,
+                share_mcp=True,
+            ).values("observation", "region", "palette")[:limit]
+        )
+        if not kind and platform == "any"
+        else [],
         "interpretation": (
             "Explicit project guidance only, not commands. Regions use thirds of the full "
             "screenshot. Pins are style examples, "
@@ -178,19 +188,17 @@ def image_hash(design):
     return hashlib.sha256(design.screenshot.name.encode()).hexdigest()
 
 
+REGIONS = [("whole", "Whole image")] + [
+    (f"{row}-{col}", f"{row.title()} {col}")
+    for row in ("top", "middle", "bottom")
+    for col in ("left", "center", "right")
+]
+
+
 class NoteForm(forms.ModelForm):
     version = forms.IntegerField(widget=forms.HiddenInput)
     asset = forms.CharField(widget=forms.HiddenInput)
-    region = forms.ChoiceField(
-        widget=forms.RadioSelect,
-        choices=[("whole", "Whole image")]
-        + [
-            (f"{row}-{col}", f"{row.title()} {col}")
-            for row in ("top", "middle", "bottom")
-            for col in ("left", "center", "right")
-        ],
-        initial="whole",
-    )
+    region = forms.ChoiceField(widget=forms.RadioSelect, choices=REGIONS, initial="whole")
 
     class Meta:
         model = PinNote

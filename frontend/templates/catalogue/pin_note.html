@@ -13,25 +13,7 @@
             {% csrf_token %}
             {{ form.version }} {{ form.asset }}
             {{ form.non_field_errors }}
-            <fieldset>
-                <legend>Choose a region of the full screenshot</legend>
-                {{ form.region.errors }}
-                <div class="tk-region-map">
-                    <img src="{{ design.screenshot.url }}"
-                         alt="Full screenshot of {{ design.title }}">
-                    <div>
-                        {% for option in form.region %}
-                            {% if not forloop.first %}
-                                <label>
-                                    {{ option.tag }} <span class="sr-only">{{ option.choice_label }}</span>
-                                </label>
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                </div>
-                {{ form.region.0 }}
-                <p>Each region covers one third of the width and height.</p>
-            </fieldset>
+            {% include "catalogue/_region.html" with screenshot=design.screenshot.url title=design.title %}
             <div>
                 {{ form.observation.label_tag }} {{ form.observation }}
                 {{ form.observation.errors }}

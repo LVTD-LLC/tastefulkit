@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Store private screenshot previews in project briefs. Mark regions and share only the notes and locally estimated colors you select, never image bytes, with MCP.
+
 - Annotate a whole pinned reference or one of nine regions. Share each observation separately with project-aware agents.
 
 - Add private project briefs with explicit preferences, avoidances and pinned saves. Opt in per brief to read it through hosted MCP; resetting taste switches sharing off.
