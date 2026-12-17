@@ -485,7 +485,7 @@ npm run lint
   and detail pages are searchable and included in the sitemap when published.
 - `POST /api/v1/ai-skills` accepts JSON from active superusers only; hidden from
   public OpenAPI. See `docs/maintainers/ai-skill-ingestion.md`. Authenticated
-  read-only REST list/detail endpoints are available. Existing design MCP tools
+  read-only REST list/detail endpoints are available. Dedicated read-only MCP search_ai_skills and search_ui_libraries reuse published directory queries; never return installation fields or execute content. Existing design MCP tools
   remain design-only; they do not return AI skills.
 - Skills have no screenshots, embeddings, pairwise voting or personalized ranking.
   Source links and installation instructions are inert, escaped text: never fetch,
