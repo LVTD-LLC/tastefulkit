@@ -10,7 +10,7 @@ from django.urls import reverse
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.context import preview
 from apps.catalogue.models import Design, ProductFlow
-from apps.catalogue.retrieval import FILLER, diverse, labels, tokens
+from apps.catalogue.retrieval import FILLER, VIEWPORTS, diverse, labels, matches_viewport, tokens
 
 
 def published_flows(platform="", flow_id=None, *, containing=None):
@@ -80,7 +80,8 @@ def matches(query, platform, state, screens):
                 continue
             design = designs[step["design_id"]]
             text = f"{step['pattern']} {step['state']} {step['action']} {design.title}"
-            if terms <= common | tokens(text) | tokens(f"{step['state']} state"):
+            evidence = common | tokens(text) | tokens(f"{step['state']} state")
+            if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
                 yield flow, i, step, design
                 if not screens:
                     break
@@ -117,7 +118,8 @@ def standalone(query, platform, state, included):
         if (design.viewport_width >= 768) != (receipt.platform == "desktop_web"):
             continue
         metadata = tokens(f"{design.site.name} {design.kind} {receipt.state}")
-        if terms <= metadata | labels(design) | tokens(f"{receipt.state} state"):
+        evidence = metadata | labels(design) | tokens(f"{receipt.state} state")
+        if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
             yield design
 
 
@@ -209,7 +211,7 @@ def search_sections(query, kind, page):
 
     def matches_section(d):
         metadata = f"{d.kind} {SECTIONS[d.kind]} {d.industry} {d.site.name if d.site else ''}"
-        return terms <= labels(d) | tokens(metadata)
+        return matches_viewport(terms, d) and terms - VIEWPORTS <= labels(d) | tokens(metadata)
 
     pager = Paginator(diverse(d for d in candidates if matches_section(d)), 12)
     current_page = pager.get_page(page)

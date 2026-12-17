@@ -97,6 +97,17 @@ def workflow_terms(terms):
     return result
 
 
+VIEWPORTS = {"mobile", "desktop"}
+
+
+def matches_viewport(terms, design):
+    """Match the actual capture, never a mention of another breakpoint."""
+    if not terms & VIEWPORTS:
+        return True
+    captured = "mobile" if design.viewport_width < 768 else "desktop"
+    return terms & VIEWPORTS == {captured}
+
+
 @dataclass(frozen=True)
 class Intent:
     kind: str
@@ -108,15 +119,20 @@ class Intent:
 
     def strength(self, design, *, description=False):
         """Description-only style evidence is a browsing fallback, not a citation."""
+        modifiers = self.modifiers
+        if self.kind != Kind.UI_LIBRARY:
+            if not matches_viewport(modifiers, design):
+                return 0
+            modifiers = modifiers - VIEWPORTS
         if design.kind != self.kind:
             return 0
         fields = labels(design)
         if not self.markers <= fields | workflow_terms(fields):
             return 0
         fields.update(tokens(design.industry))
-        if self.modifiers <= fields:
+        if modifiers <= fields:
             return 2
-        if description and self.modifiers <= fields | tokens(design.description):
+        if description and modifiers <= fields | tokens(design.description):
             return 1
         return 0
 

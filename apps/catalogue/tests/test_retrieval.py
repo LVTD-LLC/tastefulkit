@@ -103,7 +103,6 @@ def test_related_results_drop_weak_and_distant_matches():
         ("2FA verification", "auth_form", "Two-factor verification", "Verify email"),
         ("two factor", "auth_form", "2FA code", "Email code"),
         ("verify email", "auth_form", "Verify email", "Verify phone"),
-        ("mobile navigation", "navigation", "Mobile menu", "Desktop menu"),
         ("minimalist hero", "hero", "Minimalist headline", "Dense headline"),
         ("pricing toggle", "pricing_page", "Monthly yearly toggle", "Plans"),
         ("sign in with Google", "auth_form", "Google login", "Google sign up"),
@@ -132,3 +131,22 @@ def test_descriptions_cannot_supply_actions_or_outrank_direct_style_matches(user
     login.description = "No Google option"
     login.save()
     assert search_designs("Google login")[0] == []
+
+
+def test_capture_width_overrides_incidental_mobile_mentions(user):
+    desktop = reference(user, "navigation", "Mobile menu")
+    desktop.description = "Reduces to a mobile menu on smaller screens."
+    desktop.viewport_width = 768
+    desktop.save()
+    mobile = reference(user, "navigation", "Compact header")
+    mobile.viewport_width = 767
+    mobile.save()
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs("mobile navigation")[0] == [mobile]
+        assert search_designs("desktop navigation")[0] == [desktop]
+        assert search_designs("mobile desktop navigation")[0] == []
+        assert design_context(user, "mobile navigation", "", "desktop", 3)["references"] == []
+        assert design_context(user, "mobile navigation", "", "any", 3)["references"][0][
+            "id"
+        ] == str(mobile.pk)
+        embed.assert_not_called()
