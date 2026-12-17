@@ -9,7 +9,33 @@ from apps.catalogue.context import scoped, task_matches
 from apps.catalogue.models import ProjectBrief
 
 
-def review(user, task, decisions, platform, project, version):
+def preview_coverage(rows, targets):
+    """Match exact reported states, never infer coverage from prose or reference width."""
+    expected = list(dict.fromkeys((t.width, t.state) for t in targets or []))
+    missing, issues = [], []
+    for index, row in enumerate(rows, 1):
+        seen = set()
+        for position, item in enumerate(row.get("previews", []), 1):
+            seen.add((item["width"], item["state"]))
+            if item["outcome"] == "issue":
+                issues.append({"decision": index, "preview": position})
+        missing.extend(
+            {"decision": index, "width": width, "state": state}
+            for width, state in expected
+            if (width, state) not in seen
+        )
+    return {
+        "unchecked_targets": missing,
+        "reported_issues": issues,
+        "missing_preview_checks": [
+            i
+            for i, row in enumerate(rows, 1)
+            if not (row.get("preview_check") or row.get("previews"))
+        ],
+    }
+
+
+def review(user, task, decisions, platform, project, version, preview_targets=None):
     pins, notes = set(), {}
     if project:
         brief = ProjectBrief.objects.filter(owner=user, project=project, share_mcp=True).first()
@@ -76,9 +102,7 @@ def review(user, task, decisions, platform, project, version):
             for i, row in enumerate(rows, 1)
             if row.get("owner_feedback", {}).get("feedback", "").startswith("change:")
         ],
-        "missing_preview_checks": [
-            i for i, row in enumerate(rows, 1) if not row.get("preview_check")
-        ],
+        **preview_coverage(rows, preview_targets),
         "interpretation": (
             "Private receipt. Only reference availability, metadata and claimed pins were checked. "
             "Choices, reasons and preview checks are caller reports, not visual verification. "
@@ -86,7 +110,7 @@ def review(user, task, decisions, platform, project, version):
         ),
         "next": (
             "Check flagged regions against project notes. Fix unsupported citations. "
-            "Compare actual previews at target widths "
+            "Resolve reported issues and inspect unchecked targets. Compare actual previews "
             "and check focus, errors and empty states. Ask which decisions to keep or change. "
             "Only the owner should record lasting preferences in a brief."
         ),

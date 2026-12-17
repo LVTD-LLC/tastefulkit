@@ -234,6 +234,18 @@ def search_page_sections(
         return search_sections(q, kind, page)
 
 
+class PreviewTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    width: Annotated[int, Field(strict=True, ge=1, le=16384)]
+    state: Annotated[str, Field(min_length=1, max_length=48)]
+
+
+class PreviewObservation(PreviewTarget):
+    outcome: Literal["ok", "issue"]
+    observation: Annotated[str, Field(min_length=1, max_length=240)]
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -241,6 +253,7 @@ class Decision(BaseModel):
     basis: Literal["task", "style", "project_pin"]
     choice: Annotated[str, Field(min_length=1, max_length=240)]
     reason: Annotated[str, Field(min_length=1, max_length=300)]
+    previews: Annotated[list[PreviewObservation], Field(max_length=8)] | None = None
     preview_check: Annotated[str, Field(min_length=1, max_length=240)] | None = None
 
 
@@ -253,15 +266,21 @@ def review_design_decisions(
         str | None, Field(max_length=48, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     ] = None,
     brief_version: Annotated[str | None, Field(pattern=r"^[a-f0-9]{64}$")] = None,
+    preview_targets: Annotated[list[PreviewTarget], Field(min_length=1, max_length=8)]
+    | None = None,
 ) -> dict:
     """Check up to six design citations and return a private, unsaved decision receipt.
 
     Use short task keywords. Each decision needs design_id, choice, reason and basis:
     task checks metadata; style checks visibility only; project_pin checks current membership.
-    Include preview_check only for actual observations. No screenshots are analyzed.
+    Set preview_targets (CSS width and state) for the implementation, not the references.
+    Report actual previews per choice with matching width, state, outcome (ok/issue) and
+    observation. Unchecked targets and reported issues are separate. No image analysis.
     For project work pass the exact project and brief_version from get_design_context.
     Revisit flagged changes with the owner; a pin does not imply approval of every trait.
     Never send secrets. Ask the owner for feedback; this does not change preferences.
     """
     with authenticated_profile() as profile:
-        return review(profile.user, task, decisions, platform, project, brief_version)
+        return review(
+            profile.user, task, decisions, platform, project, brief_version, preview_targets
+        )

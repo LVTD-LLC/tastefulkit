@@ -215,7 +215,8 @@ palette via unfiltered project context. See the [MCP guide](https://tastefulkit.
 
 Use `review_design_decisions` before handoff to check reference IDs, distinguish
 task evidence from visual inspiration, and highlight missing preview checks.
-Project reviews require the current `brief_version`. The receipt is returned
+Set `preview_targets` and report `previews` per choice to separate untested
+widths and states from reported issues. Project reviews require the current `brief_version`. The receipt is returned
 to your assistant, not saved or used as an automatic vote.
 
 In [Screens](https://tastefulkit.com/flows/?view=screens), standalone captures
