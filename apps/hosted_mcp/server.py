@@ -64,7 +64,8 @@ def search_designs(
 ) -> dict:
     """Search by text and semantic similarity with combined filters and 24-item pages.
 
-    Semantic search falls back to text when unavailable. Read search_mode in the result.
+    Screen tasks like sign in use strict type and text evidence. Empty means no match.
+    General search falls back to text when offline. Read search_mode in the result.
     """
     with authenticated_profile():
         return design_page(q, kind, tag, industry, page, site=site, has_motion=has_motion)

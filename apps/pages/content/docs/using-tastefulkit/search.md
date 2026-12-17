@@ -18,6 +18,17 @@ Choose your filters, then submit with **Find inspiration ↗**. Filters combine:
 
 **Reset filters** clears the description and selected filters. In the Saved tab it keeps you within your saved designs.
 
+## Find a specific screen
+
+Choose the matching content tab first. In auth forms, `sign in` and `login` find
+the same task. Try `registration` for account creation. A link to sign in from
+another page isn't enough to count as a sign-in screen. For pricing, try
+`minimal pricing` in pricing pages. Remove `minimal` to see more options.
+
+Specific searches such as `billing settings`, `CSV mapping` and `API key creation`
+look for dashboard examples with matching titles or tags. When coverage is missing,
+search returns no results rather than substituting a pricing page or a UI library.
+
 ## Understand the result label
 
 - **Newest first** means no search description is being used.

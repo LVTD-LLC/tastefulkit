@@ -1,11 +1,11 @@
 """Private, local-only design context. Never forward task text to query inference."""
 
-import re
 from collections import Counter, defaultdict
 
 from django.core.paginator import Paginator
 
 from apps.catalogue.arena import eligible_designs, taste_scores
+from apps.catalogue.retrieval import FILLER, diverse, intent_for, labels, tokens
 from apps.catalogue.services import clean_search_text, visible_designs
 
 
@@ -80,23 +80,21 @@ class Evidence:
         ]
 
 
-def words(text):
-    return set(re.findall(r"[^\W_]+", text.casefold()))
-
-
 def design_context(user, task, kind, platform, limit):
     designs = list(scoped(eligible_designs(), kind, platform))
     evidence = Evidence()
     summary = taste_scores(user, designs, evidence=evidence)
     observations = summary["votes"] + summary["saves"]
-    terms = words(task) - set("a an and the for in to my with build design create page ui".split())
-    matches = []
-    for design in designs:
-        labels = " ".join(tag.name for tag in design.tags.all())
-        tokens = words(f"{design.title} {design.kind} {design.industry} {labels}")
-        if terms and terms <= tokens:
-            matches.append(design)
+    terms = tokens(task) - FILLER
+    intent = intent_for(task)
+    if intent:
+        matches = [d for d in designs if intent.matches(d)]
+    else:
+        matches = [
+            d for d in designs if terms and terms <= labels(d) | tokens(f"{d.kind} {d.industry}")
+        ]
     matches.sort(key=lambda d: -d.personal_score)
+    matches = diverse(matches)
     return {
         "scope": {"kind": kind or "all visual kinds", "platform": platform},
         "evidence": summary,
