@@ -18,6 +18,23 @@ pytestmark = pytest.mark.django_db(transaction=True)
 HEADERS = {"Accept": "application/json, text/event-stream"}
 
 
+EXPECTED_TOOLS = {
+    "search_designs",
+    "list_designs",
+    "get_design",
+    "get_design_filters",
+    "get_user_info",
+    "get_design_context",
+    "list_saved_designs",
+    "search_ui_libraries",
+    "search_ai_skills",
+    "search_product_flows",
+    "search_product_screens",
+    "get_product_flow",
+    "search_page_sections",
+}
+
+
 @pytest.fixture
 def key(user):
     return user.profile.rotate_api_key()
@@ -82,21 +99,7 @@ def test_initialize_discovery_and_django_routes(http):
     )["result"]
     assert result["serverInfo"]["name"] == "TastefulKit"
     tools = rpc(http, "tools/list")["result"]["tools"]
-    assert {tool["name"] for tool in tools} == {
-        "search_designs",
-        "list_designs",
-        "get_design",
-        "get_design_filters",
-        "get_user_info",
-        "get_design_context",
-        "list_saved_designs",
-        "search_ui_libraries",
-        "search_ai_skills",
-        "search_product_flows",
-        "search_product_screens",
-        "get_product_flow",
-        "search_page_sections",
-    }
+    assert {tool["name"] for tool in tools} == EXPECTED_TOOLS
     for tool in tools:
         assert not {"user_id", "profile_id", "api_key", "is_superuser"} & set(
             tool["inputSchema"].get("properties", {})
@@ -239,7 +242,7 @@ def test_real_mcp_client_over_http(key, design):
 
             async def check():
                 async with Client(url, auth=key) as client:
-                    assert len(await client.list_tools()) == 12
+                    assert {tool.name for tool in await client.list_tools()} == EXPECTED_TOOLS
                     result = await client.call_tool("get_design", {"design_id": str(design.pk)})
                     assert result.data["id"] == str(design.pk)
                     assert result.data["screenshot_url"]
