@@ -315,11 +315,21 @@ class ProjectBrief(models.Model):
         return str(self.pk)
 
 
+FEEDBACK_CHOICES = [("", "Observation only")] + [
+    (f"{direction}:{trait}", f"{direction.title()} · {trait}")
+    for direction in ("keep", "change")
+    for trait in ("layout", "density", "spacing", "typography", "color", "motion", "interaction")
+]
+
+
 class PinNote(models.Model):
     """One optional region observation per saved reference per brief."""
 
     brief = models.ForeignKey(ProjectBrief, on_delete=models.CASCADE)
     pin = models.ForeignKey(SavedDesign, on_delete=models.CASCADE)
+    feedback = models.CharField(
+        max_length=24, choices=FEEDBACK_CHOICES, blank=True, db_default="", default=""
+    )
     observation = models.TextField(max_length=400)
     region = models.CharField(max_length=16)
     image_hash = models.CharField(max_length=64)
@@ -341,6 +351,9 @@ class PrivateCapture(models.Model):
     brief = models.ForeignKey(ProjectBrief, on_delete=models.CASCADE, related_name="captures")
     preview = models.BinaryField()
     palette = models.JSONField(default=list)
+    feedback = models.CharField(
+        max_length=24, choices=FEEDBACK_CHOICES, blank=True, db_default="", default=""
+    )
     observation = models.TextField(max_length=400)
     region = models.CharField(max_length=16, default="whole")
     share_mcp = models.BooleanField(default=False)

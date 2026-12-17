@@ -86,10 +86,10 @@ class CaptureForm(forms.ModelForm):
 
     class Meta:
         model = PrivateCapture
-        fields = ["observation", "region", "share_mcp"]
+        fields = ["observation", "region", "feedback", "share_mcp"]
         labels = {
             "observation": "What should you borrow or avoid?",
-            "share_mcp": "Share this note, region and palette when the brief is shared via MCP",
+            "share_mcp": "Include note, feedback, region and palette when sharing via MCP",
         }
         widgets = {"observation": forms.Textarea(attrs={"rows": 3})}
 

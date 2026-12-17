@@ -15,6 +15,11 @@
             {{ form.non_field_errors }}
             {% include "catalogue/_region.html" with screenshot=design.screenshot.url title=design.title %}
             <div>
+                {{ form.feedback.label_tag }} {{ form.feedback }}
+                {{ form.feedback.errors }}
+                <p>After reviewing a preview, mark one trait to keep or change in this region. Explain why in your note. This only applies to this project.</p>
+            </div>
+            <div>
                 {{ form.observation.label_tag }} {{ form.observation }}
                 {{ form.observation.errors }}
             </div>

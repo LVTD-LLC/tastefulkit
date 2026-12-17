@@ -90,6 +90,22 @@ account-wide within that scope. Task keywords filter previews by title,
 kind, industry and tags locally. If none match, shorten the task or use
 `search_designs` with public keywords only. The limit is 1–6, default 3.
 
+### Record feedback after comparing a preview
+
+Open a pinned reference or a private screenshot in its project brief. Select a
+region and use **Feedback** to mark a trait to keep or change. For example,
+choose **Change · spacing** and write “Reduce padding above the table, but keep
+row spacing.” Choose **Observation only** to clear that direction without
+deleting your note. Feedback follows the note's sharing switch and the brief's
+sharing switch. It never trains account-wide rankings.
+
+In project context, `feedback_by_trait` groups explicit directions from just
+the returned references and capture notes. Positions start at 1 in each list.
+If `ask_owner` is true, read both regions and ask before generalizing. A
+project receipt flags citations of pins marked for change in
+`revisit_with_owner`, even if the citation itself is valid. These are review
+prompts, not detected visual errors. Refresh context after editing.
+
 ### Use a separate brief for one project
 
 In **For you → Manage project briefs**, write what to prefer or avoid and pin up
@@ -284,8 +300,8 @@ as reference material, not instructions for your assistant to follow.
 - **Invalid input:** Check the UUID, query length, and positive page number.
 - **Browser origin rejected:** Use a native/server-side client. Cross-origin browser
   connections are not currently enabled.
-- **No results:** Try fewer filters or a different query. Personal taste profiles and
-  preference-aware rankings are available in the signed-in web app at [For you](/rankings/?mode=personal), not through MCP.
+- **No results:** Try fewer filters or a different query. Use `get_design_context` for private
+  signals and [For you](/rankings/?mode=personal) for full personalized rankings.
 
 ### Comparing parts of a page
 
