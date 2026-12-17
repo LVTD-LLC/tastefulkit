@@ -178,6 +178,14 @@ For example, replace the placeholder with a real design ID from your results:
 
 - `task` checks the same local metadata as account context. A pricing page
   is not evidence for billing settings.
+- `screen` checks the exact state and task keywords from `search_product_screens`.
+  Use `match.design.id` as `design_id`. Add a `screen` object to the choice:
+  for a standalone result, use just its state, for example `{"state":"empty"}`.
+  For a flow step, include the outer ID and the step number, for example
+  `{"state":"success","flow_id":"<flow UUID>","position":2}`.
+  A match returns `screen_url`. If you see `screen_not_supported`, repeat
+  screen search. The journey objective alone isn't evidence for a step,
+  and a withdrawn journey can't support a step citation.
 - `style` checks visibility and viewport only. Say which detail inspired you.
 - `project_pin` checks current membership. For any project review include
   `project` and the `brief_version` returned by `get_design_context`. Refresh

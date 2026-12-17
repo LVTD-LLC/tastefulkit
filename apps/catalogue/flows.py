@@ -78,10 +78,10 @@ def screen_terms(terms):
     return terms
 
 
-def matches(query, platform, state, screens):
+def matches(query, platform, state, screens, *, flow_id=None):
     terms = screen_terms(tokens(query) - FILLER)
     keywords = terms - VIEWPORTS
-    for flow, designs in published_flows(platform):
+    for flow, designs in published_flows(platform, flow_id=flow_id):
         site = tokens(flow.site.name)
         journey = screen_terms(tokens(f"{flow.title} {flow.objective}"))
         best, best_score = None, -1
@@ -108,7 +108,7 @@ def matches(query, platform, state, screens):
             yield best
 
 
-def standalone(query, platform, state, included):
+def standalone(query, platform, state, included, *, design_id=None):
     """Independently moderated screens, never inferred steps or draft manifest fields."""
     candidates = (
         eligible_designs()
@@ -122,11 +122,14 @@ def standalone(query, platform, state, included):
             "viewport_width",
             "video",
             "site__name",
+            "screenshot",
             "receipt__state",
             "receipt__platform",
         )
         .prefetch_related("tags")
     )
+    if design_id:
+        candidates = candidates.filter(pk=design_id)
     if platform:
         candidates = candidates.filter(receipt__platform=platform)
     if state:
@@ -142,6 +145,25 @@ def standalone(query, platform, state, included):
         evidence = screen_terms(metadata | labels(design) | tokens(f"{receipt.state} state"))
         if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
             yield design
+
+
+def screen_citation(task, design, screen):
+    """Check the exact source, never fall back from a withdrawn flow to a capture."""
+    if screen.flow_id is None:
+        candidates = standalone(task, "", screen.state, set(), design_id=design.pk)
+        if any(c.screenshot.name == design.screenshot.name for c in candidates):
+            return settings.SITE_URL.rstrip("/") + design.get_absolute_url()
+        return None
+
+    steps = matches(task, "", screen.state, screens=True, flow_id=screen.flow_id)
+    for flow, position, _, capture in steps:
+        if (
+            position == screen.position
+            and capture.pk == design.pk
+            and capture.screenshot.name == design.screenshot.name
+        ):
+            return f"{summary(flow)['url']}#step-{position}"
+    return None
 
 
 def standalone_summary(design):

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastmcp import FastMCP
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from apps.api.schemas import UserInfoOut
 from apps.api.services import serialize_user_info
@@ -13,6 +13,7 @@ from apps.catalogue.context import design_context, saved_page
 from apps.catalogue.directories import library_page, skill_page
 from apps.catalogue.flows import flow_detail, search_flows, search_sections
 from apps.catalogue.receipts import review
+from apps.catalogue.schemas import State
 from apps.catalogue.services import (
     design_detail,
     design_filters,
@@ -247,16 +248,37 @@ class PreviewObservation(PreviewTarget):
     observation: Annotated[str, Field(min_length=1, max_length=240)]
 
 
+class ScreenCitation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    state: State
+    flow_id: UUID | None = None
+    position: Annotated[int, Field(strict=True, ge=1, le=24)] | None = None
+
+    @model_validator(mode="after")
+    def require_pair(self):
+        if (self.flow_id is None) != (self.position is None):
+            raise ValueError("Provide both flow_id and position, or neither for standalone.")
+        return self
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     design_id: UUID
     reference_version: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
-    basis: Literal["task", "style", "project_pin"]
+    basis: Literal["task", "style", "project_pin", "screen"]
+    screen: ScreenCitation | None = None
     choice: Annotated[str, Field(min_length=1, max_length=240)]
     reason: Annotated[str, Field(min_length=1, max_length=300)]
     previews: Annotated[list[PreviewObservation], Field(max_length=8)] | None = None
     preview_check: Annotated[str, Field(min_length=1, max_length=240)] | None = None
+
+    @model_validator(mode="after")
+    def require_screen(self):
+        if (self.basis == "screen") != (self.screen is not None):
+            raise ValueError("Provide screen only and always for basis=screen.")
+        return self
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -275,6 +297,8 @@ def review_design_decisions(
 
     Use short task keywords. Each decision needs design_id, choice, reason and basis:
     task checks metadata; style checks visibility only; project_pin checks current membership.
+    For basis=screen pass screen with state from search_product_screens. For flow steps
+    also include flow_id and position inside screen. Only step-local keywords count.
     Include reference_version from the get_design response you inspected for each ID.
     Reinspect changed references; unversioned citations cannot detect replacements.
     Set preview_targets (CSS width and state) for the implementation, not the references.

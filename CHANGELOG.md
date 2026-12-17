@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- MCP decision receipts can check an exact screen state or journey step and link directly to the supporting evidence.
+
 - Design details now include a reference version so MCP reviews can flag citations whose screenshot or task metadata changed.
 
 - MCP decision receipts now list untested preview widths and states separately from issues your assistant observed.
