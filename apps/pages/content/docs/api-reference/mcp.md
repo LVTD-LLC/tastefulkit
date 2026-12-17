@@ -162,6 +162,10 @@ For example, replace the placeholder with a real design ID from your results:
 {
   "task": "sign in",
   "platform": "mobile",
+  "preview_targets": [
+    {"width": 390, "state": "error"},
+    {"width": 390, "state": "keyboard focus"}
+  ],
   "decisions": [{
     "design_id": "<design UUID>",
     "basis": "task",
@@ -177,8 +181,22 @@ For example, replace the placeholder with a real design ID from your results:
 - `project_pin` checks current membership. For any project review include
   `project` and the `brief_version` returned by `get_design_context`. Refresh
   that context if unavailable. Never retry without the project.
-- Add a short `preview_check` to a choice only after looking at the result.
-  For example, “At 390 px the error wraps without hiding the button.”
+
+### Find gaps in preview testing
+
+Set up to eight `preview_targets` for the interface you built. The reference
+platform doesn't limit what you can test. After inspecting your implementation,
+add a `previews` array to each choice with up to eight observations like this:
+
+```json
+[{"width": 390, "state": "error", "outcome": "issue", "observation": "The error covers the sign-in button."}]
+```
+
+Use `ok` or `issue`. Match the CSS pixel width and state label exactly.
+Here, `reported_issues` points to the first observation on the first choice,
+and `unchecked_targets` still lists keyboard focus. A free-text `preview_check`
+doesn't cover a target. Without targets, an empty list says nothing about
+coverage. Fix issues and rerun the review with fresh observations.
 
 The receipt links visible references and lists positions needing citation
 review or preview checks, starting at 1. It cannot verify pixels, your reasoning

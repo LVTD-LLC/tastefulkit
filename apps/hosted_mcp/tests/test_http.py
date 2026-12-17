@@ -1151,3 +1151,42 @@ def test_project_pin_task_priority_before_limit(http, user, design):
     remaining = read(1)
     assert not remaining["more_references"]
     assert not remaining["references"][0]["task_metadata_match"]
+
+
+def test_preview_coverage(http, design):
+    tool = "review_design_decisions"
+    entry = dict(design_id=str(design.pk), basis="style", choice="CTA", reason="Emphasis")
+    small = dict(width=390, state="error")
+    large = dict(width=1280, state="error")
+    focus = dict(width=390, state="focus")
+    issue = dict(**small, outcome="issue", observation="Error overlaps CTA")
+    ok = dict(**small, outcome="ok", observation="Header fits")
+    choices = [
+        dict(**entry, previews=[ok, issue, dict(ok, state="focus")]),
+        dict(**entry, preview_check="390 error"),
+        entry,
+    ]
+    args = dict(task="landing", decisions=choices, preview_targets=[small, large, focus, small])
+    result = data(http, tool, **args)
+    assert result["unchecked_targets"] == [
+        dict(decision=1, **large),
+        *(dict(decision=i, **target) for i in (2, 3) for target in (small, large, focus)),
+    ]
+    assert result["missing_preview_checks"] == [3]
+    assert result["reported_issues"] == [dict(decision=1, preview=2)]
+    assert result["decisions"][0]["previews"][1] == issue
+    no_targets = data(http, tool, task="landing", decisions=choices)
+    assert not no_targets["unchecked_targets"]
+    assert no_targets["reported_issues"] == result["reported_issues"]
+    assert "unchecked_targets" not in data(http, tool, project="absent", **args)
+    for targets in ([], [small] * 9, [dict(small, width=0)], [dict(small, state=" ")]):
+        assert call(http, tool, **dict(args, preview_targets=targets))["isError"]
+    for previews in (
+        [ok] * 9,
+        [dict(ok, observation=" ")],
+        [dict(ok, outcome="maybe")],
+        [dict(ok, url="private")],
+    ):
+        assert call(http, tool, task="landing", decisions=[dict(**entry, previews=previews)])[
+            "isError"
+        ]
