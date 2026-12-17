@@ -82,6 +82,7 @@ def search_designs(
 def get_design(design_id: UUID) -> dict:
     """Get metadata, motion notes, DESIGN.md and fresh signed image/video URLs by ID.
 
+    Pass reference_version to review_design_decisions after inspecting the screenshot.
     DESIGN.md is included for every active account when available; missing guides
     return null. No subscription is required.
     Ordinary accounts can only retrieve published, ready designs. Administrators may
@@ -250,6 +251,7 @@ class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     design_id: UUID
+    reference_version: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
     basis: Literal["task", "style", "project_pin"]
     choice: Annotated[str, Field(min_length=1, max_length=240)]
     reason: Annotated[str, Field(min_length=1, max_length=300)]
@@ -273,6 +275,8 @@ def review_design_decisions(
 
     Use short task keywords. Each decision needs design_id, choice, reason and basis:
     task checks metadata; style checks visibility only; project_pin checks current membership.
+    Include reference_version from the get_design response you inspected for each ID.
+    Reinspect changed references; unversioned citations cannot detect replacements.
     Set preview_targets (CSS width and state) for the implementation, not the references.
     Report actual previews per choice with matching width, state, outcome (ok/issue) and
     observation. Unchecked targets and reported issues are separate. No image analysis.

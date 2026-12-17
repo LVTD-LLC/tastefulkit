@@ -1,3 +1,5 @@
+import hashlib
+import json
 from uuid import UUID
 
 from django.core.paginator import Paginator
@@ -131,6 +133,20 @@ def design_page(query="", kind="", tag="", industry="", page=1, *, site="", has_
     }
 
 
+def reference_version(design):
+    """Bind the citation to a capture and its local task evidence, not signed URLs."""
+    fields = [
+        str(design.pk),
+        design.screenshot.name,
+        design.viewport_width,
+        design.kind,
+        design.title,
+        design.industry,
+        sorted(tag.name for tag in design.tags.all()),
+    ]
+    return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
+
+
 def design_detail(design_id, user):
     admin = user.is_active and user.is_superuser
     designs = (
@@ -148,6 +164,7 @@ def design_detail(design_id, user):
         include_design_markdown=user.is_authenticated and user.is_active,
     )
 
+    result["reference_version"] = reference_version(design)
     result["related_designs"] = [serialize_design(item) for item in related_designs(design)[:6]]
     return result
 
