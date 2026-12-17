@@ -52,11 +52,13 @@ class Evidence:
         self.saved = set()
         self.tags = defaultdict(Counter)
         self.examples = defaultdict(dict)
+        self.sources = defaultdict(set)
 
     def record(self, design, signal, excluding=()):
         for tag in design.tags.all():
             if tag.name not in excluding:
                 self.tags[tag.name][signal] += 1
+                self.sources[tag.name].add(design.pk)
                 self.examples[tag.name][signal] = str(design.pk)
 
     def comparison(self, winner, other):
@@ -68,12 +70,23 @@ class Evidence:
         self.saved.add(design.pk)
         self.record(design, "saves")
 
+    def pattern(self, tag):
+        counts = self.tags[tag]
+        if counts["losses"]:
+            return "mixed" if counts["wins"] or counts["saves"] else "losses_only"
+        return "single_example" if len(self.sources[tag]) == 1 else "multiple_examples"
+
     def signals(self):
-        ordered = sorted(self.tags, key=lambda tag: (-self.tags[tag].total(), tag))
+        # A favorite seen repeatedly in Arena is still just one design.
+        ordered = sorted(
+            self.tags, key=lambda tag: (-len(self.sources[tag]), -self.tags[tag].total(), tag)
+        )
         return [
             {
                 "tag": tag,
                 **self.tags[tag],
+                "distinct_designs": len(self.sources[tag]),
+                "pattern": self.pattern(tag),
                 "example_ids": self.examples[tag],
             }
             for tag in ordered[:8]
@@ -99,7 +112,8 @@ def design_context(user, task, kind, platform, limit):
         else "tentative",
         "interpretation": (
             "Tags count saves and comparisons where only one side had the tag. "
-            "Losses are relative choices, not avoid rules. Ask before inferring dislikes."
+            "Confidence describes activity, not certainty about a trait. "
+            "Check distinct designs. Ask about mixed signals; losses are not avoid rules."
             if observations
             else "No personal evidence in scope. Ask for examples or try Arena."
         ),

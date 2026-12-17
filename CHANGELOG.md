@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Private design context now counts distinct examples per tag and flags mixed signals, so repeated wins by one design are easier to interpret.
+
 - Recognize common sign-up, verification and navigation phrases, and require action evidence for searches like API key rotation, payment changes and CSV uploads.
 
 - Explore now links to matching screens in another tab without losing your search, filters or saved-only scope.

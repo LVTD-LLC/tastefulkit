@@ -396,9 +396,14 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     assert context["references"][0]["wins"] == 1
     signals = {signal["tag"]: signal for signal in context["tag_signals"]}
     assert signals["minimal"]["wins"] == signals["minimal"]["saves"] == 1
+    assert signals["minimal"]["distinct_designs"] == 1
+    assert signals["minimal"]["pattern"] == "single_example"
     assert signals["dense"]["losses"] == 1
+    assert signals["dense"]["pattern"] == "losses_only"
     assert signals["common"] == {
         "tag": "common",
+        "distinct_designs": 1,
+        "pattern": "single_example",
         "saves": 1,
         "example_ids": {"saves": str(design.pk)},
     }
