@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- Publish an Impeccable skill guide covering release 4.13.19: install routes, first run with `/impeccable init`, what the 24 commands do, the 63-rule detector in the terminal and CI, hook and telemetry behaviour, what the free skill and the paid Pro plan include, a version timeline and when frontend-design, Taste Skill or UI UX Pro Max fits better. Facts checked against the upstream README, changelog and pricing page on December 17. Link it from the AI skills directory and the Claude design skills guide.
+
 ## 2026-12-16
 
 - Publish a Taste Skill guide covering what version 2.5.1 (`design-taste-frontend`) does now that the three-dial versions moved to taste-skill-classics: install routes and requirements checked against the upstream README, SKILL.md and changelog on December 16, a version timeline, the rules it enforces and when Anthropic's frontend-design, Impeccable or UI UX Pro Max fits better. Link it from the AI skills directory and the Claude design skills guide.
