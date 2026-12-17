@@ -234,7 +234,9 @@ Required environment variables:
 
 Use a bucket-scoped R2 object read/write token and a separate query-inference token. Never use the Cloudflare administrative token in the app. R2 objects are private; signed URLs expire after 15 minutes. External agents supply both full screenshots and prepared thumbnails.
 
-Search combines literal matches with Qdrant cosine similarity using `@cf/baai/bge-base-en-v1.5` (768 dimensions, threshold 0.45). New vectors live only in Qdrant. PostgreSQL holds canonical metadata; legacy JSON vectors remain untouched as a migration/rollback archive and are never loaded or scored by search. Keyword search remains available if inference or Qdrant fails.
+Recognized screen intents use local type and metadata matching before personalization, not vectors. Auth and workflow actions require title/tag evidence. Preserve explicit filters and return empty results rather than unrelated matches. See apps/catalogue/retrieval.py. For general search retain at most 48 nonliteral neighbors scoring at least 0.70 and within 0.06 of the best nonliteral score.
+
+General search combines literal matches with Qdrant cosine similarity using `@cf/baai/bge-base-en-v1.5` (768 dimensions, threshold 0.45). New vectors live only in Qdrant. PostgreSQL holds canonical metadata; legacy JSON vectors remain untouched as a migration/rollback archive and are never loaded or scored by search. Keyword search remains available if inference or Qdrant fails.
 
 Set `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION` (default `tastefulkit-designs-bge-base-v1`), and `QDRANT_TIMEOUT_SECONDS` (default 5) on both web and worker. Leave the URL empty for local text-only development. For local semantic search, run Qdrant with a persistent `/qdrant/storage` volume and configure its HTTP endpoint and API key.
 

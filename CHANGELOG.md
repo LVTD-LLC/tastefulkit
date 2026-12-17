@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Separate sign-in, registration, pricing, landing pages, libraries and dashboard tasks in search and personal context. Require functional evidence for workflow matches, diversify sources and trim weak semantic results.
+
 - Connect hosted MCP to personal Arena choices and saves. Get scoped, reset-aware evidence and visual previews with `get_design_context`, or browse your retained collection with `list_saved_designs`.
 
 - Publish an Impeccable skill guide covering release 4.13.19: install routes, first run with `/impeccable init`, what the 24 commands do, the 63-rule detector in the terminal and CI, hook and telemetry behaviour, what the free skill and the paid Pro plan include, a version timeline and when frontend-design, Taste Skill or UI UX Pro Max fits better. Facts checked against the upstream README, changelog and pricing page on December 17. Link it from the AI skills directory and the Claude design skills guide.

@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.catalogue.models import Design, Tag
 from apps.catalogue.providers import embed
+from apps.catalogue.retrieval import diverse, intent_for, related_ids
 from apps.catalogue.vector_store import search_vectors
 
 
@@ -42,6 +43,15 @@ def search_designs(
     if not query.strip():
         return designs, "recent"
     query = query.strip()[:300]
+    designs = designs.defer("design_markdown")
+    intent = intent_for(query)
+    if intent:
+        candidates = designs.filter(kind=intent.kind)
+        return diverse(d for d in candidates if intent.matches(d, description=True)), "text"
+    return hybrid_search(designs, query)
+
+
+def hybrid_search(designs, query):
     lexical = designs
     for word in query.split()[:12]:
         lexical = lexical.filter(
@@ -57,7 +67,7 @@ def search_designs(
         ranked = search_vectors(designs, query_vector)
     except Exception:
         return lexical.distinct(), "text"
-    ids = list(dict.fromkeys(lexical_ids + [pk for pk, _ in ranked]))
+    ids = lexical_ids + related_ids(ranked, set(lexical_ids))
     by_id = {design.pk: design for design in designs.filter(pk__in=ids)}
     return [by_id[pk] for pk in ids if pk in by_id], "semantic"
 

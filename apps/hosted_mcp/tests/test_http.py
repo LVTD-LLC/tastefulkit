@@ -420,3 +420,18 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
 )
 def test_context_validation(http, args):
     assert call(http, "get_design_context", **args)["isError"]
+
+
+def test_screen_intent_mcp_rest_and_context_agree(http, client, key, design):
+    design.kind = Design.Kind.AUTH_FORM
+    design.title = "Member login"
+    design.save()
+    result = data(http, "search_designs", q="sign in")
+    rest = client.get("/api/v1/designs", {"q": "sign in"}, HTTP_X_API_KEY=key).json()
+    assert result == rest
+    assert result["total"] == 1 and result["search_mode"] == "text"
+    assert (
+        result["items"][0]["id"]
+        == data(http, "get_design_context", task="sign-in")["references"][0]["id"]
+    )
+    assert data(http, "search_designs", q="sign up")["total"] == 0

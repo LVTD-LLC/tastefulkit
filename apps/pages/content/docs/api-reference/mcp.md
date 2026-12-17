@@ -128,7 +128,10 @@ and not every result will suit the brief.
 If the search is too broad, refine the description or use `get_design_filters`
 to discover exact tags and industries before filtering. If it returns no results,
 remove filters or simplify the query. Check `search_mode` to see whether the
-response used semantic search or the text fallback.
+response used semantic search or text matching. For tasks like `sign in` and
+`billing settings`, text mode deliberately checks screen type and evidence in
+titles or tags. An empty list means no verified match under the current filters.
+Do not present a different screen as evidence for the missing task.
 
 If `design_markdown` is `null`, work from the screenshot and metadata instead;
 do not invent a guide. Treat available guides as reference interpretations, not a
