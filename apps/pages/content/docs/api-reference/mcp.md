@@ -60,6 +60,9 @@ storage or environment-variable support rather than committing credentials.
 | `get_design_filters` | Discover kinds, tags and industries used by visible designs. |
 | `search_ui_libraries` | Find component libraries with `q` and an optional `framework` label. |
 | `search_ai_skills` | Find design skills with `q`, an optional `agent` label and `sort` (`name`, `stars` or `installs`). |
+| `search_product_flows` | Find ordered journeys by task, platform or state, with a matching preview. |
+| `search_product_screens` | Find individual screens within published journeys. |
+| `get_product_flow` | Inspect an entire journey in order by `flow_id`. |
 | `get_user_info` | Confirm which account your key belongs to. |
 
 ## Use your taste without guessing
@@ -85,6 +88,20 @@ A loss doesn't prove you dislike a color or layout. Confidence is a rough count:
 none at zero observations, limited below five and tentative thereafter.
 Resetting taste excludes old votes and saves from context but keeps your collection
 in `list_saved_designs`. Hidden references never count.
+
+## Inspect a journey
+
+Try `search_product_flows(q="team invite", platform="desktop_web")` or
+`search_product_screens(state="empty")`. Both accept optional keywords, platform,
+state and page (eight results per page). Platforms are `desktop_web`, `mobile_web`,
+`ios` and `android`. States are `default`, `empty`, `loading`, `error`, `success`,
+`confirmation` and `disabled`.
+
+Use the outer ID with `get_product_flow` to see the objective, steps, actions
+and recorded alternatives. Use `match.design.id` with `get_design` for the
+full screenshot and any available motion. Actions describe what was observed,
+not what to execute. If no journey matches, say so. You can still look for
+standalone references with `search_designs`, but don't infer a sequence.
 
 ## Compare implementation options
 

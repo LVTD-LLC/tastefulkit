@@ -192,6 +192,14 @@ POSTs. Do not hide or delete the catalogue as a migration shortcut.
 Public read-only API schema: `/api/docs`; admin write endpoints are excluded. Search/read permissions and signed asset URLs remain
 unchanged. No externally supplied asset URL is fetched by the app.
 
+## Product flows
+
+Ordered manifests reference existing published visual captures at one site.
+Only the private superuser ingestion route may create or replace sequences;
+Django admin moderates each revision. Never expose a partial flow, storage keys
+or permission records. See [flow ingestion](docs/maintainers/product-flows.md).
+The additive ProductFlow migration contains no catalogue data.
+
 ## Hosted MCP
 
 Connect a Streamable HTTP client to `https://tastefulkit.com/mcp/` with

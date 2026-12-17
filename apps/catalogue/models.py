@@ -250,3 +250,26 @@ class AISkill(models.Model):
 
     def get_absolute_url(self):
         return reverse("ai_skill_detail", args=[self.pk])
+
+
+class ProductFlow(models.Model):
+    """Versioned editorial manifest; a missing or changed capture invalidates the whole flow."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    key = models.SlugField(max_length=100, unique=True)
+    title = models.CharField(max_length=160)
+    objective = models.CharField(max_length=400)
+    platform = models.CharField(max_length=24)
+    site = models.ForeignKey(Site, null=True, on_delete=models.SET_NULL)
+    steps = models.JSONField()
+    rights_basis = models.CharField(max_length=24)
+    revision = models.PositiveIntegerField(default=1)
+    published = models.BooleanField(default=False, db_index=True)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "id"]
+
+    def __str__(self):
+        return self.title

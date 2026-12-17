@@ -92,6 +92,9 @@ def test_initialize_discovery_and_django_routes(http):
         "list_saved_designs",
         "search_ui_libraries",
         "search_ai_skills",
+        "search_product_flows",
+        "search_product_screens",
+        "get_product_flow",
     }
     for tool in tools:
         assert not {"user_id", "profile_id", "api_key", "is_superuser"} & set(
@@ -235,7 +238,7 @@ def test_real_mcp_client_over_http(key, design):
 
             async def check():
                 async with Client(url, auth=key) as client:
-                    assert len(await client.list_tools()) == 9
+                    assert len(await client.list_tools()) == 12
                     result = await client.call_tool("get_design", {"design_id": str(design.pk)})
                     assert result.data["id"] == str(design.pk)
                     assert result.data["screenshot_url"]
@@ -476,3 +479,116 @@ def test_directory_tools_separate_published_metadata_from_instructions(http, use
     design.published = False
     design.save()
     assert data(http, libraries)["total"] == data(http, skills)["total"] == 0
+
+
+def test_flow_submission_and_read_boundary(http, user, design, client, key):
+    from apps.catalogue.models import ProductFlow, Site
+
+    site = Site.objects.create(name="Demo", url="https://example.com/")
+    design.site = site
+    design.save()
+    end = Design.objects.create(
+        title="Invite sent",
+        kind="dashboard",
+        site=site,
+        submitted_by=user,
+        source_url="https://example.com/sent",
+        fingerprint="f" * 64,
+        capture_status="ready",
+        screenshot="sent.jpg",
+        thumbnail="sent-small.jpg",
+    )
+    path = "/api/v1/flows"
+    payload = {
+        "key": "demo-invite",
+        "title": "Invite a teammate",
+        "objective": "Grow a team",
+        "platform": "desktop_web",
+        "rights_basis": "owned",
+        "steps": [
+            {
+                "design_id": str(design.pk),
+                "pattern": "Team invite",
+                "state": "empty",
+                "action": "Open invitation",
+            },
+            {
+                "design_id": str(end.pk),
+                "pattern": "Receipt",
+                "state": "success",
+                "action": "Return to dashboard",
+                "alternative": "Invite another person",
+            },
+        ],
+    }
+
+    def submit(**changes):
+        return client.post(
+            path, {**payload, **changes}, content_type="application/json", HTTP_X_API_KEY=key
+        )
+
+    assert "/v1/flows" not in str(client.get("/api/openapi.json").json()["paths"])
+    user.is_staff = True
+    user.save()
+    assert submit().status_code == 401
+    user.is_superuser = True
+    user.save()
+    for changes in (
+        {"title": "  "},
+        {"title": "bad\x00input"},
+        {"platform": "mobile_web"},
+        {"steps": payload["steps"][:1]},
+        {"steps": [payload["steps"][0]] * 2},
+        {"published": True},
+    ):
+        assert submit(**changes).status_code == 422
+    end.site = None
+    end.save()
+    assert submit().status_code == 422
+    end.site = site
+    end.save()
+    created = submit()
+    assert created.status_code == 201, created.content
+    receipt = created.json()
+    assert receipt["revision"] == 1 and not receipt["published"]
+    assert submit().status_code == 200
+    assert submit(title="New").status_code == 409
+    find = "search_product_flows"
+    read = "get_product_flow"
+    flow_id = receipt["id"]
+    assert data(http, find)["total"] == 0
+    assert call(http, read, flow_id=flow_id)["isError"]
+    client.force_login(user)
+    moderation = f"/admin/catalogue/productflow/{flow_id}/change/"
+    assert client.get(moderation).status_code == 200
+    assert client.post(moderation, {"published": "on", "reviewed_revision": "1"}).status_code == 302
+    assert submit().json() == {**receipt, "published": True}
+    assert data(http, find, q="team invite", state="empty")["total"] == 1
+    assert data(http, find, platform="ios")["total"] == 0
+    assert data(http, "search_product_screens")["total"] == 2
+    assert (
+        data(http, "search_product_screens", state="success")["items"][0]["match"]["position"] == 2
+    )
+    result = data(http, read, flow_id=flow_id)
+    assert [s["design"]["id"] for s in result["steps"]] == [str(design.pk), str(end.pk)]
+    assert result["steps"][1]["alternative"] == "Invite another person"
+    assert "capture" not in str(result) and "rights_basis" not in result
+    for changes in (
+        {"published": False},
+        {"screenshot": "new.jpg"},
+        {"site": None},
+        {"capture_status": "failed"},
+    ):
+        Design.objects.filter(pk=end.pk).update(**changes)
+        assert data(http, find)["total"] == 0
+        assert data(http, "search_product_screens")["total"] == 0
+        assert call(http, read, flow_id=flow_id)["isError"]
+        end.save()
+    changed = submit(title="New", expected_revision=1)
+    assert changed.status_code == 200
+    assert changed.json() == {**receipt, "revision": 2}
+    assert submit(title="New", expected_revision=1).json() == changed.json()
+    assert submit(title="Stale", expected_revision=1).status_code == 409
+    assert client.post(moderation, {"published": "on", "reviewed_revision": "1"}).status_code == 200
+    assert ProductFlow.objects.count() == 1
+    assert data(http, find)["total"] == 0
