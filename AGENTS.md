@@ -194,6 +194,8 @@ unchanged. No externally supplied asset URL is fetched by the app.
 
 ## Product flows
 
+The public /flows/ directory and MCP read the same validated manifests. Use search_page_sections for individual captures, not inferred tasks. Keep flow links and design backlinks gated on the entire current manifest.
+
 Ordered manifests reference existing published visual captures at one site.
 Only the private superuser ingestion route may create or replace sequences;
 Django admin moderates each revision. Never expose a partial flow, storage keys

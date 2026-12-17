@@ -3,26 +3,33 @@
         value="{% if is_saved %}remove{% else %}save{% endif %}">{% if is_saved %}Saved ✓ · Remove{% else %}Save design +{% endif %}</button></form>{% else %}<a class="tk-button"
    href="{% url 'account_login' %}?next={{ request.path|urlencode }}">Sign in to save</a>{% endif %}</div><p class="tk-description">{{ design.description }}</p><div class="tk-tags">{% for item in design.tags.all %}<a href="{% url 'library' %}?tag={{ item.name|urlencode }}">{{ item.name }}</a>{% endfor %}</div><div class="tk-source"><a href="{{ design.source_url }}"
    target="_blank"
-   rel="noopener noreferrer">Visit original website ↗</a><span>Captured {{ design.captured_at|date:'M j, Y' }} · {{ design.viewport_width }}px wide</span></div>{% if design.design_markdown %}
-<section class="tk-design-guide" aria-labelledby="design-guide-title">
-    <h2 id="design-guide-title">Build with this design</h2>
-    {% if design.review_summary %}<p>{{ design.review_summary }}</p>{% endif %}
-    <p>Download DESIGN.md into your project and ask your coding agent to follow it alongside this reference. Review inferred values against the original before implementation.</p>
-    <div class="tk-guide-actions">
-        <button type="button"
-                class="tk-button"
-                data-copy-button
-                data-copy-source="#design-markdown">Copy DESIGN.md</button>
-        <a class="tk-button" href="{% url 'design_markdown' design.pk %}">Download DESIGN.md ↓</a>
-    </div>
-    <details>
-        <summary>View DESIGN.md</summary>
-        <pre id="design-markdown">{{ design.design_markdown }}</pre>
-    </details>
-    <p class="tk-muted">If copying fails, download the file or select the text above.</p>
-</section>
+   rel="noopener noreferrer">Visit original website ↗</a><span>Captured {{ design.captured_at|date:'M j, Y' }} · {{ design.viewport_width }}px wide</span></div>{% if related_flows %}
+<nav class="tk-tags" aria-label="Product flows">
+    {% for flow, position in related_flows %}
+        <a href="{% url 'product_flow' flow.pk %}#step-{{ position }}">{{ flow.title }} · Step {{ position }} of {{ flow.steps|length }} →</a>
+    {% endfor %}
+</nav>
+{% endif %}
+{% if design.design_markdown %}
+    <section class="tk-design-guide" aria-labelledby="design-guide-title">
+        <h2 id="design-guide-title">Build with this design</h2>
+        {% if design.review_summary %}<p>{{ design.review_summary }}</p>{% endif %}
+        <p>Download DESIGN.md into your project and ask your coding agent to follow it alongside this reference. Review inferred values against the original before implementation.</p>
+        <div class="tk-guide-actions">
+            <button type="button"
+                    class="tk-button"
+                    data-copy-button
+                    data-copy-source="#design-markdown">Copy DESIGN.md</button>
+            <a class="tk-button" href="{% url 'design_markdown' design.pk %}">Download DESIGN.md ↓</a>
+        </div>
+        <details>
+            <summary>View DESIGN.md</summary>
+            <pre id="design-markdown">{{ design.design_markdown }}</pre>
+        </details>
+        <p class="tk-muted">If copying fails, download the file or select the text above.</p>
+    </section>
 {% else %}
-<p class="tk-muted">A design guide is not available for this older reference yet.</p>
+    <p class="tk-muted">A design guide is not available for this older reference yet.</p>
 {% endif %}
 {% if design.video %}
     <section data-motion-detail

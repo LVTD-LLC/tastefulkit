@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Browse reviewed product flows and screen states, jump between steps and reference pages, and search captured page sections in Explore or hosted MCP.
+
 - Add reviewed product journeys and screen-state discovery via hosted MCP. Ordered flows require complete, visible captures and a moderated revision. No example flows are seeded.
 
 - Add dedicated hosted MCP searches for UI libraries and AI design skills, with framework or agent filters, pricing or popularity timestamps, and no installation field.

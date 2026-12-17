@@ -189,3 +189,11 @@ Optional weekly design inspiration uses a dedicated Listmonk double-opt-in list.
 The homepage and design/UI-library details share the same signup component.
 See [newsletter operations](docs/maintainers/newsletter.md) for configuration,
 privacy, verification and rollback. Newsletter signup does not create an account.
+
+### Product flows and page sections
+
+In [Product flows](https://tastefulkit.com/flows/), search by task, platform or
+screen state. Switch to Screens to jump to a specific step and see the action
+and any alternative alongside the preview. Only complete reviewed journeys are
+shown. [Page sections](https://tastefulkit.com/flows/?view=sections) lets you compare
+individual heroes, navigation, calls to action, footers and auth forms independently.

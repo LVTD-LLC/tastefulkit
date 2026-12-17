@@ -1,0 +1,119 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Product flows, screens and page sections · TastefulKit</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if request.GET or not results.total %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page">
+        <h1>Product flows</h1>
+        <p class="tk-description">Follow a task from start to finish, inspect a single screen or compare page sections.</p>
+        {% include "catalogue/arena_nav.html" %}
+        <nav class="tk-tabs" aria-label="Reference format">
+            {% for value, label in modes.items %}
+                <a href="?view={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if value != 'sections' and view != 'sections' %}&amp;state={{ state }}&amp;platform={{ platform }}{% endif %}"
+                   {% if value == view %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+        <form class="tk-search" method="get">
+            <input type="hidden" name="view" value="{{ view }}">
+            <label for="flow-query">{% if view == "sections" %}Search by site, industry or style{% else %}Search by product, task or pattern{% endif %}</label>
+            <div class="tk-search-row">
+                <input id="flow-query"
+                       type="search"
+                       maxlength="300"
+                       name="q"
+                       value="{{ q }}">
+                <button class="tk-button" type="submit">Search</button>
+            </div>
+            <div class="tk-filters">
+                {% if view == "sections" %}
+                    <label>
+                        Section
+                        <select name="kind">
+                            <option value="">All sections</option>
+                            {% for value, label in sections.items %}
+                                <option value="{{ value }}"
+                                        {% if value == kind %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% else %}
+                    <label>
+                        Platform
+                        <select name="platform">
+                            <option value="">All platforms</option>
+                            {% for value, label in platforms.items %}
+                                <option value="{{ value }}"
+                                        {% if value == platform %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        Screen state
+                        <select name="state">
+                            <option value="">All states</option>
+                            {% for value in states %}
+                                <option value="{{ value }}"
+                                        {% if value == state %}selected{% endif %}>{{ value|capfirst }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+                {% if filtered %}<a href="?view={{ view }}">Clear filters</a>{% endif %}
+            </div>
+        </form>
+        <p class="tk-results">{{ results.total }} {% if view == "sections" %}section{% elif view == "screens" %}screen{% else %}flow{% endif %}{{ results.total|pluralize }}</p>
+        <div class="design-grid">
+            {% for item in results.items %}
+                <article class="design-card tk-library-card-copy">
+                    {% if view == "sections" %}
+                        <a class="design-preview" href="{% url 'design_detail' item.id %}">
+                            <img src="{{ item.thumbnail_url }}"
+                                 alt="{{ item.title }}"
+                                 loading="lazy"
+                                 width="640"
+                                 height="480">
+                        </a>
+                        <h2><a href="{% url 'design_detail' item.id %}">{{ item.title }}</a></h2>
+                        <p>{{ item.section }} · {{ item.width }}px</p>
+                    {% else %}
+                        <a class="design-preview"
+                           href="{% url 'product_flow' item.id %}#step-{{ item.match.position }}">
+                            <img src="{{ item.match.design.thumbnail_url }}"
+                                 alt="{{ item.match.design.title }}"
+                                 loading="lazy"
+                                 width="640"
+                                 height="480">
+                        </a>
+                        <div class="tk-tags"><span>{{ item.platform_label }}</span><span>{{ item.match.state|capfirst }}</span><span>Step {{ item.match.position }} of {{ item.step_count }}</span></div>
+                        <h2><a href="{% url 'product_flow' item.id %}{% if view == 'screens' %}#step-{{ item.match.position }}{% endif %}">{{ item.site }} · {% if view == "screens" %}{{ item.match.pattern }}{% else %}{{ item.title }}{% endif %}</a></h2>
+                        <p>{% if view == "screens" %}{{ item.match.action }}{% else %}{{ item.objective }}{% endif %}</p>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="tk-empty">
+                    {% if filtered %}
+                        <h2>No matches for these filters</h2>
+                        <p>Try a shorter search or <a class="underline"
+    href="?view={{ view }}">clear all filters</a>.</p>
+                    {% elif view == "sections" %}
+                        <h2>No page sections yet</h2>
+                        <a href="{% url 'library' %}">Explore full pages →</a>
+                    {% else %}
+                        <h2>No reviewed flows yet</h2>
+                        <p>Only complete journeys appear here. For individual examples like sign-in forms and navigation, browse page sections.</p>
+                        <a href="?view=sections">Browse page sections →</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% if results.pages > 1 %}
+            <nav class="tk-pagination" aria-label="Results pages">
+                {% if results.page > 1 %}<a href="?{{ pagination }}&amp;page={{ results.page|add:'-1' }}">← Previous</a>{% endif %}
+                <span>Page {{ results.page }} of {{ results.pages }}</span>
+                {% if results.page < results.pages %}<a href="?{{ pagination }}&amp;page={{ results.page|add:'1' }}">Next →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}
