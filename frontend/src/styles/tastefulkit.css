@@ -375,3 +375,11 @@
 .tk-brief-pins { max-height: 300px; overflow-y: auto; margin: 8px 0; padding: 8px; background: var(--tk-soft); border-radius: 6px; }
 .tk-brief-pins img { width: 88px; height: 66px; object-fit: contain; }
 .tk-brief-pins label { display: grid; grid-template-columns: auto 88px minmax(0, 1fr); align-items: center; gap: 12px; cursor: pointer; font-weight: 400; padding: 10px; }
+
+.tk-region-map { position: relative; margin: 16px 0; }
+.tk-region-map > div { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.tk-region-map img { display: block; width: 100%; height: auto; }
+.tk-region-map label { position: relative; display: grid; place-items: center; cursor: pointer; border: 1px solid #fff9; box-shadow: inset 0 0 0 1px #0006; }
+.tk-region-map label:hover { background: #0002; }
+.tk-region-map label:has(:checked), .tk-region-map label:focus-within { outline: 4px solid var(--tk-accent); outline-offset: -5px; background: #0003; }
+.tk-region-map input { width: 20px; height: 20px; accent-color: var(--tk-accent); }

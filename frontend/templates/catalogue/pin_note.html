@@ -1,0 +1,55 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Reference note · TastefulKit</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page tk-briefs" hx-history="false">
+        <a class="tk-back" href="{% url 'project_brief' brief.pk %}">← {{ brief.project }}</a>
+        <h1>{{ design.title }}</h1>
+        {% if replaced %}<p>The screenshot changed. Your old note is hidden from agents until you review and share it again.</p>{% endif %}
+        <form method="post" class="tk-brief-editor" autocomplete="off">
+            {% csrf_token %}
+            {{ form.version }} {{ form.asset }}
+            {{ form.non_field_errors }}
+            <fieldset>
+                <legend>Choose a region of the full screenshot</legend>
+                {{ form.region.errors }}
+                <div class="tk-region-map">
+                    <img src="{{ design.screenshot.url }}"
+                         alt="Full screenshot of {{ design.title }}">
+                    <div>
+                        {% for option in form.region %}
+                            {% if not forloop.first %}
+                                <label>
+                                    {{ option.tag }} <span class="sr-only">{{ option.choice_label }}</span>
+                                </label>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {{ form.region.0 }}
+                <p>Each region covers one third of the width and height.</p>
+            </fieldset>
+            <div>
+                {{ form.observation.label_tag }} {{ form.observation }}
+                {{ form.observation.errors }}
+            </div>
+            <div>
+                <label>{{ form.share_mcp }} {{ form.share_mcp.label }}</label>
+                <p>This brief is {% if brief.share_mcp %}shared{% else %}private{% endif %}. Only notes you check are included when sharing is on. Never include secrets.</p>
+            </div>
+            <div>
+                <button class="tk-button" type="submit">Save note</button>
+                {% if editing %}
+                    <button class="tk-button tk-button-quiet"
+                            type="submit"
+                            name="action"
+                            value="delete"
+                            formnovalidate>Delete note</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+{% endblock %}

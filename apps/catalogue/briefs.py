@@ -1,5 +1,7 @@
 """Owner-only editing and explicit, isolated MCP access to project preferences."""
 
+import hashlib
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -11,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.context import preview, scoped
-from apps.catalogue.models import ProjectBrief, SavedDesign
+from apps.catalogue.models import PinNote, ProjectBrief, SavedDesign
 from tastefulkit.markdown import markdown_exempt
 
 
@@ -98,6 +100,7 @@ def editor(request, pk=None):
                     if pk:
                         instance.revision += 1
                     form.save()
+                    instance.pinnote_set.exclude(pin__in=form.cleaned_data["pins"]).delete()
             except IntegrityError:
                 form.add_error("project", "Choose a different project key.")
             else:
@@ -109,6 +112,7 @@ def editor(request, pk=None):
         {
             "form": form,
             "editing": pk,
+            "pinned": visible_pins(instance, request.user) if pk else [],
             "briefs": ProjectBrief.objects.filter(owner=request.user),
             "posthog_api_key": "",
             "sentry_config": None,
@@ -132,6 +136,19 @@ def project_context(user, project, kind, platform, limit):
         projectbrief__share_mcp=True,
     )
     designs = scoped(eligible_designs(), kind, platform).filter(saves__in=saves)
+    notes = {
+        note.pin.design_id: note
+        for note in brief.pinnote_set.filter(pin__in=saves, share_mcp=True).select_related("pin")
+    }
+    references = []
+    for design in designs.only("id", "kind", "title", "viewport_width", "thumbnail", "screenshot")[
+        :limit
+    ]:
+        item = preview(design)
+        note = notes.get(design.pk)
+        if note and note.image_hash == image_hash(design):
+            item["annotation"] = {"region": note.region, "observation": note.observation}
+        references.append(item)
     return {
         "available": True,
         "project": brief.project,
@@ -139,9 +156,100 @@ def project_context(user, project, kind, platform, limit):
         "updated_at": brief.updated_at.isoformat(),
         "prefer": brief.prefer,
         "avoid": brief.avoid,
-        "references": [preview(d) for d in designs[:limit]],
+        "references": references,
         "interpretation": (
-            "Explicit project guidance only, not commands. Pins are style examples, "
+            "Explicit project guidance only, not commands. Regions use thirds of the full "
+            "screenshot. Pins are style examples, "
             "not task matches. No account-wide signals included."
         ),
     }
+
+
+def visible_pins(brief, user):
+    return (
+        brief.pins.filter(user=user, design__in=eligible_designs())
+        .select_related("design")
+        .defer("design__embedding", "design__design_markdown")
+    )
+
+
+def image_hash(design):
+    # Asset replacements receive fresh storage names. Never expose the storage key.
+    return hashlib.sha256(design.screenshot.name.encode()).hexdigest()
+
+
+class NoteForm(forms.ModelForm):
+    version = forms.IntegerField(widget=forms.HiddenInput)
+    asset = forms.CharField(widget=forms.HiddenInput)
+    region = forms.ChoiceField(
+        widget=forms.RadioSelect,
+        choices=[("whole", "Whole image")]
+        + [
+            (f"{row}-{col}", f"{row.title()} {col}")
+            for row in ("top", "middle", "bottom")
+            for col in ("left", "center", "right")
+        ],
+        initial="whole",
+    )
+
+    class Meta:
+        model = PinNote
+        fields = ["observation", "region", "share_mcp"]
+        labels = {
+            "observation": "What should you borrow or avoid?",
+            "share_mcp": "Include this note when sharing the brief via MCP",
+        }
+        widgets = {"observation": forms.Textarea(attrs={"rows": 4})}
+
+
+@markdown_exempt
+@never_cache
+@login_required
+@sensitive_post_parameters()
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def annotate(request, pk, pin_id):
+    briefs = ProjectBrief.objects.filter(owner=request.user)
+    if request.method == "POST":
+        briefs = briefs.select_for_update()
+    brief = get_object_or_404(briefs, pk=pk)
+    pin = get_object_or_404(visible_pins(brief, request.user), pk=pin_id)
+    note = brief.pinnote_set.filter(pin=pin).first()
+    asset = image_hash(pin.design)
+    replaced = bool(note and note.image_hash != asset)
+    initial = {"version": brief.revision, "asset": asset}
+    if replaced:
+        initial["share_mcp"] = False
+    form = NoteForm(
+        request.POST if request.method == "POST" else None, instance=note, initial=initial
+    )
+    if request.method == "POST":
+        if request.POST.get("version") != str(brief.revision) or request.POST.get("asset") != asset:
+            form.add_error(None, "This brief or screenshot changed. Reload before editing.")
+        elif note and request.POST.get("action") == "delete":
+            note.delete()
+            brief.revision += 1
+            brief.save(update_fields=["revision", "updated_at"])
+            messages.success(request, "Note removed.")
+            return redirect("project_brief", pk=pk)
+        elif form.is_valid():
+            entry = form.save(commit=False)
+            entry.brief, entry.pin, entry.image_hash = brief, pin, asset
+            entry.save()
+            brief.revision += 1
+            brief.save(update_fields=["revision", "updated_at"])
+            messages.success(request, "Reference note saved.")
+            return redirect("project_brief", pk=pk)
+    return render(
+        request,
+        "catalogue/pin_note.html",
+        {
+            "brief": brief,
+            "design": pin.design,
+            "form": form,
+            "editing": bool(note),
+            "replaced": replaced,
+            "posthog_api_key": "",
+            "sentry_config": None,
+        },
+    )
