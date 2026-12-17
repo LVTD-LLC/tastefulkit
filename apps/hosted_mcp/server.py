@@ -1,6 +1,6 @@
 """Small, explicit MCP adapters over the catalogue and account services."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastmcp import FastMCP
@@ -8,6 +8,7 @@ from pydantic import Field
 
 from apps.api.schemas import UserInfoOut
 from apps.api.services import serialize_user_info
+from apps.catalogue.context import design_context, saved_page
 from apps.catalogue.services import (
     design_detail,
     design_filters,
@@ -22,6 +23,8 @@ READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": Fa
 mcp = FastMCP(
     "TastefulKit",
     instructions=(
+        "Start private UI tasks with get_design_context using short keywords. "
+        "Never publish personal signals. "
         "Find real design references with list_designs, search_designs and get_design. "
         "Discover design kinds, tags and industry filters with get_design_filters. "
         "Screenshot, thumbnail and video URLs expire after 15 minutes; retrieve the design again "
@@ -96,3 +99,33 @@ def get_user_info() -> UserInfoOut:
     """Get your authenticated account/profile information, without API-key material."""
     with authenticated_profile() as profile:
         return UserInfoOut.model_validate(serialize_user_info(profile))
+
+
+Platform = Literal["any", "mobile", "desktop"]
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_design_context(
+    task: Annotated[str, Field(min_length=1, max_length=300, pattern=r"\S")],
+    kind: SearchText = "",
+    platform: Platform = "any",
+    limit: Annotated[int, Field(ge=1, le=6)] = 3,
+) -> dict:
+    """Get private Arena and save evidence plus matching visual previews for this account.
+
+    Use short task keywords like "minimal pricing"; all keywords must match metadata.
+    Kind and viewport scope both evidence and previews. No matches? Try search_designs
+    with public keywords only. Never treat a losing reference as a prohibition.
+    """
+    with authenticated_profile() as profile:
+        return design_context(profile.user, task, kind, platform, limit)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_saved_designs(kind: SearchText = "", platform: Platform = "any", page: Page = 1) -> dict:
+    """Read my private collection, newest saves first (12/page), including pre-reset saves.
+
+    Only use for explicit collection requests, not to infer taste after reset.
+    """
+    with authenticated_profile() as profile:
+        return saved_page(profile.user, kind, platform, page)

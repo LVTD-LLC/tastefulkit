@@ -88,6 +88,8 @@ def test_initialize_discovery_and_django_routes(http):
         "get_design",
         "get_design_filters",
         "get_user_info",
+        "get_design_context",
+        "list_saved_designs",
     }
     for tool in tools:
         assert not {"user_id", "profile_id", "api_key", "is_superuser"} & set(
@@ -231,7 +233,7 @@ def test_real_mcp_client_over_http(key, design):
 
             async def check():
                 async with Client(url, auth=key) as client:
-                    assert len(await client.list_tools()) == 5
+                    assert len(await client.list_tools()) == 7
                     result = await client.call_tool("get_design", {"design_id": str(design.pk)})
                     assert result.data["id"] == str(design.pk)
                     assert result.data["screenshot_url"]
@@ -357,3 +359,64 @@ def test_motion_rest_mcp_parity_and_filter(http, client, key, design):
     design.save()
     assert data(http, "list_designs", has_motion=True)["total"] == 0
     assert call(http, "get_design", design_id=str(design.pk))["isError"]
+
+
+def test_private_context_visibility_and_reset(http, user, design, django_user_model):
+    from apps.catalogue.arena import reset_taste
+    from apps.catalogue.models import ArenaBallot, SavedDesign
+
+    other = Design.objects.create(
+        title="Dense landing",
+        fingerprint="b" * 64,
+        submitted_by=user,
+        capture_status="ready",
+        screenshot="other.jpg",
+        thumbnail="other.jpg",
+    )
+    common = Tag.objects.create(name="common")
+    design.tags.add(common)
+    other.tags.add(common, Tag.objects.create(name="dense"))
+    a, b = sorted([design.pk, other.pk])
+    ArenaBallot.objects.create(user=user, design_a=a, design_b=b, winner=design.pk)
+    SavedDesign.objects.create(user=user, design=design)
+    tool = "get_design_context"
+    context = data(http, tool, task="landing", platform="desktop", limit=1)
+    assert context["evidence"] == {"votes": 1, "saves": 1, "has_taste": True}
+    assert context["references"][0]["id"] == str(design.pk)
+    assert context["references"][0]["wins"] == 1
+    signals = {signal["tag"]: signal for signal in context["tag_signals"]}
+    assert signals["minimal"]["wins"] == signals["minimal"]["saves"] == 1
+    assert signals["dense"]["losses"] == 1
+    assert signals["common"] == {
+        "tag": "common",
+        "saves": 1,
+        "example_ids": {"saves": str(design.pk)},
+    }
+    assert data(http, tool, task="unrelated")["references"] == []
+    assert data(http, tool, task="landing", platform="mobile")["confidence"] == "none"
+    assert data(http, tool, task="landing", kind="hero")["tag_signals"] == []
+    owner = http.headers["Authorization"]
+    stranger = django_user_model.objects.create_user(username="different", email="d@example.org")
+    http.headers["Authorization"] = f"Bearer {stranger.profile.rotate_api_key()}"
+    assert data(http, tool, task="minimal")["confidence"] == "none"
+    assert data(http, "list_saved_designs")["total"] == 0
+    http.headers["Authorization"] = owner
+    design.published = False
+    design.save()
+    assert data(http, tool, task="landing")["confidence"] == "none"
+    assert data(http, "list_saved_designs")["total"] == 0
+    design.published = True
+    design.save()
+    reset_taste(user)
+    fresh = data(http, tool, task="warm")
+    assert fresh["confidence"] == "none"
+    assert fresh["tag_signals"] == []
+    assert not fresh["references"][0]["saved_since_reset"]
+    assert data(http, "list_saved_designs")["items"][0]["id"] == str(design.pk)
+
+
+@pytest.mark.parametrize(
+    "args", [{"task": " "}, {"task": "x", "limit": 7}, {"task": "x", "platform": "ios"}]
+)
+def test_context_validation(http, args):
+    assert call(http, "get_design_context", **args)["isError"]

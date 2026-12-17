@@ -62,6 +62,11 @@ Then try:
 > Find warm, minimal landing pages with strong typography. Show me three references
 > with their screenshots and source links, and explain what makes each layout work.
 
+Use a trusted private assistant: your key also gives it access to saved references
+and Arena signals. Start with `get_design_context(task="minimal", kind="landing_page")`
+for evidence and previews. Ask for `list_saved_designs` to revisit your collection,
+including saves from before a taste reset.
+
 Follow the [MCP connection guide](https://tastefulkit.com/docs/api-reference/mcp/)
 for supported connection requirements and setup. Building your own integration?
 See the [API guide](https://tastefulkit.com/docs/api-reference/introduction/).

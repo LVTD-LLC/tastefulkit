@@ -1,0 +1,125 @@
+"""Private, local-only design context. Never forward task text to query inference."""
+
+import re
+from collections import Counter, defaultdict
+
+from django.core.paginator import Paginator
+
+from apps.catalogue.arena import eligible_designs, taste_scores
+from apps.catalogue.services import clean_search_text, visible_designs
+
+
+def scoped(designs, kind, platform):
+    if kind:
+        designs = designs.filter(kind=clean_search_text(kind))
+    if platform == "mobile":
+        designs = designs.filter(viewport_width__lt=768)
+    if platform == "desktop":
+        designs = designs.filter(viewport_width__gte=768)
+    return designs.only(
+        "id", "kind", "title", "viewport_width", "thumbnail", "industry"
+    ).prefetch_related("tags")
+
+
+def preview(design):
+    return {
+        "id": str(design.pk),
+        "title": design.title,
+        "kind": design.kind,
+        "width": design.viewport_width,
+        "tags": [tag.name for tag in design.tags.all()][:8],
+        "thumbnail_url": design.thumbnail.url if design.thumbnail else None,
+    }
+
+
+def saved_page(user, kind, platform, page):
+    designs = scoped(visible_designs(), kind, platform).filter(saves__user=user)
+    pager = Paginator(designs.order_by("-saves__created_at", "pk"), 12)
+    current = pager.get_page(page)
+    return {
+        "items": [preview(d) for d in current],
+        "page": current.number,
+        "pages": pager.num_pages,
+        "total": pager.count,
+    }
+
+
+class Evidence:
+    """Count only distinguishing tags. A comparison is not a feature rating."""
+
+    def __init__(self):
+        self.wins = Counter()
+        self.saved = set()
+        self.tags = defaultdict(Counter)
+        self.examples = defaultdict(dict)
+
+    def record(self, design, signal, excluding=()):
+        for tag in design.tags.all():
+            if tag.name not in excluding:
+                self.tags[tag.name][signal] += 1
+                self.examples[tag.name][signal] = str(design.pk)
+
+    def comparison(self, winner, other):
+        self.wins[winner.pk] += 1
+        self.record(winner, "wins", {t.name for t in other.tags.all()})
+        self.record(other, "losses", {t.name for t in winner.tags.all()})
+
+    def save(self, design):
+        self.saved.add(design.pk)
+        self.record(design, "saves")
+
+    def signals(self):
+        ordered = sorted(self.tags, key=lambda tag: (-self.tags[tag].total(), tag))
+        return [
+            {
+                "tag": tag,
+                **self.tags[tag],
+                "example_ids": self.examples[tag],
+            }
+            for tag in ordered[:8]
+        ]
+
+
+def words(text):
+    return set(re.findall(r"[^\W_]+", text.casefold()))
+
+
+def design_context(user, task, kind, platform, limit):
+    designs = list(scoped(eligible_designs(), kind, platform))
+    evidence = Evidence()
+    summary = taste_scores(user, designs, evidence=evidence)
+    observations = summary["votes"] + summary["saves"]
+    terms = words(task) - set("a an and the for in to my with build design create page ui".split())
+    matches = []
+    for design in designs:
+        labels = " ".join(tag.name for tag in design.tags.all())
+        tokens = words(f"{design.title} {design.kind} {design.industry} {labels}")
+        if terms and terms <= tokens:
+            matches.append(design)
+    matches.sort(key=lambda d: -d.personal_score)
+    return {
+        "scope": {"kind": kind or "all visual kinds", "platform": platform},
+        "evidence": summary,
+        "confidence": "none"
+        if not observations
+        else "limited"
+        if observations < 5
+        else "tentative",
+        "interpretation": (
+            "Tags count saves and comparisons where only one side had the tag. "
+            "Losses are relative choices, not avoid rules. Ask before inferring dislikes."
+            if observations
+            else "No personal evidence in scope. Ask for examples or try Arena."
+        ),
+        "tag_signals": evidence.signals(),
+        "matched_terms": sorted(terms) if matches else [],
+        "references": [
+            {
+                **preview(d),
+                "saved_since_reset": d.pk in evidence.saved,
+                "wins": evidence.wins[d.pk],
+                "comparisons": d.personal_comparisons,
+            }
+            for d in matches[:limit]
+        ],
+    }

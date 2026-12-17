@@ -52,13 +52,41 @@ storage or environment-variable support rather than committing credentials.
 
 | Tool | What it does |
 | --- | --- |
+| `get_design_context` | Get your Arena and save signals plus up to six visual references for short `task` keywords. |
+| `list_saved_designs` | Browse your saved collection, newest saves first. Use `page` for batches of 12. |
 | `list_designs` | Browse the newest published, ready designs, with optional `kind`, `tag`, `industry`, `site` (UUID), and `page`. |
 | `search_designs` | Search with `q` and the same filters; uses semantic search when available and falls back to text. |
 | `get_design` | Fetch one `design_id`, with metadata, available DESIGN.md text, source URL, screenshot URL, thumbnail URL, optional site and up to six related references. |
 | `get_design_filters` | Discover kinds, tags and industries used by visible designs. |
 | `get_user_info` | Confirm which account your key belongs to. |
 
-Search and list responses use the same fields as the [Design Library API](/docs/api-reference/design-library/):
+## Use your taste without guessing
+
+Only connect a trusted assistant: your key lets it read your saves and preference signals.
+In a private session, try this standing instruction:
+
+```text
+Before designing, call get_design_context with short keywords (e.g. task="minimal",
+kind="landing_page", platform="desktop", limit=3). Inspect a matching reference
+with get_design. Explain one choice with evidence. If evidence is thin, ask me.
+Never put my saves or votes in public output. Only list saves if I ask.
+```
+
+Both personal tools accept an optional kind and platform (`any`, `mobile` below 768px,
+or `desktop`). These filters also narrow the evidence. Context is account-wide
+within that scope, not project-specific. Task keywords filter previews by title,
+kind, industry and tags locally. If none match, shorten the task or use
+`search_designs` with public keywords only. The limit is 1–6, default 3.
+
+Tag counts show saves and comparisons where only one design had that tag.
+A loss doesn't prove you dislike a color or layout. Confidence is a rough count:
+none at zero observations, limited below five and tentative thereafter.
+Resetting taste excludes old votes and saves from context but keeps your collection
+in `list_saved_designs`. Hidden references never count.
+
+## Browse the catalog
+
+`search_designs` and `list_designs` responses use the same fields as the [Design Library API](/docs/api-reference/design-library/):
 `items`, `page`, `pages`, `total`, and `search_mode`. Each page holds at most 24
 references. Search text and filters are limited to 300 characters, and pages start
 at 1. Filter discovery returns at most 100 tags and 100 industries per page;
