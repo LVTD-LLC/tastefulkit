@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Match account recovery, team invitations, subscription actions, CSV imports and page sections by screen type and evidence instead of returning unrelated semantic results.
+
 - Find independently reviewed screen states in Explore and MCP before a full journey exists. Distinguish standalone results from steps and avoid duplicate standalone listings.
 
 - Check cited design choices against current task metadata, viewport and project pins with a private read-only MCP decision receipt. Flag missing preview checks separately.
