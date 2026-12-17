@@ -186,3 +186,89 @@ def test_capture_width_overrides_incidental_mobile_mentions(user):
             "id"
         ] == str(mobile.pk)
         embed.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("query", "kind", "title", "wrong"),
+    [
+        ("magic link", "auth_form", "Send magic link", "Send reset link"),
+        ("login via single sign-on", "auth_form", "SSO sign in", "Email login"),
+        (
+            "enter verification code",
+            "auth_form",
+            "Enter verification code",
+            "Resend verification code",
+        ),
+        ("MFA setup", "auth_form", "Setup multi-factor authentication", "MFA recovery"),
+        ("one time password", "auth_form", "OTP", "New password"),
+        ("account recovery", "auth_form", "Recover account", "Create account"),
+        ("verify phone", "auth_form", "Phone verification", "Email verification"),
+        ("reset password success", "auth_form", "Password reset success", "Reset password"),
+        ("resend code", "auth_form", "Resend verification code", "Enter code"),
+        ("sign out", "auth_form", "Logout", "Log in"),
+        ("remove team member", "dashboard", "Remove member", "Add member"),
+        ("invite pending", "dashboard", "Pending invitations", "Accept invitation"),
+        ("workspace switcher", "dashboard", "Switch workspace", "Workspace settings"),
+        ("assign role", "dashboard", "Assign roles", "Manage roles"),
+        ("change permissions", "dashboard", "Update permission", "View permissions"),
+        ("billing history", "dashboard", "Billing history", "Billing settings"),
+        ("download invoice", "dashboard", "Download invoices", "Invoice list"),
+        ("manage subscription", "dashboard", "Subscription settings", "Cancel subscription"),
+        ("pause plan", "dashboard", "Pause subscription", "Cancel plan"),
+        ("confirm cancellation", "dashboard", "Cancellation confirmation", "Cancel subscription"),
+        ("trial expired", "dashboard", "Expired trial", "Trial offer"),
+        ("add payment method", "dashboard", "Add payment methods", "Edit payment method"),
+        ("payment failed", "dashboard", "Failed payment", "Payment method"),
+        ("create workspace", "dashboard", "New workspace", "Workspace settings"),
+        ("generate access token", "dashboard", "Create access token", "Access token list"),
+        ("copy API key", "dashboard", "Copy API key", "New API key"),
+        ("CSV preview", "dashboard", "Preview CSV", "Upload CSV"),
+        ("export CSV", "dashboard", "CSV export", "Import CSV"),
+        ("table filters", "dashboard", "Filter table", "Table sort"),
+        ("profile settings", "dashboard", "Profile settings", "Team settings"),
+        ("new project", "dashboard", "Create a project", "Project list"),
+        ("compare plans", "pricing_page", "Plan comparison", "Annual plan"),
+    ],
+)
+def test_action_contrasts_reject_description_only_evidence(user, query, kind, title, wrong):
+    decoy = reference(user, kind, wrong)
+    decoy.description = title
+    decoy.save()
+    correct = reference(user, kind, title)
+    reference(user, "ui_library", title)
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([correct], "text")
+        assert [r["id"] for r in design_context(user, query, "", "any", 3)["references"]] == [
+            str(correct.pk)
+        ]
+        embed.assert_not_called()
+
+
+def test_cta_sections_use_correct_kind_and_keep_style(user):
+    from apps.catalogue.flows import search_sections
+
+    dark = reference(user, "cta", "Dark banner")
+    reference(user, "cta", "Light banner")
+    reference(user, "landing_page", "Dark call to action")
+    with patch("apps.catalogue.services.embed") as embed:
+        for query in ("dark CTA section", "dark call to action"):
+            assert search_designs(query) == ([dark], "text")
+            assert search_sections(query, "cta", 1)["total"] == 1
+        embed.assert_not_called()
+
+
+def test_general_terms_dont_imply_actions():
+    from apps.catalogue.retrieval import intent_for
+
+    for term in (
+        "Magic",
+        "Linear",
+        "Auth0",
+        "New York",
+        "Map",
+        "Switch",
+        "Plan",
+        "Code",
+        "Save changes",
+    ):
+        assert intent_for(term) is None

@@ -8,6 +8,15 @@ from apps.catalogue.models import Design
 
 Kind = Design.Kind
 ALIASES = (
+    (r"single sign on", "sso"),
+    (r"(?:sign|log) ?out", "signout"),
+    (r"multi factor authentication", "mfa"),
+    (r"one time password", "otp"),
+    (r"phone (?:number )?verification", "verify phone"),
+    (r"(?:call to action|cta)(?: sections?)?", "cta"),
+    (r"(?:create (?:an? )?|new )(workspace|project)", r"new \1"),
+    (r"(?:generate|create|new) (?:an? )?access token", "new access token"),
+    (r"remove (?:a )?team member", "remove member"),
     (r"(?:sign|log) (?:in|into) (?:my |your |an )?account", "signin"),
     (r"(?:sign|log) ?in", "signin"),
     (r"signin (?:using|via) (google|github|apple|sso)", r"signin \1"),
@@ -38,6 +47,7 @@ SCREENS = {
     "pricing": Kind.PRICING,
     "landing": Kind.LANDING,
     "hero": Kind.HERO,
+    "cta": Kind.CTA,
     "navigation": Kind.NAVIGATION,
     "footer": Kind.FOOTER,
     "dashboard": Kind.DASHBOARD,
@@ -47,6 +57,14 @@ SCREENS = {
 # named Map, a flow state or a visual modifier must keep its literal meaning.
 VARIANTS = {
     "map": "mapping",
+    "recover": "recovery",
+    "switcher": "switch",
+    "roles": "role",
+    "permissions": "permission",
+    "invoices": "invoice",
+    "filters": "filter",
+    "plans": "subscription",
+    "comparison": "compare",
     "teammate": "team",
     "teammates": "team",
     "members": "member",
@@ -64,6 +82,15 @@ VARIANTS = {
 }
 WORKFLOWS = {
     Kind.AUTH_FORM: (
+        {"magic", "link"},
+        {"sso"},
+        {"signout"},
+        {"mfa"},
+        {"otp"},
+        {"verification", "code"},
+        {"resend", "code"},
+        {"account", "recovery"},
+        {"verify", "phone"},
         {"forgot", "password"},
         {"reset", "password"},
         {"reset", "password", "link"},
@@ -71,7 +98,36 @@ WORKFLOWS = {
         {"2fa"},
         {"verify", "email"},
     ),
+    Kind.PRICING: ({"compare", "subscription"},),
     Kind.DASHBOARD: (
+        {"remove", "member"},
+        {"invite", "pending"},
+        {"workspace", "switch"},
+        {"team", "settings"},
+        {"assign", "role"},
+        {"change", "permission"},
+        {"delete", "workspace"},
+        {"new", "workspace"},
+        {"new", "project"},
+        {"profile", "settings"},
+        {"notification", "preferences"},
+        {"seat", "settings"},
+        {"billing", "history"},
+        {"download", "invoice"},
+        {"settings", "subscription"},
+        {"pause", "subscription"},
+        {"confirm", "cancel"},
+        {"trial", "expired"},
+        {"add", "payment", "method"},
+        {"payment", "failed"},
+        {"new", "access", "token"},
+        {"copy", "apikey"},
+        {"csv", "preview"},
+        {"csv", "export"},
+        {"table", "filter"},
+        {"table", "sort"},
+        {"table", "pagination"},
+        {"onboarding", "progress"},
         {"billing", "settings"},
         {"payment", "method"},
         {"change", "payment", "method"},
@@ -120,6 +176,40 @@ def workflow_terms(terms):
         result = (result - {"two", "factor"}) | {"2fa"}
     return result
 
+
+# Do not credit supporting prose for a requested action, provider or state.
+STRICT_TERMS = {
+    Kind.AUTH_FORM: {
+        "signin",
+        "signup",
+        "google",
+        "github",
+        "apple",
+        "passwordless",
+        "setup",
+        "enter",
+        "success",
+        "error",
+        "send",
+        "resend",
+        "code",
+    },
+    Kind.DASHBOARD: {
+        "confirm",
+        "delete",
+        "change",
+        "add",
+        "remove",
+        "upload",
+        "download",
+        "preview",
+        "copy",
+        "export",
+        "success",
+        "error",
+    },
+    Kind.PRICING: {"toggle"},
+}
 
 VIEWPORTS = {"mobile", "desktop"}
 
@@ -180,14 +270,13 @@ def intent_for(query):
                 modifiers -= {"two", "factor"}
             if kind == Kind.DASHBOARD:
                 modifiers.discard("dashboard")
-            return Intent(kind, markers, modifiers)
+            if kind == Kind.PRICING:
+                modifiers.discard("pricing")
+            markers.update(modifiers & STRICT_TERMS.get(kind, set()))
+            return Intent(kind, markers, modifiers - markers)
     for word, kind in SCREENS.items():
         if word in terms:
-            required = {word} if kind == Kind.AUTH_FORM else set()
-            if kind == Kind.AUTH_FORM:
-                required.update(terms & {"google", "github", "apple", "sso", "passwordless"})
-            if kind == Kind.PRICING:
-                required.update(terms & {"toggle"})
+            required = terms & STRICT_TERMS.get(kind, set())
             return Intent(kind, required, terms - {word} - required)
     return None
 

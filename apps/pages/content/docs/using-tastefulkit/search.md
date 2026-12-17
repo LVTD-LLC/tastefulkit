@@ -29,6 +29,10 @@ the same task. Try `registration` or `create an account` for sign-up forms. A li
 another page isn't enough to count as a sign-in screen. For pricing, try
 `minimal pricing` in pricing pages. Remove `minimal` to see more options.
 
+Search for `CTA section` or `call to action` to see individual calls to action.
+For account access, try `magic link`, `single sign-on` or `one-time password`.
+Use `enter verification code` and `resend code` for different steps.
+
 Try `forgot password`, `password reset` or `2FA` in auth forms. Search for
 `mobile navigation` in navigation or `minimalist hero` in heroes.
 
@@ -41,6 +45,8 @@ Dashboard searches distinguish `CSV import` from `CSV mapping` and `cancel plan`
 from `upgrade plan`. A list of keys alone won’t match `API key rotation` or
 `revoke API key`. Likewise, try `change payment method` for the action or
 `payment method` for a wider search. Try `invite teammate` to find team invitations.
+Try `download invoice` rather than `billing history` when you need the download action.
+Use `CSV preview` to look for a preview rather than an export.
 Specific searches such as `billing settings`, `CSV mapping` and `API key creation`
 look for dashboard examples with matching titles or tags. When coverage is missing,
 search returns no results rather than substituting a pricing page or a UI library.

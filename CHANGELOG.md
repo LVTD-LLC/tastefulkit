@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Search now separates more account and dashboard actions, from magic links to invoice downloads, and recognizes call-to-action sections.
+
 - Maintainers can preflight ordered screen bundles offline and check retry digests before submitting for review.
 
 - Private design context now counts distinct examples per tag and flags mixed signals, so repeated wins by one design are easier to interpret.
