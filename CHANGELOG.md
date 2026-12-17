@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Design details now include a reference version so MCP reviews can flag citations whose screenshot or task metadata changed.
+
 - MCP decision receipts now list untested preview widths and states separately from issues your assistant observed.
 
 - Screen search now checks individual steps and tags rather than matching every screen in a journey by its objective. Flow results preview the closest matching step.

@@ -1190,3 +1190,35 @@ def test_preview_coverage(http, design):
         assert call(http, tool, task="landing", decisions=[dict(**entry, previews=previews)])[
             "isError"
         ]
+
+
+def test_citation_detects_replaced_reference(http, design):
+    tool = "review_design_decisions"
+    entry = dict(design_id=str(design.pk), basis="style", choice="CTA", reason="Emphasis")
+
+    def current():
+        return data(http, "get_design", design_id=str(design.pk))["reference_version"]
+
+    def review():
+        return data(http, tool, task="landing", decisions=[entry])
+
+    assert review()["unversioned_citations"] == [1]
+    entry["reference_version"] = "invalid"
+    assert call(http, tool, task="landing", decisions=[entry])["isError"]
+    entry["reference_version"] = current()
+    assert not review()["unversioned_citations"]
+    assert not review()["needs_citation_review"]
+    design.screenshot = "new/screenshot.jpg"
+    design.save(update_fields=["screenshot"])
+    stale = review()
+    assert stale["decisions"][0]["citation"] == "reference_changed"
+    assert stale["needs_citation_review"] == [1]
+    assert "new/screenshot" not in str(stale)
+    assert current() not in str(stale)
+    entry["reference_version"] = current()
+    assert not review()["needs_citation_review"]
+    design.tags.clear()
+    assert review()["needs_citation_review"] == [1]
+    design.published = False
+    design.save(update_fields=["published"])
+    assert review()["decisions"][0]["citation"] == "unavailable_or_out_of_scope"
