@@ -212,3 +212,8 @@ Agents see it only when you share both the note and its project.
 Use **Manage private screenshots** to add your own references. Uploaded images
 never appear in search or MCP. Optionally share a note, region and estimated
 palette via unfiltered project context. See the [MCP guide](https://tastefulkit.com/docs/api-reference/mcp/).
+
+Use `review_design_decisions` before handoff to check reference IDs, distinguish
+task evidence from visual inspiration, and highlight missing preview checks.
+Project reviews require the current `brief_version`. The receipt is returned
+to your assistant, not saved or used as an automatic vote.

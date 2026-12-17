@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastmcp import FastMCP
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from apps.api.schemas import UserInfoOut
 from apps.api.services import serialize_user_info
@@ -12,6 +12,7 @@ from apps.catalogue.briefs import project_context
 from apps.catalogue.context import design_context, saved_page
 from apps.catalogue.directories import library_page, skill_page
 from apps.catalogue.flows import flow_detail, search_flows, search_sections
+from apps.catalogue.receipts import review
 from apps.catalogue.services import (
     design_detail,
     design_filters,
@@ -27,7 +28,7 @@ mcp = FastMCP(
     "TastefulKit",
     instructions=(
         "Start private UI tasks with get_design_context using short keywords. "
-        "Never publish personal signals. "
+        "Never publish personal signals. Review citations with review_design_decisions. "
         "Check search_product_flows and search_product_screens for ordered tasks. "
         "Find real design references with list_designs, search_designs and get_design. "
         "Find implementation options with search_ui_libraries or search_ai_skills. "
@@ -227,3 +228,35 @@ def search_page_sections(
     """
     with authenticated_profile():
         return search_sections(q, kind, page)
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    design_id: UUID
+    basis: Literal["task", "style", "project_pin"]
+    choice: Annotated[str, Field(min_length=1, max_length=240)]
+    reason: Annotated[str, Field(min_length=1, max_length=300)]
+    preview_check: Annotated[str, Field(min_length=1, max_length=240)] | None = None
+
+
+@mcp.tool(annotations=READ_ONLY)
+def review_design_decisions(
+    task: Annotated[str, Field(min_length=1, max_length=300, pattern=r"\S")],
+    decisions: Annotated[list[Decision], Field(min_length=1, max_length=6)],
+    platform: Platform = "any",
+    project: Annotated[
+        str | None, Field(max_length=48, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    ] = None,
+    brief_version: Annotated[str | None, Field(pattern=r"^[a-f0-9]{64}$")] = None,
+) -> dict:
+    """Check up to six design citations and return a private, unsaved decision receipt.
+
+    Use short task keywords. Each decision needs design_id, choice, reason and basis:
+    task checks metadata; style checks visibility only; project_pin checks current membership.
+    Include preview_check only for actual observations. No screenshots are analyzed.
+    For project work pass the exact project and brief_version from get_design_context.
+    Never send secrets. Ask the owner for feedback; this does not change preferences.
+    """
+    with authenticated_profile() as profile:
+        return review(profile.user, task, decisions, platform, project, brief_version)
