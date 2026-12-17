@@ -68,7 +68,7 @@ npx impeccable install
 
 Reload your agent, run `/impeccable init` (`$impeccable init` in Codex), then point it at one component, for example `/impeccable critique the pricing cards`. Review what the installer sets up, including the hook, before you accept it.
 
-Choose Impeccable **or** frontend-design as your main aesthetic skill for a given task. Both make opinionated visual choices; running them together on one screen leaves the agent to reconcile two sets of rules.
+Choose Impeccable **or** frontend-design as your main aesthetic skill for a given task. Both make opinionated visual choices; running them together on one screen leaves the agent to reconcile two sets of rules. Our [Impeccable guide](/blog/impeccable-skill/) covers all 24 commands, the detector in CI and what the paid Pro plan adds.
 
 ## Get a design-system recommendation: UI UX Pro Max
 
