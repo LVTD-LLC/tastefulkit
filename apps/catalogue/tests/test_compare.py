@@ -94,6 +94,9 @@ def test_compare_pin_with_private_upload(client, user):
     gallery = reverse("project_captures", args=[brief.pk])
     assert client.get(url).url == gallery
     item = capture(brief, "Implementation")
+    rejected = client.get(url, {"first": item.pk, "second": f"pin-{pin.pk}", "region": "changes"})
+    assert "Choose two private uploads" in rejected.text
+    assert not rejected.context["changes"] and not rejected.context["panels"]
     assert url in client.get(gallery).text
     response = client.get(url)
     assert "no-store" in response["Cache-Control"]
@@ -149,3 +152,79 @@ def test_comparison_pin_must_belong_to_owner_and_project(client, user, django_us
         )
         assert not response.context["panels"]
         assert design.title not in response.text and design.screenshot.url not in response.text
+
+
+def replace_preview(item, color, size=(192, 96)):
+    output = BytesIO()
+    Image.new("RGB", size, color).save(output, format="JPEG", quality=95)
+    item.preview = output.getvalue()
+    item.save()
+
+
+def test_private_change_map_links_to_matching_areas(client, user):
+    from bs4 import BeautifulSoup
+
+    client.force_login(user)
+    brief = ProjectBrief.objects.create(owner=user, project="demo", share_mcp=True)
+    first = capture(brief, "First")
+    second = capture(brief, "Second", "bottom-right")
+    replace_preview(second, "black")
+    url = reverse("compare_captures", args=[brief.pk])
+    pair = {"first": first.pk, "second": second.pk}
+    ordinary = client.get(url, {**pair, "region": "whole"})
+    assert not ordinary.context["changes"]
+    assert "Map pixel changes" in ordinary.text
+    page = client.get(url, {**pair, "region": "changes"}, HTTP_ACCEPT="text/markdown")
+    assert page["Content-Type"].startswith("text/html") and "no-store" in page["Cache-Control"]
+    assert [p["origin"] for p in page.context["panels"]] == [None, None]
+    dom = BeautifulSoup(page.content, "html.parser")
+    links = dom.select(".tk-change-map a")
+    assert len(links) == 9
+    assert "Bottom right" in links[8].text and "100%" in links[8].text
+    assert all("0%" in a.text and "100%" not in a.text for a in links[:8])
+    zoom = client.get(url + links[8]["href"])
+    assert [p["item"].pk for p in zoom.context["panels"]] == [first.pk, second.pk]
+    assert all(p["origin"] == "100% 100%" for p in zoom.context["panels"])
+    first.refresh_from_db()
+    assert first.region == "top-left" and not first.share_mcp
+
+
+def test_change_map_rejects_mismatched_sizes_and_unrelated_uploads(client, user):
+    client.force_login(user)
+    brief = ProjectBrief.objects.create(owner=user, project="demo")
+    other = ProjectBrief.objects.create(owner=user, project="other")
+    first = capture(brief, "First")
+    second = capture(brief, "Second")
+    foreign = capture(other, "Outside")
+    url = reverse("compare_captures", args=[brief.pk])
+
+    def check(item):
+        return client.get(url, {"first": first.pk, "second": item.pk, "region": "changes"})
+
+    assert not check(foreign).context["panels"]
+    assert not check(foreign).context["changes"]
+    assert "No pixels" in check(second).text
+    replace_preview(second, "black", (96, 192))
+    unequal = check(second)
+    assert "same dimensions" in unequal.text and not unequal.context["changes"]["cells"]
+
+
+def test_change_map_threshold_endpoints_and_grid_rounding():
+    from apps.catalogue.captures import cell_box, change_share
+
+    delta = Image.new("L", (32, 32), 23)
+    assert change_share(delta) == "0%"
+    delta.putpixel((31, 31), 24)
+    assert change_share(delta) == "<1%"
+    delta.paste(24, (0, 0, 32, 32))
+    assert change_share(delta) == "100%"
+    delta.putpixel((0, 0), 0)
+    assert change_share(delta) == ">99%"
+    assert (
+        sum(
+            delta.crop(cell_box(delta.size, r, c)).histogram()[24]
+            for r in range(3)
+            for c in range(3)
+        )
+        == 1023
+    )

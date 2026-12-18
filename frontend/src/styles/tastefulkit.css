@@ -394,6 +394,10 @@
 .tk-swatch > span { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--tk-muted); }
 
 .tk-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: end; margin: 24px 0; }
+.tk-change-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+.tk-change-map a { display: flex; flex-direction: column; justify-content: space-between; padding: 10px 6px; border: 1px solid var(--tk-line); border-radius: 6px; background: var(--tk-soft); text-align: center; font-size: 14px; overflow-wrap: anywhere; }
+.tk-change-map a:hover { border-color: var(--tk-accent); }
+.tk-change-map strong { display: block; margin-top: 4px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .tk-compare select { text-overflow: ellipsis; }
 .tk-compare section { align-self: start; gap: 12px; }
 .tk-compare-image { overflow: hidden; }
