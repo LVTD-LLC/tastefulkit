@@ -226,15 +226,17 @@ def features(design):
     return result
 
 
+def save_counts(save, design, profile):
+    if save.taste_paused or save.bundle_version != design.bundle_version:
+        return False
+    if save.taste_generation is not None:
+        return save.taste_generation == (profile.generation if profile else 0)
+    return not profile or not profile.reset_at or save.created_at > profile.reset_at
+
+
 def current_save_ids(user, profile, by_id):
     saves = SavedDesign.objects.filter(user=user, design_id__in=by_id)
-    if profile and profile.reset_at:
-        saves = saves.filter(created_at__gt=profile.reset_at)
-    return {
-        pk
-        for pk, version in saves.values_list("design_id", "bundle_version")
-        if by_id[pk].bundle_version == version
-    }
+    return {save.design_id for save in saves if save_counts(save, by_id[save.design_id], profile)}
 
 
 @dataclass

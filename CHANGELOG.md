@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Pause a saved design’s influence on personal rankings and MCP, or include its current version after a reset, without removing project pins or notes.
+
 - Match inline MCP thumbnails to shortlisted versions and report the inspected version in design receipts. Reject stale preview requests before reading the image.
 
 - Stop using earlier saves and Arena votes as personal evidence after a reference is replaced. Keep saved collections and global voting history intact.

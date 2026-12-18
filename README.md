@@ -98,6 +98,11 @@ per browser session. Signed-in members can also build a private
 votes and saved references. Guest votes stay global-only; they are not imported
 into an account when you sign in. Clearing cookies starts a new guest session.
 
+Saving a counterexample? Open the saved design and choose **Pause this save**.
+It stays in your collection and projects but stops influencing personal rankings
+and account-wide design context. Choose **Use for taste** to include the current
+version, even after a reset. Neither choice changes votes or project sharing.
+
 ## Help make TastefulKit better
 
 Bug reports, clear feature requests, documentation improvements, and focused

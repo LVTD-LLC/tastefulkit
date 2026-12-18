@@ -9,9 +9,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from apps.catalogue.arena import ranked_designs
+from apps.catalogue.arena import eligible_designs, ranked_designs, save_counts
 from apps.catalogue.flows import related_flows
-from apps.catalogue.models import Design, SavedDesign, Tag
+from apps.catalogue.models import Design, SavedDesign, Tag, TasteProfile
 from apps.catalogue.navigation import DIRECTORY_ROUTES, discovery_navigation, selected_kind
 from apps.catalogue.retrieval import intent_for
 from apps.catalogue.services import (
@@ -105,6 +105,21 @@ def library(request):
     )
 
 
+def save_controls(user, design):
+    if not user.is_authenticated:
+        return {}
+    save = SavedDesign.objects.filter(user=user, design=design).first()
+    if not save:
+        return {}
+    profile = TasteProfile.objects.filter(user=user).first()
+    return {
+        "is_saved": True,
+        "save_id": save.pk,
+        "taste_generation": profile.generation if profile else 0,
+        "using_save": save_counts(save, design, profile),
+    }
+
+
 @never_cache
 def detail(request, pk):
     if visible_designs().filter(pk=pk, kind=Design.Kind.UI_LIBRARY).exists():
@@ -121,8 +136,7 @@ def detail(request, pk):
             "design": design,
             "related_flows": related_flows(design),
             "related_designs": related_designs(design)[:6],
-            "is_saved": request.user.is_authenticated
-            and SavedDesign.objects.filter(user=request.user, design=design).exists(),
+            **save_controls(request.user, design),
         },
     )
 
@@ -142,6 +156,38 @@ def save_design(request, pk):
             user=request.user, design=design, defaults={"bundle_version": design.bundle_version}
         )
     return redirect(design)
+
+
+@login_required
+@never_cache
+@require_POST
+def save_taste(request, pk):
+    save = get_object_or_404(
+        SavedDesign.objects.select_related("design").defer(
+            "design__embedding", "design__design_markdown"
+        ),
+        pk=pk,
+        user=request.user,
+        design__in=eligible_designs(),
+    )
+    action = request.POST.get("action")
+    if action not in {"pause", "include"}:
+        return HttpResponse("Choose a taste setting.", status=400)
+    profile = TasteProfile.objects.filter(user=request.user).first()
+    generation = profile.generation if profile else 0
+    if request.POST.get("generation") != str(generation) or request.POST.get(
+        "bundle_version"
+    ) != str(save.design.bundle_version or ""):
+        return HttpResponse(
+            "This design or your taste changed. Reload the design and try again.", status=409
+        )
+    # A concurrent reset or replacement makes this snapshot ineligible at replay.
+    SavedDesign.objects.filter(pk=save.pk, user=request.user, design_id=save.design_id).update(
+        taste_paused=action == "pause",
+        taste_generation=generation,
+        bundle_version=save.design.bundle_version,
+    )
+    return redirect(save.design)
 
 
 @never_cache

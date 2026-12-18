@@ -317,15 +317,22 @@ diversity**. A second result from the same site can move down the list.
 The fields are rounded points relative to a neutral baseline, not percentages:
 
 - `comparison_points`: the change from this design’s own Arena matchups.
-- `save_points`: eight extra points if you saved this version since reset.
+- `save_points`: eight extra points when this save counts toward your taste.
 - `similarity_points`: the combined effect of kind, industry and tag overlap
   with scoped wins, losses and saves, including this design’s own activity.
   `leading_features` lists up to three of the largest effects by absolute
   size. Smaller effects still count toward the total.
 
+If you saved an example for research rather than style, open the design and
+choose **Pause this save**. It stays in your collection without influencing
+account-wide taste. This does not hide it from connected assistants or
+change Arena votes, project pins or sharing. Choose **Use for taste** to
+include this version again, even after a reset. Neither action means you
+dislike a design.
+
 When a reference gets a full replacement, it stays in your collection.
 Earlier saves and comparisons involving that reference no longer shape
-your personal scores. `saved_since_reset` refers to the current version.
+your personal scores. `saved_since_reset` is true only for active saves of the current version.
 Use `list_saved_designs` to check collection membership instead. Version
 tracking starts December 18, 2026. Older activity uses that initial snapshot.
 

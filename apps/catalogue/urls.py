@@ -37,5 +37,6 @@ urlpatterns = [
     path("designs/<uuid:pk>/social.png", social.design_social_image, name="design_social_image"),
     path("designs/<uuid:pk>/", views.detail, name="design_detail"),
     path("designs/<uuid:pk>/DESIGN.md", views.design_markdown, name="design_markdown"),
+    path("saves/<int:pk>/taste/", views.save_taste, name="save_taste"),
     path("designs/<uuid:pk>/save/", views.save_design, name="save_design"),
 ]

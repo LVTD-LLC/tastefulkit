@@ -3,7 +3,33 @@
        value="{{ design.bundle_version|default_if_none:'' }}"><button class="tk-button"
         name="action"
         value="{% if is_saved %}remove{% else %}save{% endif %}">{% if is_saved %}Saved ✓ · Remove{% else %}Save design +{% endif %}</button></form>{% else %}<a class="tk-button"
-   href="{% url 'account_login' %}?next={{ request.path|urlencode }}">Sign in to save</a>{% endif %}</div><p class="tk-description">{{ design.description }}</p><div class="tk-tags">{% for item in design.tags.all %}<a href="{% url 'library' %}?tag={{ item.name|urlencode }}">{{ item.name }}</a>{% endfor %}</div><div class="tk-source"><a href="{{ design.source_url }}"
+   href="{% url 'account_login' %}?next={{ request.path|urlencode }}">Sign in to save</a>{% endif %}</div>
+{% if is_saved %}
+    <form method="post"
+          class="tk-save-taste ph-no-capture"
+          action="{% url 'save_taste' save_id %}"
+          data-markdown-exclude>
+        {% csrf_token %}
+        <input type="hidden" name="generation" value="{{ taste_generation }}">
+        <input type="hidden"
+               name="bundle_version"
+               value="{{ design.bundle_version|default_if_none:'' }}">
+        {% if using_save %}
+            <p>This save shapes your recommendations. Pausing keeps the design and your project notes.</p>
+            <button type="submit"
+                    class="tk-button tk-button-quiet"
+                    name="action"
+                    value="pause">Pause this save</button>
+        {% else %}
+            <p>This save does not shape your recommendations. Use the current version for recommendations?</p>
+            <button type="submit"
+                    class="tk-button tk-button-quiet"
+                    name="action"
+                    value="include">Use for taste</button>
+        {% endif %}
+    </form>
+{% endif %}
+<p class="tk-description">{{ design.description }}</p><div class="tk-tags">{% for item in design.tags.all %}<a href="{% url 'library' %}?tag={{ item.name|urlencode }}">{{ item.name }}</a>{% endfor %}</div><div class="tk-source"><a href="{{ design.source_url }}"
    target="_blank"
    rel="noopener noreferrer">Visit original website ↗</a><span>Captured {{ design.captured_at|date:'M j, Y' }} · {{ design.viewport_width }}px wide</span></div>{% if related_flows %}
 <nav class="tk-tags" aria-label="Product flows">

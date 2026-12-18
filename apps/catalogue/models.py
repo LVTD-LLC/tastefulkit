@@ -100,6 +100,9 @@ class Design(models.Model):
 
 
 class SavedDesign(models.Model):
+    # NULL keeps the original save-date reset rule until an explicit preference.
+    taste_generation = models.PositiveIntegerField(null=True, editable=False)
+    taste_paused = models.BooleanField(default=False, db_default=False, editable=False)
     bundle_version = models.UUIDField(null=True, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     design = models.ForeignKey(Design, on_delete=models.CASCADE, related_name="saves")

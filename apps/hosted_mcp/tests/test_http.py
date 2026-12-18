@@ -436,6 +436,16 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
         "saves": 1,
         "example_ids": {"saves": str(design.pk)},
     }
+    save = SavedDesign.objects.get(user=user, design=design)
+    save.taste_paused = True
+    save.save()
+    paused = data(http, tool, task="landing", platform="desktop", limit=1)
+    assert paused["evidence"]["saves"] == 0 and paused["evidence"]["votes"] == 1
+    assert paused["references"][0]["ranking_evidence"]["save_points"] == 0
+    assert not paused["references"][0]["saved_since_reset"]
+    assert data(http, "list_saved_designs")["total"] == 1
+    save.taste_paused = False
+    save.save()
     assert data(http, tool, task="unrelated")["references"] == []
     assert data(http, tool, task="landing", platform="mobile")["confidence"] == "none"
     assert data(http, tool, task="landing", kind="hero")["tag_signals"] == []
