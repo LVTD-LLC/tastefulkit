@@ -2,8 +2,9 @@
 
 Check the [retrieval benchmark](retrieval-benchmark.md) before choosing a task.
 
-Scout: collect only an owned demo, explicitly permitted recording or licensed
-sequence with redistribution rights. Record permission evidence privately.
+Scout: follow the [screenshot review](design-ingestion.md#screenshot-review)
+for each state. Keep the evidence private. For recordings require ownership,
+a license covering redistribution or explicit permission.
 Never scrape a competitor library, impersonate users, use production accounts,
 bypass access controls or include secrets, personal data or customer records.
 Use synthetic data in the approved demo. Do not invent missing transitions.
@@ -54,7 +55,9 @@ print(response.json())  # id, revision, published only
 - Send 2–24 distinct published, ready visual IDs. Width must be at least 768
   for desktop_web and below 768 for mobile_web, ios or android. Platform is
   contributor-attested; do not label a responsive website as native.
-- Rights basis: owned, licensed or permission. Title and pattern: 1–160 characters.
+- Rights basis: `owned`, `licensed`, `permission` or `no_prohibition_found`.
+  The last value records a completed review of still screenshots only, never
+  an unchecked source or an affirmative grant. Title and pattern: 1–160 characters.
   Objective, action and optional alternative: 1–400. State: default, empty,
   loading, error, success, confirmation or disabled. Use plain text without controls.
 - Keep a private ledger of key, IDs, payload digest, revision and review status.
@@ -223,7 +226,7 @@ screens with `search_product_screens` after publication.
 
 Choose one missing task per run, verify the existing inventory first, and
 record **missing** rather than submitting an unobserved state. Suggested paths
-in owned or licensed disposable demos only:
+in authorized disposable demos only:
 
 - Empty dashboard → add first record → populated table; capture filters and a
   zero-result search separately from the account's initial empty state.
@@ -233,7 +236,7 @@ in owned or licensed disposable demos only:
 - CSV import → field mapping → validation error → corrected preview. Synthetic rows only.
 - Onboarding → choices → first usable screen; document skip only if observed.
 
-Keep a private per-run inventory of permission evidence, versioned keys, IDs,
+Keep a private per-run inventory of review evidence, versioned keys, IDs,
 review decisions and genuine gaps. Do not mix platform variants or submit slides
 of the same screenshot. This checklist does not authorize collection or publication.
 
@@ -348,7 +351,7 @@ creation and new flow drafts (including a changed revision) return a private
 on duplicate submission or reconciliation.
 
 - Inspect the held captures by ID with admin detail. Compare actual file hashes,
-  guide, site, metadata and permission evidence to the reviewed local files.
+  guide, site, metadata and review evidence to the reviewed local files.
   POST `/api/v1/screen-captures/publish` with `entries`: the original key/digest
   pairs plus each returned `id` and `review_version`. Approval is atomic for
   the batch. Confirm ready status and public detail for every screen.
