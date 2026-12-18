@@ -6,10 +6,9 @@ from django.core.paginator import Paginator
 
 from apps.catalogue.arena import eligible_designs, taste_scores
 from apps.catalogue.retrieval import (
-    FILLER,
     diverse,
     task_matches,
-    tokens,
+    task_terms,
     with_task_state,
 )
 from apps.catalogue.services import clean_search_text, visible_designs
@@ -133,7 +132,7 @@ def design_context(user, task, kind, platform, limit):
     evidence = Evidence()
     summary = taste_scores(user, designs, evidence=evidence)
     observations = summary["votes"] + summary["saves"]
-    terms = tokens(task) - FILLER
+    terms = task_terms(task)
     matches = task_matches(designs, task)
     matches.sort(key=lambda d: -d.personal_score)
     matches = diverse(matches)

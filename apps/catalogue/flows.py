@@ -12,7 +12,6 @@ from apps.catalogue.arena import eligible_designs
 from apps.catalogue.context import preview
 from apps.catalogue.models import Design, ProductFlow
 from apps.catalogue.retrieval import (
-    FILLER,
     SECTION_KINDS,
     VARIANTS,
     VIEWPORTS,
@@ -24,6 +23,7 @@ from apps.catalogue.retrieval import (
     matches_viewport,
     recovery_entry_only,
     requested_states,
+    task_terms,
     tokens,
     with_task_state,
 )
@@ -115,7 +115,7 @@ def screen_evidence(terms, query):
 
 
 def matches(query, platform, state, screens, *, flow_id=None):
-    terms = screen_terms(tokens(query) - FILLER)
+    terms = screen_terms(task_terms(query))
     keywords = terms - VIEWPORTS
     required = requested_states(query if screens else "", state)
     for flow, designs in published_flows(platform, flow_id=flow_id):
@@ -175,7 +175,7 @@ def standalone(query, platform, state, included, *, design_id=None):
         return
     if required:
         candidates = candidates.filter(receipt__state=required.pop())
-    terms = screen_terms(tokens(query) - FILLER)
+    terms = screen_terms(task_terms(query))
     for design in candidates.iterator(chunk_size=64):
         if design.pk in included:
             continue
@@ -196,7 +196,7 @@ def standalone(query, platform, state, included, *, design_id=None):
 def screen_citation(task, design, screen):
     """Check the exact source, never fall back from a withdrawn flow to a capture."""
     # Empty filters can browse screens, but cannot substantiate a task claim.
-    if not (tokens(task) - FILLER - VIEWPORTS):
+    if not (task_terms(task) - VIEWPORTS):
         return None
     if screen.flow_id is None:
         candidates = standalone(task, "", screen.state, set(), design_id=design.pk)
@@ -273,7 +273,7 @@ SECTIONS = {k.value: k.label for k in SECTION_KINDS}
 
 def search_sections(query, kind, page):
     """Match only prepared section captures; no inferred crops or external inference."""
-    terms = tokens(query) - FILLER - {"sections", "section"}
+    terms = task_terms(query) - {"sections", "section"}
     intent = intent_from_terms(terms - {"auth"})
     candidates = (
         eligible_designs()

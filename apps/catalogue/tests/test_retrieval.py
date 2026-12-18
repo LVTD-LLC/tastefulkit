@@ -743,3 +743,50 @@ def test_result_needs_direct_evidence(user, query, title, opposite):
     task = screen_terms(tokens(query))
     assert task <= screen_evidence(tokens(title), task)
     assert not task <= screen_evidence(tokens(opposite) | tokens(query), task)
+
+
+@pytest.mark.parametrize(
+    ("request_text", "keywords"),
+    [
+        ("Show me sign-in examples", "sign in"),
+        ("Examples of sign in screens", "sign in"),
+        ("Find sign in references", "sign in"),
+        ("Examples of minimal pricing pages", "minimal pricing"),
+        ("Warm landing page inspiration", "warm landing page"),
+        ("Please show me examples of mobile navigation", "mobile navigation"),
+        ("Inspiration for a sign in page", "sign in"),
+        ("Show examples of CSV mapping", "CSV mapping"),
+        ("I need a form to create an API key", "API key creation"),
+        ("Find screens for a team invite", "team invite"),
+        ("Redesign my billing settings page", "billing settings"),
+        ("Show me sign in without Google examples", "sign in without Google"),
+        ("Examples of failed payment", "failed payment"),
+        ("Show me empty state dashboard examples", "empty state dashboard"),
+    ],
+)
+def test_request_framing_keeps_task_requirements(request_text, keywords):
+    from apps.catalogue.retrieval import intent_for, task_terms
+
+    assert task_terms(request_text) == task_terms(keywords)
+    assert intent_for(request_text) == intent_for(keywords)
+
+
+def test_request_framing_is_not_catalogue_evidence(user):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches, task_terms, tokens
+
+    query = "Show me sign-in examples"
+    target = reference(user, "auth_form", "Email sign in")
+    other = reference(user, "auth_form", "Show me sign-up examples")
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query)[0] == [target]
+        assert design_context(user, query, "", "any", 3)["matched_terms"] == ["signin"]
+        assert search_sections(query, "", 1)["items"][0]["id"] == str(target.pk)
+        assert task_matches([target, other], query) == [target]
+        assert task_matches([target], "Show me desktop examples") == []
+        assert task_matches([target], "Show me examples") == []
+        assert task_matches([target], "Show me mobile sign in examples") == []
+        assert task_matches([target], "Show me sign in with Google examples") == []
+        embed.assert_not_called()
+    assert "examples" in tokens(other.title)
+    assert "examples" in task_terms("pricing examples toggle")
