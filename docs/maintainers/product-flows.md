@@ -56,7 +56,8 @@ print(response.json())  # id, revision, published only
   Objective, action and optional alternative: 1–400. State: default, empty,
   loading, error, success, confirmation or disabled. Use plain text without controls.
 - Keep a private ledger of key, IDs, payload digest, revision and review status.
-  On timeout replay identical input. New keys return 201 (draft, revision 1).
+  On timeout check the submission below before any retry. New keys return
+  201 (draft, revision 1).
   Identical retries return 200 without changing moderation. Changes require
   expected_revision equal to the current revision, increment it and return to
   draft. A stale or conflicting submission returns 409: stop for review. Fix
@@ -282,3 +283,32 @@ A 409 means at least one receipt is unavailable, belongs to another submitter
 or has a different digest. Reconcile with the batch check; never guess IDs.
 A 422 means invalid input, incorrect ledger order or incompatible captures
 (e.g. different sites). Neither failure returns a partial mapping.
+
+## Check a flow after a timeout
+
+Use the hidden superuser-only `POST /api/v1/flows/check` with the original
+submitter and the **exact JSON submitted to the draft endpoint**, not the
+plan. This operation never creates or updates a flow. Do not retry a write
+just to discover its status: it could create a previously withdrawn draft.
+
+```python
+response = httpx.post(
+    "https://staging.example.org/api/v1/flows/check",
+    headers={"Authorization": "Bearer " + os.environ["ADMIN_KEY"]},
+    json=candidate,
+    timeout=20,
+)
+```
+
+- **200**: the current manifest matches. Record the returned ID, revision and
+  publication flag privately. This confirms content, not whether a specific
+  request arrived. As with identical retries, `expected_revision` is a write
+  precondition, not part of the content. Check unexpected revisions manually.
+- **404**: no current flow at this key. Check for withdrawals before deciding
+  whether another submission is authorized.
+- **409**: different submitter or manifest, including replaced screenshots.
+  Stop for review; do not increment the revision automatically.
+- **422**: invalid input or captures no longer eligible. Capture validation
+  precedes key lookup. Review the screens before retrying.
+- **401** or network failure: status unknown. Never switch identities or
+  assume the original write failed. Keep request and response bodies private.
