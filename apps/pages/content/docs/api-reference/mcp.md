@@ -57,7 +57,7 @@ storage or environment-variable support rather than committing credentials.
 | `list_saved_designs` | Browse your saved collection, newest saves first. Use `page` for batches of 12. |
 | `list_designs` | Browse the newest published, ready designs, with optional `kind`, `tag`, `industry`, `site` (UUID), and `page`. |
 | `search_designs` | Search with `q` and the same filters; uses semantic search when available and falls back to text. |
-| `get_design_preview` | Show an inline thumbnail of one public visual reference by `design_id`. |
+| `get_design_preview` | Show a thumbnail or a numbered screenshot slice of one public reference. |
 | `get_design` | Fetch one `design_id`, with metadata, available DESIGN.md text, source URL, screenshot URL, thumbnail URL, optional site and up to six related references. |
 | `get_design_filters` | Discover kinds, tags and industries used by visible designs. |
 | `search_ui_libraries` | Find component libraries with `q` and an optional `framework` label. |
@@ -262,7 +262,8 @@ only to inspect controls. A switch alone doesn't prove both periods appear.
 
 A pricing page can match “FAQ” even when its thumbnail only shows the plans.
 Report `reference_inspection` on each choice: `metadata` for text alone,
-`thumbnail` for a small preview or `full_screenshot` if you opened
+`thumbnail` for a small preview, `screenshot_slice` for part of the page,
+or `full_screenshot` if you opened
 `screenshot_url` from `get_design` and inspected the relevant area.
 Never paste the signed URL into a receipt.
 
@@ -511,8 +512,20 @@ JPEG thumbnail up to 768 pixels on the longest side and reports its width
 and height. Use it to compare broad layout and color. The thumbnail can
 be cropped. Do not claim to have checked the full screenshot or small text.
 
+To look below the fold without opening a signed link, pass the same
+`design_id`, its `reference_version` and `screenshot_slice: 1` to
+`get_design_preview`. Read `slice_count` and request the last slice for the
+bottom of the page. Slices run from top to bottom and span the full width.
+`top` is the first source row and `bottom` is exclusive, in pixels starting
+at zero. The JPEG is still scaled down. Large or unsupported screenshots
+may require the link from `get_design`.
+
+Report `reference_inspection: "screenshot_slice"` for a partial view. This
+does not clear `needs_reference_inspection`. Check the original screenshot
+before claiming a full inspection.
+
 Compare the `approximate_palette` of two references to see which colors cover
-more of each thumbnail. Each group has a `hex` estimate and a `percent` share
+more of each thumbnail or slice. Each group has a `hex` estimate and a `percent` share
 of sampled pixels. The text response lists the same estimates. Up to five groups
 are shown, so small accents can disappear and shares need not total 100%.
 Photos and white areas behind
@@ -526,7 +539,7 @@ so you can request a version-checked thumbnail without fetching details first.
 You can also find it on references from
 `get_design_context` and `list_saved_designs`, or on the design in a screen,
 flow step or page section. If the reference changed, refresh the shortlist
-and compare again. Use the version returned with the image and report
+and compare again. For a default preview use the returned version and report
 `reference_inspection: "thumbnail"` in your receipt. A version match alone
 does not mean you saw the image.
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Inspect numbered slices of public screenshots in MCP without opening links. Require a matching version and distinguish partial views from full inspections in receipts.
+
 - Explain each REST and MCP design search hit: task metadata, supporting description, keyword text or semantic similarity.
 
 - Match yearly and annual pricing consistently, and find billing switches under either name. Suggest controls separately when both periods lack evidence.
