@@ -707,3 +707,39 @@ def test_sign_in_error_state_stays_in_auth(user):
     target.viewport_width = 1400
     target.save()
     assert search_designs(task)[0] == []
+
+
+@pytest.mark.parametrize(
+    ("query", "title", "opposite"),
+    [
+        ("payment successful", "Successful payment", "Payment was not successful"),
+        ("payment success", "Payment success", "Payment was not successful"),
+        ("payment pending", "Pending payment", "Payment is not pending"),
+        ("invite accepted", "Invitation accepted", "Invite hasn't been accepted"),
+        ("invite declined", "Invitation declined", "Invitation not declined"),
+        ("API key revoked", "Revoked API key", "API key has not been revoked"),
+        ("API key rotated", "API key rotated", "API key not yet rotated"),
+        ("API key expired", "Expired API key", "API key has not expired"),
+        ("subscription paused", "Plan paused", "Subscription is not paused"),
+        ("CSV import failed", "Failed CSV import", "CSV import has not failed"),
+    ],
+)
+def test_result_needs_direct_evidence(user, query, title, opposite):
+    from apps.catalogue.flows import screen_evidence, screen_terms
+    from apps.catalogue.retrieval import tokens
+
+    target = reference(user, "dashboard", title)
+    negative = reference(user, "dashboard", opposite)
+    negative.tags.add(Tag.objects.create(name=query))
+    incidental = reference(user, "dashboard", query.rsplit(" ", 1)[0])
+    incidental.description = title
+    incidental.save()
+    reference(user, "pricing_page", title)
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([target], "text")
+        refs = design_context(user, query, "", "any", 3)["references"]
+        assert [ref["id"] for ref in refs] == [str(target.pk)]
+        embed.assert_not_called()
+    task = screen_terms(tokens(query))
+    assert task <= screen_evidence(tokens(title), task)
+    assert not task <= screen_evidence(tokens(opposite) | tokens(query), task)
