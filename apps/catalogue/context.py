@@ -29,6 +29,7 @@ def scoped(designs, kind, platform, *, task=""):
             "id",
             "kind",
             "title",
+            "selector",
             "viewport_width",
             "bundle_version",
             "thumbnail",

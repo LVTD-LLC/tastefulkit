@@ -336,13 +336,15 @@ def get_product_flow(flow_id: UUID) -> dict:
 @mcp.tool(annotations=READ_ONLY)
 def search_page_sections(
     q: SearchText = "",
-    kind: Literal["", "hero", "navigation", "cta", "footer", "auth_form"] = "",
+    kind: Literal["", "hero", "navigation", "cta", "footer", "auth_form", "testimonial"] = "",
     page: Page = 1,
 ) -> dict:
     """Find captured page sections, not whole pages or inferred crops.
 
     Twelve previews per page. Match titles, tags, industry, site and section type.
     Name the section to restrict its type: navbar excludes footers tagged navigation.
+    Use kind="testimonial" for tagged testimonial sections captured with a selector.
+    These keep design kind "other". Check the image for the actual quote and layout.
     Recovery searches exclude login screens. Use adjacent_search only for entry links.
     Use the design ID with get_design for full media.
     """

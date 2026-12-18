@@ -192,7 +192,16 @@ def project_context(user, project, task, kind, platform, limit):
     designs = list(
         scoped(eligible_designs(), kind, platform, task=task)
         .filter(saves__in=saves)
-        .only("id", "kind", "title", "viewport_width", "thumbnail", "screenshot", "industry")
+        .only(
+            "id",
+            "kind",
+            "title",
+            "selector",
+            "viewport_width",
+            "thumbnail",
+            "screenshot",
+            "industry",
+        )
         .order_by("-saves__created_at", "pk")
     )
     matches = {design.pk for design in task_matches(designs, task)}
