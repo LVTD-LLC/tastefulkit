@@ -174,3 +174,44 @@ the Screens tab and search_product_screens before a journey is approved.
 Only state and platform from the receipt are public. A matching flow step
 takes precedence over a duplicate standalone listing. Hiding a flow does not
 withdraw independently published screens; moderate each design separately.
+
+## Reconcile a batch before retrying
+
+After a timeout or between scheduled runs, compare the ledger against the
+hidden superuser-only `POST /api/v1/screen-captures/check` endpoint. Use the
+original submitting identity and an approved host. This is a read, not an
+upload. It checks the original bundle receipt, not today's asset bytes.
+
+```python
+# keys: capture keys from the same ordered payloads used for preflight
+# preflight: parsed JSON from a successful preflight_screens run
+entries = [
+    {"key": key, "digest": digest}
+    for key, digest in zip(keys, preflight["digests"], strict=True)
+]
+response = httpx.post(
+    "https://staging.example.org/api/v1/screen-captures/check",
+    headers={"Authorization": "Bearer " + os.environ["ADMIN_KEY"]},
+    json={"entries": entries},
+    timeout=20,
+)
+response.raise_for_status()
+checks = list(zip(entries, response.json(), strict=True))
+```
+
+Send 1–24 unique keys and lowercase SHA-256 digests in the body, never in
+the URL. Keep inputs and results private. Results are in request order:
+
+- **missing**: no current receipt. Check the ledger for withdrawals or
+  deletions before retrying the original approved bundle. Not permission to publish.
+- **conflict**: different bundle or submitter. Stop and ask a maintainer.
+  Neither this nor missing returns a design ID.
+- **withheld**: exact receipt with ID, but not currently discoverable as a
+  standalone screen. Check moderation, site, platform and capture readiness.
+  Do not auto-republish.
+- **ready**: exact receipt with ID, discoverable as a standalone screen.
+  Verify the sequence manually. The flow endpoint rechecks eligibility,
+  state, site, rights and platform at submission.
+
+Never log request or response bodies. Handle 401 and 422 as above. If the
+check fails, do not interpret a missing response as a missing receipt.

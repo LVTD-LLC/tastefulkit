@@ -506,3 +506,61 @@ def test_preflight_bad_files(tmp_path, name):
     with pytest.raises(CommandError, match=name) as error:
         call_command("preflight_screens", str(folder))
     assert "private" not in str(error.value)
+
+
+def ledger_check(client, key, entries):
+    return client.post(
+        "/api/v1/screen-captures/check",
+        {"entries": entries},
+        content_type="application/json",
+        HTTP_X_API_KEY=key,
+    )
+
+
+def test_ledger_requires_superuser_and_bounded_unique_entries(client, user, admin_key):
+    entry = {"key": "demo-team", "digest": "a" * 64}
+    for entries in (
+        [],
+        [entry, entry],
+        [dict(entry, digest="short")],
+        [dict(entry, key="Bad key")],
+        [dict(entry, publish=True)],
+        [dict(entry, key=f"team-{i}") for i in range(25)],
+    ):
+        assert ledger_check(client, admin_key, entries).status_code == 422
+    assert "/screen-captures" not in client.get("/api/openapi.json").text
+    user.is_superuser = False
+    user.save()
+    assert ledger_check(client, admin_key, [entry]).status_code == 401
+    assert ledger_check(client, "", [entry]).status_code == 401
+
+
+def test_reconcile_preflight_without_reupload_or_publication(
+    client, admin_key, qdrant_store, tmp_path, django_user_model
+):
+    files = state_files()
+    folder = stage_screen(tmp_path / "empty", files)
+    out = io.StringIO()
+    call_command("preflight_screens", str(folder), stdout=out)
+    entry = {"key": CAPTURE["key"], "digest": json.loads(out.getvalue())["digests"][0]}
+    pk = submit_screen(client, admin_key, files).json()["id"]
+    design = Design.objects.filter(pk=pk)
+    with patch("apps.catalogue.ingestion.upsert_vector") as write:
+        response = ledger_check(client, admin_key, [dict(entry, key="other"), entry])
+        assert response["Cache-Control"] == "private, no-store"
+        assert response.json() == [
+            {"id": None, "status": "missing"},
+            {"id": pk, "status": "withheld"},
+        ]
+        assert not design.get().published
+        design.update(published=True)
+        assert ledger_check(client, admin_key, [entry]).json() == [{"id": pk, "status": "ready"}]
+        conflict = [{"id": None, "status": "conflict"}]
+        assert ledger_check(client, admin_key, [dict(entry, digest="0" * 64)]).json() == conflict
+        other = django_user_model.objects.create_user(username="other-reviewer", is_superuser=True)
+        assert ledger_check(client, other.profile.rotate_api_key(), [entry]).json() == conflict
+        design.update(viewport_width=1440)
+        assert ledger_check(client, admin_key, [entry]).json()[0]["status"] == "withheld"
+        design.update(viewport_width=390, site=None)
+        assert ledger_check(client, admin_key, [entry]).json()[0]["status"] == "withheld"
+        write.assert_not_called()

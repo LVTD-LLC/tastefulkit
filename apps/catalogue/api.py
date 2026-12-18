@@ -1,15 +1,18 @@
+from typing import Literal
 from uuid import UUID
 
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from ninja import File, Router, Schema, UploadedFile
 from ninja.errors import HttpError
 
 from apps.api.auth import api_key_auth, superuser_api_auth
+from apps.catalogue.arena import eligible_designs
 from apps.catalogue.ingestion import CaptureConflict, IngestionUnavailable, submit_design
-from apps.catalogue.models import Design
-from apps.catalogue.schemas import DesignIn, ScreenIn, SiteLinkIn
+from apps.catalogue.models import CaptureReceipt, Design
+from apps.catalogue.schemas import DesignIn, ScreenIn, ScreenLedger, SiteLinkIn
 from apps.catalogue.services import design_detail, design_page, serialize_design
 from apps.catalogue.sites import prepare_site, resolve_site
 
@@ -22,6 +25,46 @@ capture_router = Router(tags=["screen-captures"], auth=superuser_api_auth)
 class ScreenOut(Schema):
     id: UUID
     published: bool
+
+
+class ScreenCheck(Schema):
+    status: Literal["missing", "conflict", "withheld", "ready"]
+    id: UUID | None = None
+
+
+def check_entry(entry, receipt, user_id):
+    if not receipt:
+        return ScreenCheck(status="missing")
+    if receipt.design__submitted_by_id != user_id or receipt.digest != entry.digest:
+        return ScreenCheck(status="conflict")
+    desktop = receipt.design__viewport_width >= 768
+    ready = receipt.visible and desktop == (receipt.platform == "desktop_web")
+    return ScreenCheck(status="ready" if ready else "withheld", id=receipt.design_id)
+
+
+@capture_router.post("/check", include_in_schema=False, response=list[ScreenCheck])
+def check_screens(request, payload: ScreenLedger, response: HttpResponse):
+    """Compare local preflight digests without reuploading, indexing or publishing."""
+    response["Cache-Control"] = "private, no-store"
+    visible = eligible_designs().filter(pk=OuterRef("design_id"), site__isnull=False)
+    rows = (
+        CaptureReceipt.objects.filter(key__in=[item.key for item in payload.entries])
+        .annotate(visible=Exists(visible))
+        .values_list(
+            "key",
+            "digest",
+            "design_id",
+            "platform",
+            "visible",
+            "design__submitted_by_id",
+            "design__viewport_width",
+            named=True,
+        )
+    )
+    receipts = {row.key: row for row in rows}
+    return [
+        check_entry(item, receipts.get(item.key), request.auth.user_id) for item in payload.entries
+    ]
 
 
 def persist_bundle(request, payload, screenshot, thumbnail, design_md, video):

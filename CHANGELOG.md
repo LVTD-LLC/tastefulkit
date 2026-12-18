@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- Maintainers can check up to 24 prepared screen receipts against offline preflight digests without reuploading or publishing anything.
 - Screen search and agent context now distinguish explicit negatives like “invite not sent” from “invite sent”, even when a tag suggests otherwise.
 - Image-capable MCP clients can shortlist public visual references with an inline JPEG thumbnail via get_design_preview.
 - Review the guidance, selected notes and whole-image colors agents can read for one project. Clear sharing without deleting your notes or screenshots.
