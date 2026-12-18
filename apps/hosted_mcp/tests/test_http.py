@@ -1945,3 +1945,15 @@ def test_shortlist_versions_guard_full_detail(http, design, user):
         data(http, "get_design", design_id=item["id"])["reference_version"]
         == fresh["reference_version"]
     )
+
+
+def test_period_hint_only_on_whole_page_miss(http, design):
+    design.kind = "pricing_page"
+    design.title = "Plans with billing switch"
+    design.save()
+    query = "monthly vs yearly pricing"
+    assert "adjacent_search" not in data(http, "search_page_sections", q=query)
+    miss = data(http, "search_designs", q=query)
+    assert miss["total"] == 0 and not miss["items"]
+    entry = data(http, "search_designs", q=miss["adjacent_search"]["q"])
+    assert [x["id"] for x in entry["items"]] == [str(design.pk)]

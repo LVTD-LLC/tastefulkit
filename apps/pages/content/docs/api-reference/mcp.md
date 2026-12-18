@@ -255,6 +255,11 @@ alone doesn't change the version.
 
 ### Check what the reference actually shows
 
+Try `search_designs(q="yearly pricing")` for annual plans. To find a control
+instead, use `pricing with billing switch` or `billing toggle pricing`.
+If `monthly vs annual pricing` has no matches, follow `adjacent_search.q`
+only to inspect controls. A switch alone doesn't prove both periods appear.
+
 A pricing page can match “FAQ” even when its thumbnail only shows the plans.
 Report `reference_inspection` on each choice: `metadata` for text alone,
 `thumbnail` for a small preview or `full_screenshot` if you opened

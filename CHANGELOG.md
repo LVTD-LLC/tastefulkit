@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Match yearly and annual pricing consistently, and find billing switches under either name. Suggest controls separately when both periods lack evidence.
+
 - Pass versions directly from visual search, list and related results to MCP thumbnails or full details. Reject a changed selection before signing new links.
 
 - Compare approximate colors and their pixel shares in MCP thumbnail previews, including in text-only clients.

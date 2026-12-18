@@ -272,7 +272,7 @@ def search_page_sections(
     """
     with authenticated_profile():
         result = search_sections(q, kind, page)
-        return {**result, **adjacent_search(q, kind, result["total"])}
+        return {**result, **adjacent_search(q, kind, result["total"], sections=True)}
 
 
 class PreviewTarget(BaseModel):
