@@ -70,7 +70,7 @@
         </form>
         {% if not capture %}
             <nav class="tk-brief-editor" aria-label="Edit screenshots">
-                {% if items|length > 1 %}
+                {% if items|length > 1 or items and has_pins %}
                     <a href="{% url 'compare_captures' brief.pk %}">Compare screenshots</a>
                 {% endif %}
                 {% for item in items %}

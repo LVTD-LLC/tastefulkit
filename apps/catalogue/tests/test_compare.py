@@ -78,3 +78,74 @@ def test_compare_rejects_foreign_and_invalid_pairs(client, user, django_user_mod
     client.force_login(stranger)
     assert client.get(url).status_code == 404
     assert client.post(url).status_code == 405
+
+
+def test_compare_pin_with_private_upload(client, user):
+    from apps.catalogue.briefs import image_hash
+    from apps.catalogue.models import SavedDesign
+    from apps.catalogue.tests.test_retrieval import reference
+
+    client.force_login(user)
+    brief = ProjectBrief.objects.create(owner=user, project="atlas")
+    design = reference(user, "dashboard", "Table <reference>")
+    pin = SavedDesign.objects.create(user=user, design=design)
+    brief.pins.add(pin)
+    url = reverse("compare_captures", args=[brief.pk])
+    gallery = reverse("project_captures", args=[brief.pk])
+    assert client.get(url).url == gallery
+    item = capture(brief, "Implementation")
+    assert url in client.get(gallery).text
+    response = client.get(url)
+    assert "no-store" in response["Cache-Control"]
+    assert 'referrerpolicy="no-referrer"' in response.text
+    assert "Table &lt;reference&gt;" in response.text
+    assert "No note yet" in response.text
+    assert reverse("pin_note", args=[brief.pk, pin.pk]) in response.text
+    assert response.context["panels"][1]["origin"] is None
+    brief.pinnote_set.create(
+        pin=pin,
+        observation="Use narrow rows",
+        region="bottom-right",
+        image_hash=image_hash(design),
+        feedback="keep:spacing",
+    )
+    response = client.get(url)
+    assert "Use narrow rows" in response.text
+    assert response.context["panels"][1]["origin"] == "100% 100%"
+    assert "palette" not in response.context["panels"][1]
+    pair = {"first": item.pk, "second": f"pin-{pin.pk}", "region": "middle-center"}
+    assert all(p["origin"] == "50% 50%" for p in client.get(url, pair).context["panels"])
+    design.screenshot = "new.jpg"
+    design.save()
+    response = client.get(url)
+    assert "Use narrow rows" not in response.text and "screenshot changed" in response.text
+    assert response.context["panels"][1]["origin"] is None
+    assert not brief.pinnote_set.get().share_mcp
+    design.published = False
+    design.save()
+    assert client.get(url, pair).url == gallery
+    assert url not in client.get(gallery).text
+
+
+def test_comparison_pin_must_belong_to_owner_and_project(client, user, django_user_model):
+    from apps.catalogue.models import SavedDesign
+    from apps.catalogue.tests.test_retrieval import reference
+
+    brief = ProjectBrief.objects.create(owner=user, project="atlas")
+    other = ProjectBrief.objects.create(owner=user, project="separate")
+    stranger = django_user_model.objects.create_user(username="elsewhere")
+    design = reference(user, "dashboard", "Other project title")
+    misplaced = SavedDesign.objects.create(user=stranger, design=design)
+    brief.pins.add(misplaced)
+    separate = SavedDesign.objects.create(user=user, design=design)
+    other.pins.add(separate)
+    first = capture(brief, "First")
+    capture(brief, "Second")
+    client.force_login(user)
+    url = reverse("compare_captures", args=[brief.pk])
+    for pin in (misplaced, separate):
+        response = client.get(
+            url, {"first": first.pk, "second": f"pin-{pin.pk}", "region": "whole"}
+        )
+        assert not response.context["panels"]
+        assert design.title not in response.text and design.screenshot.url not in response.text

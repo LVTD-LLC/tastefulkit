@@ -344,6 +344,7 @@ Use the single-column brief editor with compact section headings and rule-separa
 ## Private screenshot comparisons
 
 Private screenshot comparisons use two equal columns, stacked at 640px and below. Preserve each preview’s aspect ratio and zoom only within the clipped frame. Label the viewed area separately from the saved note and pair every swatch with a text value.
+The first panel is a private upload. For a pinned second panel, identify the public reference and capture width, omit swatches and hide outdated notes until reviewed.
 
 ## Voting arena and rankings
 

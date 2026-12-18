@@ -159,9 +159,9 @@ and twelve per account. If a preview is too large, crop the image first.
 
 Open the screenshot to mark a region, edit your observation or delete it.
 
-With two uploads in the same project, choose **Compare screenshots**. Compare
+Choose **Compare screenshots** with two uploads or one upload and a pinned reference in the same project. Pick your implementation first and the other upload or pin second. Compare
 the saved regions, both whole images or the same area in each. Check the
-layout and estimated colors, then edit the note on the version you reviewed
+layout and estimated colors (uploads only), then edit the note on the version you reviewed
 to say what to keep or change. The comparison and regional colors stay private.
 
 The image stays private even when the brief is shared. Enable sharing on the

@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- Compare a private implementation screenshot with a pinned public reference in the same project. Review matching regions and update feedback on either side.
 - Maintainers can check up to 24 prepared screen receipts against offline preflight digests without reuploading or publishing anything.
 - Screen search and agent context now distinguish explicit negatives like “invite not sent” from “invite sent”, even when a tag suggests otherwise.
 - Image-capable MCP clients can shortlist public visual references with an inline JPEG thumbnail via get_design_preview.
