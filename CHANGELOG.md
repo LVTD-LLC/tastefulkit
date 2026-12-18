@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Detect edited or withdrawn DESIGN.md guides in decision receipts when cited. REST and MCP detail now return a separate guide version.
+
 - Search saved references by task in MCP without external inference. Distinguish collection membership from saves that currently count toward taste.
 
 - Cite shared screenshot observations in project decision receipts without a public reference. Recheck sharing and note versions without returning images, links or observation text.

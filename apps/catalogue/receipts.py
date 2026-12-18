@@ -10,7 +10,7 @@ from apps.catalogue.context import scoped
 from apps.catalogue.flows import screen_citation
 from apps.catalogue.models import ProjectBrief
 from apps.catalogue.retrieval import task_matches
-from apps.catalogue.services import reference_version
+from apps.catalogue.services import guide_version, reference_version
 
 
 def grouped_outcomes(items):
@@ -72,6 +72,10 @@ def preview_coverage(rows, targets):
 def check_citation(decision, design, task, matched, pins):
     if decision.reference_version and decision.reference_version != reference_version(design):
         return {"citation": "reference_changed"}
+    if decision.guide_version and decision.guide_version != guide_version(
+        design.pk, design.design_markdown
+    ):
+        return {"citation": "guide_changed"}
     if decision.screen:
         if source := screen_citation(task, design, decision.screen):
             url, version = source
@@ -233,9 +237,12 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
     elif version:
         raise ValueError("A brief version requires a project key.")
 
+    fields = ["title", "kind", "screenshot", "viewport_width", "industry"]
+    if any(d.basis != "capture_note" and d.guide_version for d in decisions):
+        fields.append("design_markdown")
     designs = (
         scoped(eligible_designs(), "", platform, task=task)
-        .only("title", "kind", "screenshot", "viewport_width", "industry")
+        .only(*fields)
         .filter(pk__in=ids)
         .in_bulk()
     )
@@ -298,6 +305,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
         ),
         "next": (
             "For capture_note_unavailable, refresh the same project and recheck sharing. "
+            "For guide_changed, reread DESIGN.md from get_design or remove unsupported claims. "
             "For flow_changed or unversioned_flow_steps, recheck actions and alternatives "
             "with get_product_flow. "
             "Reopen changed or unversioned references with get_design before citing. "
