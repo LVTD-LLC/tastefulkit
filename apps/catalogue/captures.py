@@ -17,7 +17,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
 from PIL import Image, ImageOps
 
-from apps.catalogue.briefs import REGIONS
+from apps.catalogue.briefs import REGIONS, image_hash, visible_pins
 from apps.catalogue.models import PrivateCapture, ProjectBrief
 from tastefulkit.markdown import markdown_exempt
 
@@ -175,6 +175,7 @@ def gallery(request, pk, capture_id=None):
         {
             "brief": brief,
             "items": items,
+            "has_pins": not capture and visible_pins(brief, request.user).exists(),
             "capture": capture,
             "form": form,
             "posthog_api_key": "",
@@ -200,18 +201,23 @@ def image(request, pk, capture_id):
 
 class ComparisonForm(forms.Form):
     first = forms.ChoiceField(label="First screenshot")
-    second = forms.ChoiceField(label="Second screenshot")
+    second = forms.ChoiceField(label="Second screenshot or pinned reference")
     region = forms.ChoiceField(label="Compare", choices=[("saved", "Each saved region"), *REGIONS])
 
-    def __init__(self, data, *, items):
+    def __init__(self, data, *, items, pins):
         choices = [
             (str(item.pk), f"{index}. {item.observation[:60]}")
             for index, item in enumerate(items, 1)
         ]
+        second = choices + [
+            (key, f"Pin · {pin.design.title} · {pin.design.viewport_width}px")
+            for key, pin in pins.items()
+        ]
         super().__init__(
-            data, initial={"first": choices[0][0], "second": choices[1][0], "region": "saved"}
+            data, initial={"first": choices[0][0], "second": second[1][0], "region": "saved"}
         )
-        self.fields["first"].choices = self.fields["second"].choices = choices
+        self.fields["first"].choices = choices
+        self.fields["second"].choices = second
 
     def clean(self):
         data = super().clean()
@@ -220,21 +226,40 @@ class ComparisonForm(forms.Form):
         return data
 
 
+def region_view(region):
+    label = dict(REGIONS)[region]
+    if region == "whole":
+        return {"label": label, "origin": None}
+    row, col = divmod([key for key, _ in REGIONS].index(region) - 1, 3)
+    return {"label": label, "origin": f"{col * 50}% {row * 50}%", "row": row, "col": col}
+
+
+def pin_panel(brief, pin, selection):
+    note = brief.pinnote_set.filter(pin=pin).first()
+    replaced = bool(note and note.image_hash != image_hash(pin.design))
+    if replaced:
+        note = None
+    saved = note.region if note else "whole"
+    return {
+        "pin": pin,
+        "item": note,
+        "replaced": replaced,
+        **region_view(saved if selection == "saved" else selection),
+    }
+
+
 def comparison_panel(item, selection):
-    region = item.region if selection == "saved" else selection
-    origin = None
+    view = region_view(item.region if selection == "saved" else selection)
     palette = item.palette
-    if region != "whole":
-        # Zoom the original preview in CSS; sample the same cell without storing a crop.
-        row, col = divmod([key for key, _ in REGIONS].index(region) - 1, 3)
-        origin = f"{col * 50}% {row * 50}%"
+    if view["origin"]:
+        row, col = view["row"], view["col"]
         with Image.open(BytesIO(item.preview), formats=["JPEG"]) as preview:
             w, h = preview.size
             cell = preview.crop(
                 (col * w // 3, row * h // 3, (col + 1) * w // 3, (row + 1) * h // 3)
             )
             palette = approximate_colors(cell)
-    return {"item": item, "label": dict(REGIONS)[region], "origin": origin, "palette": palette}
+    return {"item": item, "palette": palette, **view}
 
 
 @markdown_exempt
@@ -244,19 +269,27 @@ def comparison_panel(item, selection):
 def compare(request, pk):
     brief = get_object_or_404(ProjectBrief, owner=request.user, pk=pk)
     items = list(brief.captures.only("id", "observation"))
-    if len(items) < 2:
-        messages.info(request, "Add two screenshots to compare them.")
+    pins = {f"pin-{pin.pk}": pin for pin in visible_pins(brief, request.user)}
+    if not items or (len(items) == 1 and not pins):
+        messages.info(
+            request, "Upload a screenshot and pin a reference or add a second screenshot."
+        )
         return redirect("project_captures", pk=pk)
-    form = ComparisonForm(request.GET or None, items=items)
+    form = ComparisonForm(request.GET or None, items=items, pins=pins)
     panels = []
     if not form.is_bound or form.is_valid():
         values = form.cleaned_data if form.is_bound else form.initial
-        selected = [UUID(values[key]) for key in ("first", "second")]
-        # Load both previews together only after validating their project membership.
+        pin = pins.get(values["second"])
+        selected = [UUID(values["first"])]
+        if not pin:
+            selected.append(UUID(values["second"]))
+        # Load private previews only after validating their project membership.
         current = brief.captures.in_bulk(selected)
-        if len(current) != 2:
+        if len(current) != len(selected):
             return redirect("project_captures", pk=pk)
         panels = [comparison_panel(current[key], values["region"]) for key in selected]
+        if pin:
+            panels.append(pin_panel(brief, pin, values["region"]))
     return render(
         request,
         "catalogue/compare.html",

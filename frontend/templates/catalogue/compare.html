@@ -23,26 +23,44 @@
             </div>
         </form>
         {% if panels %}
-            <p class="tk-description">Colors are estimates from each visible area, most common first. Images fit the column, not the original screen size.</p>
+            <p class="tk-description">Color estimates are for the visible area of private uploads only, most common first. Images fit the column, not the original screen size.</p>
             <div class="tk-compare">
                 {% for panel in panels %}
                     <section class="tk-brief-editor">
                         <h2>{% if forloop.first %}First{% else %}Second{% endif %} · {{ panel.label }}</h2>
                         <div class="tk-compare-image">
-                            <img src="{% url 'capture_image' brief.pk panel.item.pk %}"
-                                 alt="Screenshot {{ forloop.counter }}: {{ panel.label }}"
-                                 {% if panel.origin %}style="transform: scale(3); transform-origin: {{ panel.origin }}"{% endif %}>
+                            {% if panel.pin %}
+                                <img src="{{ panel.pin.design.screenshot.url }}"
+                                     referrerpolicy="no-referrer"
+                                     alt="{{ panel.pin.design.title }}: {{ panel.label }}"
+                                     {% if panel.origin %}style="transform: scale(3); transform-origin: {{ panel.origin }}"{% endif %}>
+                            {% else %}
+                                <img src="{% url 'capture_image' brief.pk panel.item.pk %}"
+                                     alt="Screenshot {{ forloop.counter }}: {{ panel.label }}"
+                                     {% if panel.origin %}style="transform: scale(3); transform-origin: {{ panel.origin }}"{% endif %}>
+                            {% endif %}
                         </div>
                         <div>
+                            {% if panel.pin %}<p>Pinned reference · {{ panel.pin.design.title }} · {{ panel.pin.design.viewport_width }}px</p>{% endif %}
                             {% for color in panel.palette %}
                                 <span class="tk-swatch"><span style="background-color: {{ color }}"></span><code>{{ color }}</code></span>
                             {% endfor %}
-                            <p>
-                                <strong>Saved note · {{ panel.item.region }}{% if panel.item.feedback %} · {{ panel.item.get_feedback_display }}{% endif %}</strong>
-                            </p>
-                            <p>{{ panel.item.observation }}</p>
+                            {% if panel.replaced %}
+                                <p>This screenshot changed. Review the old note before using it.</p>
+                            {% elif panel.item %}
+                                <p>
+                                    <strong>Saved note · {{ panel.item.region }}{% if panel.item.feedback %} · {{ panel.item.get_feedback_display }}{% endif %}</strong>
+                                </p>
+                                <p>{{ panel.item.observation }}</p>
+                            {% else %}
+                                <p>No note yet. The saved view shows the whole reference.</p>
+                            {% endif %}
                         </div>
-                        <a href="{% url 'edit_capture' brief.pk panel.item.pk %}">Edit the {% if forloop.first %}first{% else %}second{% endif %} note and feedback</a>
+                        {% if panel.pin %}
+                            <a href="{% url 'pin_note' brief.pk panel.pin.pk %}">Review reference note and feedback</a>
+                        {% else %}
+                            <a href="{% url 'edit_capture' brief.pk panel.item.pk %}">Edit the {% if forloop.first %}first{% else %}second{% endif %} note and feedback</a>
+                        {% endif %}
                     </section>
                 {% endfor %}
             </div>
