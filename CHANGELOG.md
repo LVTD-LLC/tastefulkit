@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Find single- and dual-CTA heroes by count. Ignore unrelated numbers, conflicting labels and description-only counts.
+
 - Inspect numbered slices of public screenshots in MCP without opening links. Require a matching version and distinguish partial views from full inspections in receipts.
 
 - Explain each REST and MCP design search hit: task metadata, supporting description, keyword text or semantic similarity.
