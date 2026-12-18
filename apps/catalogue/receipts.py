@@ -1,6 +1,7 @@
 """Read-only citation review. No semantic inference, external calls or history writes."""
 
 from django.conf import settings
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.catalogue.arena import eligible_designs
@@ -57,8 +58,42 @@ def check_citation(decision, design, task, matched, pins):
     }
 
 
+def owner_question(row):
+    feedback = row.get("owner_feedback")
+    if not feedback:
+        return "Comparing these choices with the pin, what should we keep or change?"
+    direction, trait = feedback["feedback"].split(":")
+    region = feedback["region"]
+    area = "whole reference" if region == "whole" else f"{region} region of the reference"
+    if direction == "change":
+        return f"What still needs to change about {trait} compared with the {area}?"
+    return f"Does the preview preserve what you liked about {trait} in the {area}?"
+
+
+def owner_handoff(brief, pins, decisions, rows):
+    """One private editor link per explicitly cited, inspected, versioned project pin."""
+    groups = {}
+    for index, (decision, row) in enumerate(zip(decisions, rows, strict=True), 1):
+        if (
+            row["citation"] != "current_project_pin"
+            or decision.reference_inspection != "full_screenshot"
+            or not decision.reference_version
+        ):
+            continue
+        pin = pins[decision.design_id]
+        if pin not in groups:
+            path = reverse("pin_note", args=[brief.pk, pin])
+            groups[pin] = {
+                "decisions": [],
+                "question": owner_question(row),
+                "owner_note_url": settings.SITE_URL.rstrip("/") + path,
+            }
+        groups[pin]["decisions"].append(index)
+    return list(groups.values())
+
+
 def review(user, task, decisions, platform, project, version, preview_targets=None):
-    pins, notes = set(), {}
+    pins, notes = {}, {}
     if project:
         brief = ProjectBrief.objects.filter(owner=user, project=project, share_mcp=True).first()
         if not brief or version != brief_version(brief):
@@ -68,7 +103,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
                 "next": "Refresh the supplied project context. Never fall back to another scope.",
             }
         saves, notes = shared_pins(brief, user)
-        pins = set(saves.values_list("design_id", flat=True))
+        pins = dict(saves.values_list("design_id", "pk"))
     elif version:
         raise ValueError("A brief version requires a project key.")
 
@@ -105,6 +140,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
         "task": task,
         "platform": platform,
         "decisions": rows,
+        "owner_review": owner_handoff(brief, pins, decisions, rows) if project else [],
         "needs_citation_review": [
             i
             for i, row in enumerate(rows, 1)
@@ -143,6 +179,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
             "Check flagged regions against project notes. Fix unsupported citations. "
             "Resolve reported issues and inspect unchecked targets. Compare actual previews "
             "and check focus, errors and empty states. Ask which decisions to keep or change. "
-            "Only the owner should record lasting preferences in a brief."
+            "Show owner_review questions alongside actual previews in private. "
+            "Only the owner should open note links or record preferences."
         ),
     }

@@ -108,6 +108,21 @@ project receipt flags citations of pins marked for change in
 `revisit_with_owner`, even if the citation itself is valid. These are review
 prompts, not detected visual errors. Refresh context after editing.
 
+### Review several choices against one pin
+
+Ask your agent to show the implementation preview beside the pinned reference.
+For choices with `basis: "project_pin"`, a matching `reference_version` and
+a reported `full_screenshot` inspection, the receipt groups decision numbers
+under `owner_review`. Each pin gets one question. For example, if you marked
+the top-left spacing for change, compare that area before answering.
+
+Keep `owner_note_url` private. Only you should open it, signed in to the
+account that owns the brief. It opens the current note editor, not a saved
+copy of the receipt. Check the reference before editing. Save a note only
+if you want the direction to last, and choose whether to share it. Ask your
+agent to refresh project context after you save. A question does not mean
+the implementation passed preview checks.
+
 ### Use a separate brief for one project
 
 In **For you → Manage project briefs**, write what to prefer or avoid and pin up
