@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Search saved references by task in MCP without external inference. Distinguish collection membership from saves that currently count toward taste.
+
 - Cite shared screenshot observations in project decision receipts without a public reference. Recheck sharing and note versions without returning images, links or observation text.
 
 - Inspect any of nine regions on a versioned public screenshot in MCP, including the cell marked on a project pin. Count these as partial views only.
