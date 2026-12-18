@@ -1,0 +1,75 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Project sharing · TastefulKit</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page tk-briefs" hx-history="false">
+        <a class="tk-back" href="{% url 'project_brief' brief.pk %}">← {{ brief.project }}</a>
+        <h1>Project sharing</h1>
+        <p class="tk-description">
+            {% if brief.share_mcp %}
+                <strong>MCP is on.</strong> Agents with your account key and project name can read the saved guidance below.
+            {% else %}
+                <strong>MCP is off for this project.</strong> Review what agents could read if you turn it on.
+            {% endif %}
+            This view includes all current selections. A task, filter or result limit can change what an agent sees.
+        </p>
+        <div class="tk-brief-editor tk-sharing">
+            <section>
+                <h2>Saved guidance</h2>
+                <p><strong>Prefer:</strong> {{ brief.prefer|default:"Not set" }}</p>
+                <p><strong>Avoid:</strong> {{ brief.avoid|default:"Not set" }}</p>
+                {% if mixed %}
+                    <p><strong>Both keep and change:</strong> {{ mixed|join:", " }}. Explain which regions each direction applies to.</p>
+                {% endif %}
+                <p><a href="{% url 'project_brief' brief.pk %}">Edit guidance and pins</a></p>
+            </section>
+            <section>
+                <h2>Visible pins · {{ references|length }}</h2>
+                <p>Agents can see each published pin even if its note is private. Unpublished pins can return when published again.</p>
+                {% for entry in references %}
+                    <article>
+                        <h3>{{ entry.pin.design.title }} · {{ entry.pin.design.viewport_width }}px</h3>
+                        {% if entry.note %}
+                            <p><strong>{{ entry.note.region }} · {{ entry.note.get_feedback_display }}</strong></p>
+                            <p>{{ entry.note.observation }}</p>
+                        {% elif entry.changed %}
+                            <p>Screenshot replaced. The old note is excluded.</p>
+                        {% else %}
+                            <p>No note selected.</p>
+                        {% endif %}
+                        <p><a href="{% url 'pin_note' brief.pk entry.pin.pk %}">Review pin {{ forloop.counter }}</a></p>
+                    </article>
+                {% endfor %}
+            </section>
+            <section>
+                <h2>Selected screenshot notes · {{ captures|length }}</h2>
+                <p>Private images stay private. Each selected note includes approximate colors from the whole image.</p>
+                {% for capture in captures %}
+                    <article>
+                        <h3>{{ capture.region }} · {{ capture.get_feedback_display }}</h3>
+                        <p>{{ capture.observation }}</p>
+                        {% for color in capture.palette %}
+                            <span class="tk-swatch"><span style="background-color: {{ color }}"></span><code>{{ color }}</code></span>
+                        {% endfor %}
+                        <p><a href="{% url 'edit_capture' brief.pk capture.pk %}">Review screenshot note {{ forloop.counter }}</a></p>
+                    </article>
+                {% endfor %}
+            </section>
+            <section>
+                <h2>Clear project sharing</h2>
+                <p>Turn off MCP for this brief and uncheck every note, including notes on hidden pins. Keep your pins, notes and images. This cannot recall information an agent already read or change access to your saved library.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="version" value="{{ brief.revision }}">
+                    <button class="tk-button tk-button-quiet"
+                            name="action"
+                            value="clear"
+                            type="submit">Clear project sharing</button>
+                </form>
+            </section>
+        </div>
+    </div>
+{% endblock %}

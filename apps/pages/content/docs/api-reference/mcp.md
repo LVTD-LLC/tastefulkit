@@ -136,6 +136,18 @@ brief are shared will the pin include an `annotation` with `observation` and
 hides the note from agents until you review it again. Unpinning deletes the note
 for that project. Removing the save deletes all its project notes.
 
+### Review what your agent can read
+
+Save the brief, then choose **Review saved sharing settings**. Check your
+preferences, visible pins, selected notes and whole-image colors before
+enabling MCP. If you see both keep and change for one trait, explain which
+regions each instruction applies to. Filters and limits can narrow the
+context your agent receives.
+
+**Clear project sharing** switches off this brief and unchecks every note
+in it. Your pins, notes and images stay in place. This does not recall
+previous replies or revoke access to saved references through other tools.
+
 ### Use your own screenshots
 
 Open a saved brief and choose **Manage private screenshots**. Remove secrets

@@ -337,6 +337,10 @@ labels. Keep the desktop list sticky and use a native, collapsed "Browse docs"
 disclosure below 1024px so article content stays near the top on mobile. Mark the
 current link with `aria-current="page"` and preserve keyboard focus indicators.
 
+## Project sharing review
+
+Use the single-column brief editor with compact section headings and rule-separated notes. Label the stored sharing state in words. Keep private screenshots out of the review, including thumbnails.
+
 ## Private screenshot comparisons
 
 Private screenshot comparisons use two equal columns, stacked at 640px and below. Preserve each preview’s aspect ratio and zoom only within the clipped frame. Label the viewed area separately from the saved note and pair every swatch with a text value.

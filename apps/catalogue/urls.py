@@ -12,6 +12,7 @@ from apps.catalogue import (
 )
 
 urlpatterns = [
+    path("briefs/<uuid:pk>/sharing/", briefs.sharing, name="project_sharing"),
     path("briefs/<uuid:pk>/captures/compare/", captures.compare, name="compare_captures"),
     path("briefs/<uuid:pk>/captures/", captures.gallery, name="project_captures"),
     path("briefs/<uuid:pk>/captures/<uuid:capture_id>/", captures.gallery, name="edit_capture"),

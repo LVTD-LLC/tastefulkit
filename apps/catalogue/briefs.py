@@ -311,3 +311,63 @@ def annotate(request, pk, pin_id):
             "sentry_config": None,
         },
     )
+
+
+def sharing_summary(brief, user):
+    """Owner preview of the saved selections, even before the project is shared."""
+    pins = list(visible_pins(brief, user).order_by("-created_at", "pk"))
+    notes = {note.pin_id: note for note in brief.pinnote_set.filter(share_mcp=True)}
+    references = []
+    feedback = {}
+    for pin in pins:
+        note = notes.get(pin.pk)
+        changed = bool(note and note.image_hash != image_hash(pin.design))
+        if changed:
+            note = None
+        references.append({"pin": pin, "note": note, "changed": changed})
+        if note and note.feedback:
+            add_feedback(feedback, note.feedback, {"reference": len(references)})
+    captures = list(brief.captures.filter(share_mcp=True).defer("preview"))
+    for index, capture in enumerate(captures, 1):
+        if capture.feedback:
+            add_feedback(feedback, capture.feedback, {"capture_note": index})
+    return {
+        "references": references,
+        "captures": captures,
+        "mixed": sorted(trait for trait, group in feedback.items() if group["ask_owner"]),
+    }
+
+
+@markdown_exempt
+@never_cache
+@login_required
+@sensitive_post_parameters()
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def sharing(request, pk):
+    briefs = ProjectBrief.objects.filter(owner=request.user)
+    if request.method == "POST":
+        brief = get_object_or_404(briefs.select_for_update(), pk=pk)
+        if request.POST.get("version") != str(brief.revision):
+            messages.error(
+                request, "The project changed. Review the current settings and try again."
+            )
+        elif request.POST.get("action") == "clear":
+            brief.share_mcp = False
+            brief.revision += 1
+            brief.save(update_fields=["share_mcp", "revision", "updated_at"])
+            brief.pinnote_set.filter(share_mcp=True).update(share_mcp=False)
+            brief.captures.filter(share_mcp=True).update(share_mcp=False)
+            messages.success(request, "Project sharing is off. All note selections cleared.")
+        return redirect("project_sharing", pk=pk)
+    brief = get_object_or_404(briefs, pk=pk)
+    return render(
+        request,
+        "catalogue/sharing.html",
+        {
+            "brief": brief,
+            **sharing_summary(brief, request.user),
+            "posthog_api_key": "",
+            "sentry_config": None,
+        },
+    )

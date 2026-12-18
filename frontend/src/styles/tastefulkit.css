@@ -398,3 +398,9 @@
 @media (max-width: 640px) {
   .tk-compare { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+
+.tk-sharing section { min-width: 0; }
+.tk-sharing section > h2 { font-size: 20px; font-weight: 600; }
+.tk-sharing section > article { border-top: 1px solid var(--tk-line); margin-top: 16px; padding-top: 16px; }
+.tk-sharing section > article h3 { font-weight: 600; }
+.tk-sharing section > form { margin-top: 16px; }

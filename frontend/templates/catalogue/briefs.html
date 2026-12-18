@@ -59,6 +59,9 @@
             </fieldset>
             <div>
                 <label>{{ form.share_mcp }} {{ form.share_mcp.label }}</label>
+                {% if editing %}
+                    <p><a href="{% url 'project_sharing' editing %}">Review saved sharing settings</a> before you enable MCP. Unsaved edits are not included.</p>
+                {% endif %}
                 <p>Off by default. When enabled, clients using your account key can read this brief and its pins, shared notes, feedback and shared palettes by project key. Only include information you want to share. Never include secrets.</p>
                 <p>Use <code>get_design_context</code> with your exact project key in a private session. Resetting taste turns off sharing without deleting briefs.</p>
             </div>
