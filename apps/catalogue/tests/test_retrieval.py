@@ -626,3 +626,26 @@ def test_adjacent_search_is_scoped_and_only_on_miss():
     assert not adjacent_search("reset password", "footer", 0)
     for task in ("desktop mobile reset password", "reset password failed", "Acme forgot password"):
         assert not adjacent_search(task, "", 0)
+
+
+def test_explicit_state_phrases_use_reviewed_state(user):
+    from types import SimpleNamespace
+    from typing import get_args
+
+    from apps.catalogue.flows import matches
+    from apps.catalogue.schemas import State
+
+    states = get_args(State)
+    site = SimpleNamespace(name="Example")
+    designs = {s: reference(user, "dashboard", "Billing settings") for s in states}
+    for wanted in states:
+        steps = [
+            dict(state=s, design_id=s, pattern="Settings", action=f"Open {wanted} state")
+            for s in states
+        ]
+        flow = SimpleNamespace(site=site, title="Billing", objective="Review settings", steps=steps)
+        with patch("apps.catalogue.flows.published_flows", return_value=[(flow, designs)]):
+            for phrase in (f"{wanted} state", f"billing settings {wanted}-states"):
+                results = list(matches(phrase, "", "", screens=True))
+                assert [step["state"] for _, _, step, _ in results] == [wanted]
+            assert not list(matches("empty state error state", "", "", screens=True))

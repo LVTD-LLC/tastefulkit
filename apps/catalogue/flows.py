@@ -1,6 +1,8 @@
 """Resolve complete flow manifests against current visibility before any serialization."""
 
+import re
 from itertools import batched
+from typing import get_args
 
 from django.conf import settings
 from django.core.paginator import Paginator
@@ -25,6 +27,18 @@ from apps.catalogue.retrieval import (
     recovery_entry_only,
     tokens,
 )
+from apps.catalogue.schemas import State
+
+STATE_PHRASE = re.compile(r"\b(" + "|".join(get_args(State)) + r") states?\b")
+
+
+def requested_states(query, state):
+    """Match explicit state phrases to moderation data, never to incidental copy."""
+    normalized = " ".join(re.findall(r"[^\W_]+", query.casefold()))
+    requested = set(STATE_PHRASE.findall(normalized))
+    if state:
+        requested.add(state)
+    return requested
 
 
 def published_flows(platform="", flow_id=None, *, containing=None):
@@ -115,12 +129,13 @@ def screen_evidence(terms, query):
 def matches(query, platform, state, screens, *, flow_id=None):
     terms = screen_terms(tokens(query) - FILLER)
     keywords = terms - VIEWPORTS
+    required = requested_states(query if screens else "", state)
     for flow, designs in published_flows(platform, flow_id=flow_id):
         site = tokens(flow.site.name)
         journey = screen_evidence(tokens(flow.title) | tokens(flow.objective), keywords)
         best, best_score = None, -1
         for i, step in enumerate(flow.steps, 1):
-            if state and step["state"] != state:
+            if required and required != {step["state"]}:
                 continue
             design = designs[step["design_id"]]
             if not matches_viewport(terms, design):
@@ -167,8 +182,11 @@ def standalone(query, platform, state, included, *, design_id=None):
         candidates = candidates.filter(pk=design_id)
     if platform:
         candidates = candidates.filter(receipt__platform=platform)
-    if state:
-        candidates = candidates.filter(receipt__state=state)
+    required = requested_states(query, state)
+    if len(required) > 1:
+        return
+    if required:
+        candidates = candidates.filter(receipt__state=required.pop())
     terms = screen_terms(tokens(query) - FILLER)
     for design in candidates.iterator(chunk_size=64):
         if design.pk in included:
