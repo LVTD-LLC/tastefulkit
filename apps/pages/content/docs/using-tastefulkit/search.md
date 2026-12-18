@@ -33,6 +33,8 @@ Search for `CTA section` or `call to action` to see individual calls to action.
 For account access, try `magic link`, `single sign-on` or `one-time password`.
 Use `enter verification code` and `resend code` for different steps.
 
+Try short task phrases such as `switch between workspaces`, `invoice list` or `file upload error`. If no title or tag supports the task, you may get no matches. For example, an upload form alone is not evidence of an upload error.
+
 Search treats `invite not sent` and `invite sent` as different states. A search for `sign in without Google` needs an explicit label like “without Google”. A missing tag alone does not count. This works for common short phrases, not arbitrary exclusions.
 
 Try `forgot password`, `password reset` or `2FA` in auth forms. Search for
