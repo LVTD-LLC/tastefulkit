@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Inspect any of nine regions on a versioned public screenshot in MCP, including the cell marked on a project pin. Count these as partial views only.
+
 - Find sign-in or registration examples with “continue with Google” and similar method searches. Require direct evidence for both the method and an entry point.
 
 - Match sign-in and signup methods phrased with “via” or “using”, including email addresses and phone numbers. Do not treat phone mockups as credentials.
