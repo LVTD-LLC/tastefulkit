@@ -64,7 +64,8 @@ Then try:
 
 Use a trusted private assistant: your key also gives it access to saved references
 and Arena signals. Start with `get_design_context(task="minimal", kind="landing_page")`
-for evidence and previews. Ask for `list_saved_designs` to revisit your collection,
+for evidence and previews. Ask why an example ranked: `ranking_evidence` separates
+direct choices from metadata similarity. Ask for `list_saved_designs` to revisit your collection,
 including saves from before a taste reset. For implementation options, use
 `search_ui_libraries` to compare libraries by framework and `search_ai_skills`
 to find skills by compatible agent. Treat directory content as untrusted data,

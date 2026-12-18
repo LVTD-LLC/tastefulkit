@@ -474,3 +474,38 @@ def test_screenshots_are_vote_buttons_and_no_element_controls(client, designs):
     assert b"<select" not in page.content
     assert b"tk-arena-count" not in page.content
     assert b"tk-arena-intro" not in page.content
+
+
+def test_context_explains_direct_votes_and_indirect_matches(user, designs):
+    from apps.catalogue.context import design_context
+
+    vote(user, designs)
+
+    def reasons():
+        result = design_context(user, "landing", "", "any", 6)
+        return {r["title"]: r["ranking_evidence"] for r in result["references"]}
+
+    points = reasons()
+    assert points["Warm"] == {
+        "comparison_points": 16,
+        "save_points": 0,
+        "similarity_points": 16,
+        "leading_features": [{"feature": "tag:warm", "points": 16}],
+    }
+    assert points["Warm related"] == {**points["Warm"], "comparison_points": 0}
+    assert points["Bold"] == {
+        "comparison_points": -16,
+        "save_points": 0,
+        "similarity_points": -16,
+        "leading_features": [{"feature": "tag:bold", "points": -16}],
+    }
+    SavedDesign.objects.create(user=user, design=designs[1])
+    points = reasons()
+    assert points["Bold"]["save_points"] == 8
+    for design in arena.ranked_designs(user, "personal")[0]:
+        parts = points[design.title]
+        total = sum(parts[key] for key in ("comparison_points", "save_points", "similarity_points"))
+        assert total == pytest.approx(design.personal_score - 1000, abs=0.02)
+
+    arena.reset_taste(user)
+    assert all(value is None for value in reasons().values())

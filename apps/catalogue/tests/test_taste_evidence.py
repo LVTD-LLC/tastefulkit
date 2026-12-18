@@ -36,3 +36,21 @@ def test_a_saved_loser_is_mixed_not_an_avoidance():
     assert signals["serif"]["example_ids"] == {"losses": "1", "saves": "1"}
     assert signals["warm"]["pattern"] == "single_example"
     assert signals["warm"]["distinct_designs"] == 1
+
+
+def test_ranking_caps_signed_features_without_truncating_the_total():
+    from apps.catalogue.arena import PersonalRanking
+
+    design = example(7, "z", "b", "a", "c")
+    design.kind = "dashboard"
+    design.industry = "Retail"
+    affinity = {"tag:a": 1, "tag:b": -1, "tag:c": 1, "tag:z": 1, "industry:retail": -2}
+    ranking = PersonalRanking({}, set(), affinity, 1)
+    result = ranking.explain(design)
+    assert result["leading_features"] == [
+        {"feature": "industry:retail", "points": -16},
+        {"feature": "tag:a", "points": 8},
+        {"feature": "tag:b", "points": -8},
+    ]
+    assert result["similarity_points"] == 0
+    assert ranking.score(design) == 1000
