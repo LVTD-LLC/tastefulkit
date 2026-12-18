@@ -2,6 +2,7 @@
 
 import warnings
 from io import BytesIO
+from uuid import UUID
 
 from django import forms
 from django.contrib import messages
@@ -23,6 +24,12 @@ from tastefulkit.markdown import markdown_exempt
 MAX_BYTES = 4 * 1024 * 1024
 MAX_PER_BRIEF = 6
 MAX_PER_USER = 12
+
+
+def approximate_colors(image):
+    image.thumbnail((128, 128))
+    colors = image.quantize(colors=5).convert("RGB").getcolors()
+    return ["#" + bytes(rgb).hex() for _, rgb in sorted(colors, reverse=True)]
 
 
 def normalize(upload):
@@ -48,10 +55,7 @@ def normalize(upload):
                 image.save(output, format="JPEG", quality=85)
                 if output.tell() > 512 * 1024:
                     raise forms.ValidationError("Preview is too large. Crop the screenshot first.")
-                image.thumbnail((128, 128))
-                colors = image.quantize(colors=5).convert("RGB").getcolors()
-                palette = ["#" + bytes(rgb).hex() for _, rgb in sorted(colors, reverse=True)]
-                return output.getvalue(), palette
+                return output.getvalue(), approximate_colors(image)
     except (
         OSError,
         SyntaxError,
@@ -192,3 +196,75 @@ def image(request, pk, capture_id):
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Disposition"] = 'inline; filename="preview.jpg"'
     return response
+
+
+class ComparisonForm(forms.Form):
+    first = forms.ChoiceField(label="First screenshot")
+    second = forms.ChoiceField(label="Second screenshot")
+    region = forms.ChoiceField(label="Compare", choices=[("saved", "Each saved region"), *REGIONS])
+
+    def __init__(self, data, *, items):
+        choices = [
+            (str(item.pk), f"{index}. {item.observation[:60]}")
+            for index, item in enumerate(items, 1)
+        ]
+        super().__init__(
+            data, initial={"first": choices[0][0], "second": choices[1][0], "region": "saved"}
+        )
+        self.fields["first"].choices = self.fields["second"].choices = choices
+
+    def clean(self):
+        data = super().clean()
+        if data.get("first") and data.get("first") == data.get("second"):
+            self.add_error("second", "Choose two different screenshots.")
+        return data
+
+
+def comparison_panel(item, selection):
+    region = item.region if selection == "saved" else selection
+    origin = None
+    palette = item.palette
+    if region != "whole":
+        # Zoom the original preview in CSS; sample the same cell without storing a crop.
+        row, col = divmod([key for key, _ in REGIONS].index(region) - 1, 3)
+        origin = f"{col * 50}% {row * 50}%"
+        with Image.open(BytesIO(item.preview), formats=["JPEG"]) as preview:
+            w, h = preview.size
+            cell = preview.crop(
+                (col * w // 3, row * h // 3, (col + 1) * w // 3, (row + 1) * h // 3)
+            )
+            palette = approximate_colors(cell)
+    return {"item": item, "label": dict(REGIONS)[region], "origin": origin, "palette": palette}
+
+
+@markdown_exempt
+@never_cache
+@login_required
+@require_GET
+def compare(request, pk):
+    brief = get_object_or_404(ProjectBrief, owner=request.user, pk=pk)
+    items = list(brief.captures.only("id", "observation"))
+    if len(items) < 2:
+        messages.info(request, "Add two screenshots to compare them.")
+        return redirect("project_captures", pk=pk)
+    form = ComparisonForm(request.GET or None, items=items)
+    panels = []
+    if not form.is_bound or form.is_valid():
+        values = form.cleaned_data if form.is_bound else form.initial
+        selected = [UUID(values[key]) for key in ("first", "second")]
+        # Load both previews together only after validating their project membership.
+        current = brief.captures.in_bulk(selected)
+        if len(current) != 2:
+            return redirect("project_captures", pk=pk)
+        panels = [comparison_panel(current[key], values["region"]) for key in selected]
+    return render(
+        request,
+        "catalogue/compare.html",
+        {
+            "brief": brief,
+            "form": form,
+            "panels": panels,
+            "posthog_api_key": "",
+            "sentry_config": None,
+        },
+    )

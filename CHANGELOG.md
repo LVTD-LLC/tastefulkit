@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- Compare two private screenshots from the same project, including saved regions and their approximate colors, without sharing the comparison.
 - Search distinguishes more account and dashboard states, including expired links, invitation actions, paid and unpaid invoices, and CSV validation errors.
 
 ## 2026-12-17

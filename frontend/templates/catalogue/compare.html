@@ -1,0 +1,51 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Compare screenshots · TastefulKit</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page tk-briefs" hx-history="false">
+        <a class="tk-back" href="{% url 'project_captures' brief.pk %}">← Private screenshots</a>
+        <h1>Compare screenshots</h1>
+        <p class="tk-description">Review two screenshots from {{ brief.project }}. This comparison is private. Changing the view won’t edit notes or share colors with your agent.</p>
+        <form method="get" class="tk-brief-editor" autocomplete="off">
+            <div class="tk-compare">
+                {% for field in form %}
+                    <div>
+                        {{ field.label_tag }} {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+                <div>
+                    <button class="tk-button" type="submit">Update comparison</button>
+                </div>
+            </div>
+        </form>
+        {% if panels %}
+            <p class="tk-description">Colors are estimates from each visible area, most common first. Images fit the column, not the original screen size.</p>
+            <div class="tk-compare">
+                {% for panel in panels %}
+                    <section class="tk-brief-editor">
+                        <h2>{% if forloop.first %}First{% else %}Second{% endif %} · {{ panel.label }}</h2>
+                        <div class="tk-compare-image">
+                            <img src="{% url 'capture_image' brief.pk panel.item.pk %}"
+                                 alt="Screenshot {{ forloop.counter }}: {{ panel.label }}"
+                                 {% if panel.origin %}style="transform: scale(3); transform-origin: {{ panel.origin }}"{% endif %}>
+                        </div>
+                        <div>
+                            {% for color in panel.palette %}
+                                <span class="tk-swatch"><span style="background-color: {{ color }}"></span><code>{{ color }}</code></span>
+                            {% endfor %}
+                            <p>
+                                <strong>Saved note · {{ panel.item.region }}{% if panel.item.feedback %} · {{ panel.item.get_feedback_display }}{% endif %}</strong>
+                            </p>
+                            <p>{{ panel.item.observation }}</p>
+                        </div>
+                        <a href="{% url 'edit_capture' brief.pk panel.item.pk %}">Edit the {% if forloop.first %}first{% else %}second{% endif %} note and feedback</a>
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
