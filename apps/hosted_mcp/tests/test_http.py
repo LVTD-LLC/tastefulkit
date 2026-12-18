@@ -2566,3 +2566,50 @@ def test_missing_or_unreadable_tokens_abstain(http, design, guide):
     tokens = data(http, "get_design_tokens", design_id=str(design.pk))
     assert tokens["status"] == ("unavailable" if guide else "missing")
     assert not tokens["colors"] and not tokens["typography"]
+
+
+def test_receipt_contrast_checks_preserve_reports_and_retest_each_pair(http, design):
+    tool = "review_design_decisions"
+    entry = dict(design_id=str(design.pk), basis="style", choice="CTA", reason="Emphasis")
+    narrow = dict(width=390, state="focus")
+    ok = dict(**narrow, outcome="ok", observation="Label visible")
+    pair = dict(element="Save", usage="text", foreground="#707972", background="#ffffff")
+    low = dict(ok, contrast=pair)
+    high = dict(ok, contrast=dict(pair, foreground="#000000"))
+    large = dict(ok, contrast=dict(pair, usage="large_text"))
+    different = dict(ok, contrast=dict(pair, foreground="#000000", element="Cancel"))
+    decisions = [
+        dict(entry, previews=[low, high], previous_previews=[high]),
+        dict(entry, previews=[large, different], previous_previews=[low]),
+        dict(entry, previews=[high], previous_previews=[low]),
+        dict(entry, previews=[dict(high, outcome="issue")]),
+    ]
+    args = dict(task="landing", decisions=decisions)
+    result = data(http, tool, **args)
+    assert result["reported_issues"] == [dict(decision=4, preview=1)]
+    assert result["decisions"][0]["previews"] == [low, high]
+    assert result["preview_plan"] == [
+        dict(**narrow, possible_regression=[1], issue=[4], recheck_prior_issue=[2])
+    ]
+    assert [c["current"] for c in result["preview_changes"]] == ["issue", "not_rechecked", "ok"]
+    checks = result["contrast_checks"]
+    assert len(checks) == 9
+    current = [c for c in checks if c["source"] == "previews"]
+    assert current[0] == dict(
+        decision=1, preview=1, source="previews", ratio=4.4998, minimum=4.5, meets_minimum=False
+    )
+    assert current[1]["ratio"] == 21 and current[1]["meets_minimum"]
+    assert current[2]["minimum"] == 3 and current[2]["meets_minimum"]
+    assert "contrast_checks" not in data(http, tool, **args, project="absent")
+    for bad in (
+        {"foreground": "#fff"},
+        {"background": "#00000000"},
+        {"usage": "logo"},
+        {"element": " "},
+        {"minimum": 1},
+        {"foreground": "red"},
+    ):
+        preview = dict(ok, contrast={**pair, **bad})
+        assert call(http, tool, task="landing", decisions=[dict(entry, previews=[preview])])[
+            "isError"
+        ]
