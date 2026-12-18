@@ -219,8 +219,12 @@ For example, replace the placeholder with a real design ID from your results:
 - `screen` checks the exact state and task keywords from `search_product_screens`.
   Use `match.design.id` as `design_id`. Add a `screen` object to the choice:
   for a standalone result, use just its state, for example `{"state":"empty"}`.
-  For a flow step, include the outer ID and the step number, for example
-  `{"state":"success","flow_id":"<flow UUID>","position":2}`.
+  For a flow step, open `get_product_flow` and check the action and alternatives.
+  Include its ID and version with the step number, for example
+  `{"state":"success","flow_id":"<flow UUID>","flow_version":"<64 hex characters>","position":2}`.
+  If you see `flow_changed` or your choice appears in `unversioned_flow_steps`,
+  reopen the journey and check that step again. The action can change even
+  when the screenshot stays the same.
   A match returns `screen_url`. If you see `screen_not_supported`, repeat
   screen search. The journey objective alone isn't evidence for a step,
   and a withdrawn journey can't support a step citation.

@@ -624,6 +624,13 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
         screen = dict(flow_id=flow_id, position=1, state="empty") | changes
         return screen_review(http, design, task, screen)
 
+    version = result["flow_version"]
+    assert data(http, find)["items"][0]["flow_version"] == version
+    assert data(http, screens)["items"][0]["flow_version"] == version
+    assert cite()["unversioned_flow_steps"] == [1]
+    pinned = cite(flow_version=version)
+    assert pinned["unversioned_flow_steps"] == []
+    assert pinned["needs_citation_review"] == []
     assert cite()["decisions"][0]["screen_url"].endswith(path_detail + "#step-1")
     assert cite()["needs_citation_review"] == []
     assert data(http, screens, q="invite teammate")["total"] == 1
@@ -673,6 +680,15 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert client.post(moderation, {"published": "on", "reviewed_revision": "1"}).status_code == 200
     assert ProductFlow.objects.count() == 1
     assert data(http, find)["total"] == 0
+    assert cite(flow_version=version)["decisions"][0]["citation"] == "screen_not_supported"
+    assert client.post(moderation, {"published": "on", "reviewed_revision": "2"}).status_code == 302
+    stale = cite(flow_version=version)
+    assert stale["needs_citation_review"] == [1]
+    assert stale["decisions"][0]["citation"] == "flow_changed"
+    assert "screen_url" not in stale["decisions"][0]
+    updated = data(http, read, flow_id=flow_id)["flow_version"]
+    assert version != updated
+    assert cite(flow_version=updated)["needs_citation_review"] == []
 
 
 def test_page_section_search(http, design, client):
@@ -1028,6 +1044,8 @@ def test_invalid_screen_claims(http, design):
         dict(basis="task", screen=dict(state="empty")),
         dict(screen=dict(state="empty", flow_id=str(design.pk))),
         dict(screen=dict(state="empty", position=1)),
+        dict(screen=dict(state="empty", flow_version="a" * 64)),
+        dict(screen=dict(state="empty", flow_id=str(design.pk), position=1, flow_version="bad")),
         dict(screen=dict(state="")),
     ]:
         assert call(http, "review_design_decisions", task="invite", decisions=[entry | changes])[

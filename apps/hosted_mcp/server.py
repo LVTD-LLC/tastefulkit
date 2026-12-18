@@ -270,10 +270,13 @@ class ScreenCitation(BaseModel):
 
     state: State
     flow_id: UUID | None = None
+    flow_version: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
     position: Annotated[int, Field(strict=True, ge=1, le=24)] | None = None
 
     @model_validator(mode="after")
     def require_pair(self):
+        if self.flow_version and self.flow_id is None:
+            raise ValueError("Only flow steps can include flow_version.")
         if (self.flow_id is None) != (self.position is None):
             raise ValueError("Provide both flow_id and position, or neither for standalone.")
         return self
@@ -316,7 +319,8 @@ def review_design_decisions(
     Use short task keywords. Each decision needs design_id, choice, reason and basis:
     task checks metadata; style checks visibility only; project_pin checks current membership.
     For basis=screen pass screen with state from search_product_screens. For flow steps
-    also include flow_id and position inside screen. Only step-local keywords count.
+    include flow_id, position and flow_version from get_product_flow inside screen.
+    Recheck changed actions and alternatives. Only step-local keywords count.
     Include reference_version from the get_design response you inspected for each ID.
     Report reference_inspection per choice: metadata, thumbnail or full_screenshot.
     For details below the fold inspect get_design's screenshot_url, not just the thumbnail.
