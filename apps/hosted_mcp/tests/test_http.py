@@ -1670,3 +1670,41 @@ def test_recovery_entry_is_a_separate_search(http, design):
     for task, flagged in (("password recovery", [1]), ("sign in with password recovery", [])):
         result = screen_review(http, design, task, dict(state="default"))
         assert result["needs_citation_review"] == flagged
+
+
+def test_compare_preview_iterations(http, design):
+    entry = dict(design_id=str(design.pk), basis="style", choice="CTA", reason="Emphasis")
+    ok = dict(width=390, state="error", outcome="ok", observation="Button visible")
+    issue = dict(ok, outcome="issue", observation="Button overlaps error")
+    prior = [ok, issue, ok, dict(ok, state="focus"), dict(ok, width=1280)]
+    decisions = [
+        dict(
+            entry,
+            previous_previews=prior,
+            previews=[
+                ok,
+                dict(issue, state="focus"),
+                dict(ok, state="focus"),
+                dict(ok, width=1279),
+            ],
+        ),
+        dict(entry, previous_previews=[issue]),
+        dict(entry, previews=[dict(ok, width=1280)]),
+    ]
+    args = dict(
+        task="landing", decisions=decisions, preview_targets=[dict(width=390, state="error")]
+    )
+    result = data(http, "review_design_decisions", **args)
+    assert result["preview_changes"] == [
+        dict(decision=1, width=390, state="error", previous="issue", current="ok"),
+        dict(decision=1, width=390, state="focus", previous="ok", current="issue"),
+        dict(decision=1, width=1280, state="error", previous="ok", current="not_rechecked"),
+        dict(decision=2, width=390, state="error", previous="issue", current="not_rechecked"),
+    ]
+    assert result["missing_preview_checks"] == [2]
+    assert result["reported_issues"] == [dict(decision=1, preview=2)]
+    assert [item["decision"] for item in result["unchecked_targets"]] == [2, 3]
+    assert "preview_changes" not in data(http, "review_design_decisions", project="absent", **args)
+    for invalid in ([], [ok] * 9, [dict(ok, url="private")]):
+        decisions[0]["previous_previews"] = invalid
+        assert call(http, "review_design_decisions", **args)["isError"]

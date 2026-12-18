@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Compare reported preview outcomes across iterations in private decision receipts. Surface missing retests without storing history or counting old checks as current.
+
 - Require reviewed state evidence for explicit state phrases in product screen search and step citations, even when actions mention a different state.
 
 - Separate login links from password recovery screens in search and citations. Suggest an explicit entry-point search on empty MCP results.

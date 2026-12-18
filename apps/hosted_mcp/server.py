@@ -298,6 +298,9 @@ class Decision(BaseModel):
     choice: Annotated[str, Field(min_length=1, max_length=240)]
     reason: Annotated[str, Field(min_length=1, max_length=300)]
     previews: Annotated[list[PreviewObservation], Field(max_length=8)] | None = None
+    previous_previews: (
+        Annotated[list[PreviewObservation], Field(min_length=1, max_length=8)] | None
+    ) = None
     preview_check: Annotated[str, Field(min_length=1, max_length=240)] | None = None
 
     @model_validator(mode="after")
@@ -334,6 +337,8 @@ def review_design_decisions(
     Set preview_targets (CSS width and state) for the implementation, not the references.
     Report actual previews per choice with matching width, state, outcome (ok/issue) and
     observation. Unchecked targets and reported issues are separate. No image analysis.
+    To compare iterations, copy the same choice's earlier previews into previous_previews.
+    Check preview_changes for regressions and missing retests. Never infer a fix from a status.
     For project work pass the exact project and brief_version from get_design_context.
     Revisit flagged changes with the owner; a pin does not imply approval of every trait.
     For inspected, versioned project_pin choices, show owner_review questions privately

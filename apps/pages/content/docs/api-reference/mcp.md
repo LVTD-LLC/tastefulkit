@@ -272,6 +272,26 @@ and `unchecked_targets` still lists keyboard focus. A free-text `preview_check`
 doesn't cover a target. Without targets, an empty list says nothing about
 coverage. Fix issues and rerun the review with fresh observations.
 
+### Compare a revised preview
+
+For the **same choice** in the same private project, copy its prior `previews`
+into `previous_previews` and supply fresh `previews`. For example, after
+moving the button below the error:
+
+```json
+{
+  "previous_previews": [{"width": 390, "state": "error", "outcome": "issue", "observation": "The error covers the sign-in button."}],
+  "previews": [{"width": 390, "state": "error", "outcome": "ok", "observation": "The full button remains visible below the error."}]
+}
+```
+
+Read `preview_changes` by decision, width and state. A previous `ok` followed
+by `issue` flags a possible regression. A missing exact match is
+`not_rechecked`, even if you checked another width or removed that target.
+An issue outweighs an `ok` at the same width and state. Old observations
+never count as current checks. Compare the actual previews before claiming
+a fix: the tool compares your reports, not the images, and stores no history.
+
 The receipt links visible references and lists positions needing citation
 review or preview checks, starting at 1. It cannot verify pixels, your reasoning
 or an actual test run. Keep receipts private: TastefulKit doesn't save them,
