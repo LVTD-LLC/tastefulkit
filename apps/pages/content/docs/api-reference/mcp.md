@@ -433,6 +433,25 @@ but your client may. Compare previews, decide which choices to keep, and
 record lasting feedback in **Prefer**, **Avoid** or a pin note. Refresh the
 brief before the next task. Never include secrets in tool arguments.
 
+### Ask one question about a pair
+
+In a private account session, try `get_design_context(task="pricing", limit=6)`.
+If `taste_check` is non-null, pass **only** its `references` array and the same
+`task` to `compare_design_previews`. Look at both thumbnails before asking the
+suggested question. If a version changed, refresh context first.
+
+- `no_activity`: no votes or saves count in this scope. The pair is a starting point,
+  not a prediction. Ask which direction fits, including the option of neither.
+- `positive_examples`: both designs contributed positive evidence for the named
+  tag. The tag is metadata, not necessarily why you picked them. A `mixed` pattern
+  means the tag also appeared on a losing design. Ask when the trait works
+  rather than adopting it as a rule.
+
+Both examples come from the returned task matches, with the same kind and
+viewport group. With activity but no such pair of positive examples, or fewer
+than two comparable results, the field is null. Project responses omit it.
+The comparison is read-only. Answering in chat does not update TastefulKit.
+
 ### Interpreting account-wide signals
 
 When a reference appears that you never picked, check its `ranking_evidence`.
