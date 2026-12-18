@@ -209,7 +209,8 @@ signals. Resetting taste switches sharing off without deleting briefs.
 After saving, choose **Annotate** to attach a note to a whole pin or a region.
 Agents see it only when you share both the note and its project.
 
-Use **Manage private screenshots** to add your own references. Uploaded images
+Use **Manage private screenshots** to add your own references.
+Choose **Compare screenshots** to check two versions side by side or compare specific regions. This view stays private. Uploaded images
 never appear in search or MCP. Optionally share a note, region and estimated
 palette via unfiltered project context. See the [MCP guide](https://tastefulkit.com/docs/api-reference/mcp/).
 

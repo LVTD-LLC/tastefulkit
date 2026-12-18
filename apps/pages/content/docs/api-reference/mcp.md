@@ -145,6 +145,12 @@ JPEG preview up to 1600 px, not the original. You can keep six per project
 and twelve per account. If a preview is too large, crop the image first.
 
 Open the screenshot to mark a region, edit your observation or delete it.
+
+With two uploads in the same project, choose **Compare screenshots**. Compare
+the saved regions, both whole images or the same area in each. Check the
+layout and estimated colors, then edit the note on the version you reviewed
+to say what to keep or change. The comparison and regional colors stay private.
+
 The image stays private even when the brief is shared. Enable sharing on the
 capture as well to include its note, region and approximate whole-image palette
 in `capture_notes`. These are unclassified, so omit kind and platform filters

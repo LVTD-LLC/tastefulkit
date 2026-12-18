@@ -337,6 +337,10 @@ labels. Keep the desktop list sticky and use a native, collapsed "Browse docs"
 disclosure below 1024px so article content stays near the top on mobile. Mark the
 current link with `aria-current="page"` and preserve keyboard focus indicators.
 
+## Private screenshot comparisons
+
+Private screenshot comparisons use two equal columns, stacked at 640px and below. Preserve each preview’s aspect ratio and zoom only within the clipped frame. Label the viewed area separately from the saved note and pair every swatch with a text value.
+
 ## Voting arena and rankings
 
 Continue the catalogue's warm `--tk-*` palette, compact buttons, and restrained
