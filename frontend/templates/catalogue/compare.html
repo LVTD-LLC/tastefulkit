@@ -23,8 +23,27 @@
             </div>
         </form>
         {% if panels %}
+            {% if changes %}
+                <section aria-labelledby="change-title">
+                    <h2 id="change-title">Pixel changes</h2>
+                    {% if changes.different_sizes %}
+                        <p>Use two previews with the same dimensions. These images haven’t been stretched to match.</p>
+                    {% else %}
+                        <p>{% if changes.share == "0%" %}No pixels reached the change threshold.{% else %}{{ changes.share }} of pixels changed across the whole preview.{% endif %} A pixel counts if any red, green or blue value differs by at least 24 out of 255. Scrolling and compression can affect the result.</p>
+                        <p>Choose an area to inspect both previews.</p>
+                        <div class="tk-change-map">
+                            {% for cell in changes.cells %}
+                                <a class="app-focus"
+                                   href="?first={{ panels.0.item.pk }}&amp;second={{ panels.1.item.pk }}&amp;region={{ cell.region }}#comparison-panels">
+                                    {{ cell.label }} <strong>{{ cell.share }}</strong>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </section>
+            {% endif %}
             <p class="tk-description">Color estimates are for the visible area of private uploads only, most common first. Images fit the column, not the original screen size.</p>
-            <div class="tk-compare">
+            <div class="tk-compare" id="comparison-panels">
                 {% for panel in panels %}
                     <section class="tk-brief-editor">
                         <h2>{% if forloop.first %}First{% else %}Second{% endif %} · {{ panel.label }}</h2>

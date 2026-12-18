@@ -209,6 +209,14 @@ the saved regions, both whole images or the same area in each. Check the
 layout and estimated colors (uploads only), then edit the note on the version you reviewed
 to say what to keep or change. The comparison and regional colors stay private.
 
+To review two versions of a screen, choose **Map pixel changes** and update
+the comparison. Both uploads must have the same preview dimensions. Keep
+the scroll position and viewport the same when capturing them. Select one of
+the nine areas to zoom both images. Percentages count pixels where at least
+one RGB channel differs by 24 or more out of 255, not design quality or the
+cause of a change. Compression can affect the count. The map is not saved or
+sent to MCP. It does not fetch or compare public pins.
+
 The image stays private even when the brief is shared. Enable sharing on the
 capture as well to include its note, region and approximate whole-image palette
 in `capture_notes`. These are unclassified, so omit kind and platform filters

@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Map pixel changes across two same-size private screenshot previews. Select any of nine areas to inspect both versions without saving or sharing the map.
+
 - Give agents a versioned pair and one question for private taste checks. Separate neutral starting points from shared positive signals and keep project briefs isolated.
 
 - Match natural requests like “Find a pricing page with a billing toggle” and “Show Google login screens” to their shorter searches, preserving control actions and plan counts.

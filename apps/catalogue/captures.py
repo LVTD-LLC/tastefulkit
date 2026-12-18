@@ -15,7 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 
 from apps.catalogue.briefs import REGIONS, image_hash, visible_pins
 from apps.catalogue.models import PrivateCapture, ProjectBrief
@@ -202,7 +202,10 @@ def image(request, pk, capture_id):
 class ComparisonForm(forms.Form):
     first = forms.ChoiceField(label="First screenshot")
     second = forms.ChoiceField(label="Second screenshot or pinned reference")
-    region = forms.ChoiceField(label="Compare", choices=[("saved", "Each saved region"), *REGIONS])
+    region = forms.ChoiceField(
+        label="Compare",
+        choices=[("saved", "Each saved region"), *REGIONS, ("changes", "Map pixel changes")],
+    )
 
     def __init__(self, data, *, items, pins):
         choices = [
@@ -223,6 +226,8 @@ class ComparisonForm(forms.Form):
         data = super().clean()
         if data.get("first") and data.get("first") == data.get("second"):
             self.add_error("second", "Choose two different screenshots.")
+        if data.get("region") == "changes" and data.get("second", "").startswith("pin-"):
+            self.add_error("region", "Choose two private uploads to map changes.")
         return data
 
 
@@ -248,16 +253,47 @@ def pin_panel(brief, pin, selection):
     }
 
 
+def cell_box(size, row, col):
+    w, h = size
+    return col * w // 3, row * h // 3, (col + 1) * w // 3, (row + 1) * h // 3
+
+
+def change_share(delta):
+    """Report exact endpoints, never round a small change down to zero."""
+    changed = sum(delta.histogram()[24:])
+    total = delta.width * delta.height
+    percentage = round(100 * changed / total)
+    if changed and percentage == 0:
+        return "<1%"
+    if changed < total and percentage == 100:
+        return ">99%"
+    return f"{percentage}%"
+
+
+def preview_changes(first, second):
+    """Compare only the normalized JPEGs of two validated project uploads."""
+    with (
+        Image.open(BytesIO(first.preview), formats=["JPEG"]) as left,
+        Image.open(BytesIO(second.preview), formats=["JPEG"]) as right,
+    ):
+        if left.size != right.size:
+            return {"cells": [], "different_sizes": True}
+        red, green, blue = ImageChops.difference(left, right).split()
+    delta = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    cells = []
+    for index, (region, label) in enumerate(REGIONS[1:]):
+        area = delta.crop(cell_box(delta.size, *divmod(index, 3)))
+        cells.append({"region": region, "label": label, "share": change_share(area)})
+    return {"cells": cells, "share": change_share(delta)}
+
+
 def comparison_panel(item, selection):
     view = region_view(item.region if selection == "saved" else selection)
     palette = item.palette
     if view["origin"]:
         row, col = view["row"], view["col"]
         with Image.open(BytesIO(item.preview), formats=["JPEG"]) as preview:
-            w, h = preview.size
-            cell = preview.crop(
-                (col * w // 3, row * h // 3, (col + 1) * w // 3, (row + 1) * h // 3)
-            )
+            cell = preview.crop(cell_box(preview.size, row, col))
             palette = approximate_colors(cell)
     return {"item": item, "palette": palette, **view}
 
@@ -277,6 +313,7 @@ def compare(request, pk):
         return redirect("project_captures", pk=pk)
     form = ComparisonForm(request.GET or None, items=items, pins=pins)
     panels = []
+    changes = None
     if not form.is_bound or form.is_valid():
         values = form.cleaned_data if form.is_bound else form.initial
         pin = pins.get(values["second"])
@@ -287,7 +324,11 @@ def compare(request, pk):
         current = brief.captures.in_bulk(selected)
         if len(current) != len(selected):
             return redirect("project_captures", pk=pk)
-        panels = [comparison_panel(current[key], values["region"]) for key in selected]
+        region = values["region"]
+        if region == "changes" and not pin:
+            changes = preview_changes(current[selected[0]], current[selected[1]])
+            region = "whole"
+        panels = [comparison_panel(current[key], region) for key in selected]
         if pin:
             panels.append(pin_panel(brief, pin, values["region"]))
     return render(
@@ -297,6 +338,7 @@ def compare(request, pk):
             "brief": brief,
             "form": form,
             "panels": panels,
+            "changes": changes,
             "posthog_api_key": "",
             "sentry_config": None,
         },
