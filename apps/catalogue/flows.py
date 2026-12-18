@@ -17,6 +17,7 @@ from apps.catalogue.retrieval import (
     WORKFLOWS,
     diverse,
     exclusions,
+    intent_from_terms,
     labels,
     matches_viewport,
     tokens,
@@ -262,6 +263,7 @@ SECTIONS = {
 def search_sections(query, kind, page):
     """Match only prepared section captures; no inferred crops or external inference."""
     terms = tokens(query) - FILLER - {"sections", "section"}
+    intent = intent_from_terms(terms - {"auth"})
     candidates = (
         eligible_designs()
         .filter(kind__in=SECTIONS)
@@ -281,8 +283,21 @@ def search_sections(query, kind, page):
     if kind:
         candidates = candidates.filter(kind=kind)
 
+    if "auth" in terms:
+        candidates = candidates.filter(kind=Design.Kind.AUTH_FORM)
+
+    # A footer tagged "navigation" is not a navbar. Keep the explicit kind
+    # filter as an intersection, never silently switch it to the inferred kind.
+    if intent and intent.kind in SECTIONS:
+        candidates = candidates.filter(kind=intent.kind)
+    else:
+        intent = None
+
     def matches_section(d):
-        metadata = f"{d.kind} {SECTIONS[d.kind]} {d.industry} {d.site.name if d.site else ''}"
+        site = d.site.name if d.site else ""
+        if intent:
+            return bool(intent.strength(d, site_name=site))
+        metadata = f"{d.kind} {SECTIONS[d.kind]} {d.industry} {site}"
         return matches_viewport(terms, d) and terms - VIEWPORTS <= labels(d) | tokens(metadata)
 
     pager = Paginator(diverse(d for d in candidates if matches_section(d)), 12)

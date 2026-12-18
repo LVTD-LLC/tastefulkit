@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Keep footers out of navbar results and match password recovery forms consistently in page section search.
+
 - Group inspected project pin decisions into one review question per reference with a private link to the owner’s note editor.
 
 - Check ordered flow plans against staged captures offline before uploading any screens.

@@ -245,6 +245,8 @@ def search_page_sections(
     """Find captured page sections, not whole pages or inferred crops.
 
     Twelve previews per page. Match titles, tags, industry, site and section type.
+    Name the section to restrict its type: navbar excludes footers tagged navigation.
+    Auth tasks like recover password require evidence in auth form titles or tags.
     Use the design ID with get_design for full media.
     """
     with authenticated_profile():
