@@ -626,6 +626,8 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
 
     assert cite()["decisions"][0]["screen_url"].endswith(path_detail + "#step-1")
     assert cite()["needs_citation_review"] == []
+    assert data(http, screens, q="invite teammate")["total"] == 1
+    assert cite("invite teammate")["needs_citation_review"] == []
     assert cite("grow")["needs_citation_review"] == [1]
     assert cite(state="success")["needs_citation_review"] == [1]
     assert cite(position=2)["needs_citation_review"] == [1]
@@ -1079,6 +1081,11 @@ def test_standalone_screen_visibility(http, client, design):
         assert design.title in text and design.get_absolute_url() in text
         assert "internal-01" not in text and "rights_basis" not in text
     assert "Standalone" in html
+    design.title = "Workspace switcher"
+    design.save()
+    assert data(http, tool, q="switch between workspaces")["total"] == 1
+    assert cite("switch workspace")["needs_citation_review"] == []
+    assert cite("switch team")["needs_citation_review"] == [1]
     for invalid in [
         {"published": False},
         {"site": None},

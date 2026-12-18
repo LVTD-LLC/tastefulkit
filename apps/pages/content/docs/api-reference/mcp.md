@@ -282,6 +282,10 @@ kind and state, plus the pattern and action for a flow step. For example,
 a flow about importing files may include a receipt, but searching screens
 for `upload` won't return the receipt just because the flow mentions uploads.
 
+Screen search and screen citation checks recognize short task variants such as
+`invite teammate` and `team invitation`, or `cancel plan` and `cancel subscription`.
+Single words remain literal: `Map` is not a request for column mapping.
+
 Screens from published journeys appear first. Standalone results are individually
 reviewed captures, not inferred steps. When `source` is `standalone`, the outer
 ID and position are null and the link opens the design, not a journey.

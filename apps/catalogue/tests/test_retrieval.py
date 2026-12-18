@@ -381,3 +381,40 @@ def test_explicit_negation_needs_local_evidence(user, query, kind, title, wrong)
             str(correct.pk)
         ]
         embed.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("query", "title", "wrong"),
+    [
+        ("invite a teammate", "Team invitation", "Team seats"),
+        ("subscription cancelled", "Plan canceled", "Cancel subscription"),
+        ("cancel my plan", "Cancel subscription", "Upgrade subscription"),
+        ("billing management", "Billing settings", "Billing history"),
+        ("switch between workspaces", "Workspace switcher", "Workspace settings"),
+        ("update credit card", "Change credit card", "Add credit card"),
+        ("invoice list", "Invoices list", "Invoice"),
+        ("API key rotation", "Rotate API key", "Create API key"),
+        ("CSV validation errors", "CSV validation error", "CSV validation with no errors"),
+        ("table filters", "Filter table", "Table sorting"),
+        ("account recovery", "Recover account", "Password reset"),
+        ("Map", "Map columns", "Column mapping"),
+        ("Switch", "Switch", "Workspace switcher"),
+        ("Update", "Update", "Change credit card"),
+    ],
+)
+def test_screen_variants_require_a_complete_task(query, title, wrong):
+    from apps.catalogue.flows import screen_evidence, screen_terms
+    from apps.catalogue.retrieval import FILLER, tokens
+
+    task = screen_terms(tokens(query) - FILLER)
+    assert task <= screen_evidence(tokens(title), task)
+    assert not task <= screen_evidence(tokens(wrong), task)
+
+
+def test_step_action_does_not_restore_negated_state():
+    from apps.catalogue.flows import screen_evidence
+    from apps.catalogue.retrieval import tokens
+
+    fields = tokens("Invite not sent") | tokens("View sent invitations")
+    assert "sent" not in screen_evidence(fields, tokens("invite sent"))
+    assert "not_sent" in screen_evidence(fields, tokens("invite sent"))

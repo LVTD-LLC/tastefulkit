@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- Match task variants like “team invitation” and “invite teammate” across journey search, individual screens and screen citation checks. Keep single-word names literal.
 - Account context now counts distinct winning or saved designs, surfaces two positive examples per tag when available, and limits confidence when repeated votes favor the same designs.
 - Recognize more task phrases in Explore and agent context, including authenticator setup, workspace switching, invoice lists and upload errors. Require direct evidence for specific providers and billing intervals.
 - Compare a private implementation screenshot with a pinned public reference in the same project. Review matching regions and update feedback on either side.
