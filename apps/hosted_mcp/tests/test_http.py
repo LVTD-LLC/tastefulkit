@@ -1522,3 +1522,93 @@ def test_context_counts_distinct_positive_references_in_scope(http, user):
     second.save()
     assert context()["confidence"] == "limited"
     assert str(second.pk) not in context()["tag_signals"][0]["positive_example_ids"]
+
+
+def test_pin_review_handoff(http, user, client, design, django_user_model):
+    from urllib.parse import urlsplit
+
+    from django.urls import reverse
+
+    from apps.catalogue.briefs import brief_version, image_hash
+    from apps.catalogue.models import ProjectBrief, SavedDesign
+
+    brief = ProjectBrief.objects.create(owner=user, project="demo", share_mcp=True)
+    pin = SavedDesign.objects.create(user=user, design=design)
+    brief.pins.add(pin)
+    note = brief.pinnote_set.create(
+        pin=pin,
+        observation="Private prose",
+        feedback="change:spacing",
+        region="top-left",
+        image_hash=image_hash(design),
+    )
+    current = {
+        "design_id": str(design.pk),
+        "choice": "Use gutters",
+        "reason": "Whitespace",
+        "basis": "project_pin",
+        "reference_inspection": "full_screenshot",
+        "reference_version": data(http, "get_design", design_id=str(design.pk))[
+            "reference_version"
+        ],
+    }
+    scope = dict(project="demo", brief_version=brief_version(brief))
+
+    def review(*entries, **kwargs):
+        return data(
+            http, "review_design_decisions", task="pricing", decisions=list(entries), **kwargs
+        )
+
+    assert not review(current)["owner_review"]
+    result = review(
+        current,
+        dict(current, basis="style"),
+        dict(current, choice="Inset title"),
+        dict(current, reference_version=None),
+        dict(current, reference_inspection="thumbnail"),
+        dict(current, reference_version="0" * 64),
+        **scope,
+    )
+    assert "Private prose" not in str(result) and "spacing" not in str(result)
+    (group,) = result["owner_review"]
+    assert group["decisions"] == [1, 3]
+    assert "keep or change" in group["question"]
+    url = urlsplit(group["owner_note_url"])
+    assert not url.query and not url.fragment
+    assert url.path == reverse("pin_note", args=[brief.pk, pin.pk])
+    assert client.get(url.path).status_code == 302
+    client.force_login(django_user_model.objects.create_user(username="other"))
+    assert client.get(url.path).status_code == 404
+    client.force_login(user)
+    assert "Private prose" in client.get(url.path).text
+    assert (
+        client.post(
+            url.path,
+            dict(
+                version=1,
+                asset=image_hash(design),
+                region="top-left",
+                observation=note.observation,
+                feedback="change:spacing",
+                share_mcp="on",
+            ),
+        ).status_code
+        == 302
+    )
+    assert not review(current, **scope)["available"]
+    brief.refresh_from_db()
+    scope["brief_version"] = brief_version(brief)
+    shared = review(current, **scope)
+    assert "Private prose" not in str(shared)
+    question = shared["owner_review"][0]["question"]
+    assert "spacing" in question and "top-left" in question
+    note.refresh_from_db()
+    note.feedback = "keep:layout"
+    note.region = "whole"
+    note.save()
+    assert "preserve" in review(current, **scope)["owner_review"][0]["question"]
+    design.screenshot = "new.png"
+    design.save()
+    assert not review(current, **scope)["owner_review"]
+    pin.delete()
+    assert client.get(url.path).status_code == 404

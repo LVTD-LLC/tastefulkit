@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Group inspected project pin decisions into one review question per reference with a private link to the owner’s note editor.
+
 - Check ordered flow plans against staged captures offline before uploading any screens.
 
 - Find auth recovery and error states by task, including locked accounts and expired sessions, without substituting libraries or descriptive mentions.

@@ -325,6 +325,8 @@ def review_design_decisions(
     observation. Unchecked targets and reported issues are separate. No image analysis.
     For project work pass the exact project and brief_version from get_design_context.
     Revisit flagged changes with the owner; a pin does not imply approval of every trait.
+    For inspected, versioned project_pin choices, show owner_review questions privately
+    with actual previews. Give owner_note_url only to the owner; never open it yourself.
     Never send secrets. Ask the owner for feedback; this does not change preferences.
     """
     with authenticated_profile() as profile:
