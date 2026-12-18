@@ -251,11 +251,15 @@ BLOCKED_ACTION = re.compile(
 NEGATED = re.compile(
     r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
-    r"(cta|dual_cta|single_cta|google|github|apple|microsoft|okta|sso|email|phone|passkey|"
+    r"([2-6]_(?:tier|plan)|cta|dual_cta|single_cta|google|github|apple|microsoft|okta|"
+    r"sso|email|phone|passkey|"
     r"username|annual|monthly|toggle|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
     r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
+COUNT_WORDS = dict(zip("two three four five six".split(), "23456", strict=True))
+PRICING_COUNTS = {f"{n}_{unit}" for n in COUNT_WORDS.values() for unit in ("tier", "plan")}
+COUNT_PHRASE = re.compile(r"\b(two|three|four|five|six|[2-6]) (?:(pricing) )?(tier|plan)s?\b")
 CTA_COUNTS = {"single_cta", "dual_cta"}
 OPPOSITES = {"unpaid": "paid", "unverified": "verified"}
 
@@ -270,16 +274,36 @@ def exclusions(terms):
         excluded.update({"success", "successful"})
     if "cta" in excluded or CTA_COUNTS <= terms:
         excluded.update(CTA_COUNTS)
+    counts = terms & PRICING_COUNTS
+    if len({term[0] for term in counts}) > 1:
+        excluded.update(counts)
     return excluded
 
 
+def plain_text(text):
+    # Keep prices and decimal fractions from becoming counts after punctuation removal.
+    text = re.sub(
+        r"(?:[$€£¥₹]|\b(?:usd|eur|gbp)|\d[.,])\s*([2-6])"
+        r"(?=[- ]+(?:pricing[- ]+)?(?:plan|tier)s?\b)",
+        r" price\1",
+        text.casefold(),
+    )
+    return " ".join(re.findall(r"[^\W_]+", text))
+
+
 def tokens(text):
-    return normalized_tokens(" ".join(re.findall(r"[^\W_]+", text.casefold())))
+    return normalized_tokens(plain_text(text))
+
+
+def pricing_count(match):
+    count, pricing, unit = match.groups()
+    return f"{COUNT_WORDS.get(count, count)}_{unit}" + (" pricing" if pricing else "")
 
 
 def normalized_tokens(normalized):
     for pattern, label in PATTERNS:
         normalized = pattern.sub(label, normalized)
+    normalized = COUNT_PHRASE.sub(pricing_count, normalized)
     normalized = BLOCKED_ACTION.sub(
         lambda m: (
             "apikey not_creation"
@@ -327,7 +351,7 @@ def request_subject(text):
 
 def task_terms(query):
     """Strip request framing only at task boundaries, never from catalogue evidence."""
-    text = " ".join(re.findall(r"[^\W_]+", query.casefold()))
+    text = plain_text(query)
     core = request_subject(text)
     terms = normalized_tokens(core) - FILLER
     # A bare request or a viewport alone cannot substantiate a citation.
@@ -380,6 +404,9 @@ def labels(design):
     for tag in design.tags.all():
         result.update(tokens(tag.name))
     excluded = exclusions(result)
+    for count in (result & PRICING_COUNTS) - excluded:
+        unit = count.split("_")[1]
+        result.update({unit, unit + "s"})
     return {t for t in result if VARIANTS.get(t, t) not in excluded}
 
 
@@ -431,7 +458,7 @@ STRICT_TERMS = {
         "success",
         "error",
     },
-    Kind.PRICING: {"billing", "toggle", "faq", "monthly", "annual"},
+    Kind.PRICING: PRICING_COUNTS | {"billing", "toggle", "faq", "monthly", "annual"},
 }
 
 VIEWPORTS = {"mobile", "desktop"}
