@@ -414,6 +414,9 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     }
     assert context["references"][0]["id"] == str(design.pk)
     assert context["references"][0]["wins"] == 1
+    reasons = context["references"][0]["ranking_evidence"]
+    assert reasons["save_points"] == 8 and reasons["comparison_points"] == 16
+    assert reasons["leading_features"][0]["feature"] == "tag:minimal"
     signals = {signal["tag"]: signal for signal in context["tag_signals"]}
     assert signals["minimal"]["wins"] == signals["minimal"]["saves"] == 1
     assert signals["minimal"]["distinct_designs"] == 1
@@ -435,7 +438,9 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     owner = http.headers["Authorization"]
     stranger = django_user_model.objects.create_user(username="different", email="d@example.org")
     http.headers["Authorization"] = f"Bearer {stranger.profile.rotate_api_key()}"
-    assert data(http, tool, task="minimal")["confidence"] == "none"
+    cold = data(http, tool, task="minimal")
+    assert cold["confidence"] == "none"
+    assert cold["references"][0]["ranking_evidence"] is None
     assert data(http, "list_saved_designs")["total"] == 0
     http.headers["Authorization"] = owner
     design.published = False
@@ -450,6 +455,7 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     assert fresh["tag_signals"] == []
     assert fresh["evidence"]["distinct_positive_designs"] == 0
     assert not fresh["references"][0]["saved_since_reset"]
+    assert fresh["references"][0]["ranking_evidence"] is None
     assert data(http, "list_saved_designs")["items"][0]["id"] == str(design.pk)
 
 
@@ -774,6 +780,7 @@ def test_private_project_briefs(http, user, design, client, django_user_model, s
     assert context["prefer"] == fields["prefer"] and context["avoid"] == fields["avoid"]
     assert context["references"][0]["id"] == str(design.pk)
     assert "evidence" not in context and "tag_signals" not in context
+    assert "ranking_evidence" not in context["references"][0]
     assert read(platform="mobile")["references"] == []
     assert read(kind="dashboard")["references"] == []
     assert "Dense tables" not in str(data(http, tool, task="pricing"))

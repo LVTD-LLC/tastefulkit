@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Explain account reference rankings in MCP with separate Arena, save and metadata contributions. Keep project context isolated.
+
 - Check exact flow submissions after timeouts without replaying writes or recreating withdrawn drafts.
 
 - Let maintainers resolve ordered plans into reviewable flow submissions using exact, visible capture receipts without creating drafts.

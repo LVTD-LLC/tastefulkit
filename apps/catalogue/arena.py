@@ -2,6 +2,7 @@
 
 import random
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import timedelta
 from itertools import groupby
 from math import sqrt
@@ -209,6 +210,50 @@ def current_save_ids(user, profile, by_id):
     return set(saves.values_list("design_id", flat=True))
 
 
+@dataclass
+class PersonalRanking:
+    """One scoped replay. Keep the unrounded inputs local to this request."""
+
+    ratings: dict
+    saved_ids: set
+    affinity: dict
+    scale: float
+
+    def contributions(self, design):
+        return {key: self.affinity.get(key, 0) * value for key, value in features(design).items()}
+
+    def similarity_points(self, value):
+        return 16 * (value / self.scale)
+
+    def save_bonus(self, design):
+        return 8 if design.pk in self.saved_ids else 0
+
+    def score(self, design):
+        return (
+            self.ratings.get(design.pk, 1000.0)
+            + self.similarity_points(sum(self.contributions(design).values()))
+            + self.save_bonus(design)
+        )
+
+    def apply(self, designs, counts):
+        for design in designs:
+            design.personal_score = self.score(design)
+            design.personal_comparisons = counts[design.pk]
+
+    def explain(self, design):
+        contributions = self.contributions(design)
+        leading = sorted(contributions.items(), key=lambda item: (-abs(item[1]), item[0]))
+        top = [(key, round(self.similarity_points(value), 2)) for key, value in leading[:3]]
+        return {
+            "comparison_points": round(self.ratings.get(design.pk, 1000.0) - 1000, 2),
+            "save_points": self.save_bonus(design),
+            "similarity_points": round(self.similarity_points(sum(contributions.values())), 2),
+            "leading_features": [
+                {"feature": key, "points": points} for key, points in top if points
+            ],
+        }
+
+
 def taste_scores(user, designs, *, evidence=None):
     profile = TasteProfile.objects.filter(user=user).first()
     generation = profile.generation if profile else 0
@@ -234,12 +279,10 @@ def taste_scores(user, designs, *, evidence=None):
         for key, value in features(by_id[pk]).items():
             affinity[key] += value * 0.5
     scale = max(1, sqrt(used + len(saved_ids)))
-    for design in designs:
-        similarity = sum(affinity[key] * value for key, value in features(design).items()) / scale
-        design.personal_score = (
-            ratings[design.pk] + 16 * similarity + (8 if design.pk in saved_ids else 0)
-        )
-        design.personal_comparisons = counts[design.pk]
+    ranking = PersonalRanking(ratings, saved_ids, affinity, scale)
+    if evidence is not None and (used or saved_ids):
+        evidence.ranking = ranking
+    ranking.apply(designs, counts)
     return {"votes": used, "saves": len(saved_ids), "has_taste": bool(used or saved_ids)}
 
 

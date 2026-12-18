@@ -65,6 +65,7 @@ class Evidence:
     """Count only distinguishing tags. A comparison is not a feature rating."""
 
     def __init__(self):
+        self.ranking = None
         self.wins = Counter()
         self.saved = set()
         self.tags = defaultdict(Counter)
@@ -144,6 +145,8 @@ def design_context(user, task, kind, platform, limit):
             "Tags count saves and comparisons where only one side had the tag. "
             "Confidence describes activity and breadth, not certainty about a trait. "
             "Compare positive examples before generalizing. "
+            "Ranking points explain ordering before source diversity, not confidence. "
+            "Similarity is metadata overlap, not an endorsement. "
             "Ask about mixed signals; losses are not avoid rules."
             if observations
             else "No personal evidence in scope. Ask for examples or try Arena."
@@ -155,6 +158,7 @@ def design_context(user, task, kind, platform, limit):
                 **preview(d),
                 "saved_since_reset": d.pk in evidence.saved,
                 "wins": evidence.wins[d.pk],
+                "ranking_evidence": evidence.ranking.explain(d) if evidence.ranking else None,
                 "comparisons": d.personal_comparisons,
             }
             for d in matches[:limit]

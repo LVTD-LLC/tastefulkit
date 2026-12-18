@@ -311,6 +311,24 @@ brief before the next task. Never include secrets in tool arguments.
 
 ### Interpreting account-wide signals
 
+When a reference appears that you never picked, check its `ranking_evidence`.
+It explains the personal score **after task matching and before source
+diversity**. A second result from the same site can move down the list.
+The fields are rounded points relative to a neutral baseline, not percentages:
+
+- `comparison_points`: the change from this design’s own Arena matchups.
+- `save_points`: eight extra points if you saved this design since reset.
+- `similarity_points`: the combined effect of kind, industry and tag overlap
+  with scoped wins, losses and saves, including this design’s own activity.
+  `leading_features` lists up to three of the largest effects by absolute
+  size. Smaller effects still count toward the total.
+
+For example, an unseen design can get positive similarity points from
+`tag:warm` without any direct vote. Say “this shares a tag with your picks,”
+not “you chose this design.” Negative points aren't instructions to avoid
+a trait. This breakdown is null without scoped activity and absent in project
+mode. Use the evidence counts below to judge how much to trust it.
+
 Tag counts show saves and comparisons where only one design had that tag.
 Check `distinct_positive_designs` in the overall evidence and for each tag.
 Saving a design and picking it five times in Arena still gives you just one

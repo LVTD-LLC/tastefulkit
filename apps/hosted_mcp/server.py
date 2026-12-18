@@ -152,6 +152,8 @@ def get_design_context(
     Kind and viewport scope both evidence and previews. No matches? Try search_designs
     with public keywords only. Check distinct_positive_designs; compare positive_example_ids
     with get_design_preview before generalizing. Ask about mixed signals.
+    Account ranking_evidence separates direct comparisons and saves from metadata
+    similarity before source diversity. Points are not confidence or explicit feedback.
     Never treat a losing reference as a prohibition.
     """
     with authenticated_profile() as profile:
