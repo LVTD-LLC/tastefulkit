@@ -173,6 +173,13 @@ def reference_version(design):
     return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
 
 
+def guide_version(design_id, markdown):
+    """Editorial updates need not replace the screenshot or its evidence."""
+    if not markdown:
+        return None
+    return hashlib.sha256(f"{design_id}:{markdown}".encode()).hexdigest()
+
+
 def design_detail(design_id, user, *, expected_version=None):
     admin = user.is_active and user.is_superuser
     designs = (
@@ -194,6 +201,7 @@ def design_detail(design_id, user, *, expected_version=None):
     )
 
     result["reference_version"] = version
+    result["guide_version"] = guide_version(design.pk, result["design_markdown"])
     result["related_designs"] = [shortlist_item(item) for item in related_designs(design)[:6]]
     return result
 

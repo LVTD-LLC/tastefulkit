@@ -57,6 +57,9 @@ curl 'https://tastefulkit.com/api/v1/designs/DESIGN_ID' \
 ```
 
 The detail response includes `design_markdown`: the complete DESIGN.md text when available, or `null` when no guide is available. `design_markdown_locked` remains `false` for compatibility. List/search results omit guide fields.
+The detail field `guide_version` identifies this design's current guide text
+or is `null` when unavailable. Compare it separately from `reference_version`
+to detect guide-only edits.
 
 Screenshot links expire after 15 minutes. Fetch the design again for fresh links instead of storing an image URL as a permanent reference.
 

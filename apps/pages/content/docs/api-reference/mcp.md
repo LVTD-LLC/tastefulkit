@@ -292,8 +292,14 @@ Use `get_design` for screenshots or `get_design_preview` for thumbnails. A scree
 before resubmitting. The receipt lists choices missing a version under
 `unversioned_citations`.
 
-This check covers the stored screenshot and task metadata (title, tags, kind,
-industry and width), not the guide, video or live site. A fresh signed URL
+The reference version covers the stored screenshot and task metadata (title,
+tags, kind, industry and width), not the guide, video or live site.
+
+If a choice relies on DESIGN.md, include both `guide_version` and
+`reference_version` from the same `get_design` result. A guide can change
+without a new screenshot. On `guide_changed`, read the current guide before
+revising the decision. Remove unsupported claims if the guide is gone.
+A matching version does not prove that the guide supports your interpretation. A fresh signed URL
 alone doesn't change the version.
 
 ### Check what the reference actually shows

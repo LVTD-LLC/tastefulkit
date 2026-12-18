@@ -100,6 +100,7 @@ def get_design(
 
     Supply reference_version to reject a changed shortlist item. Pass the returned
     version to review_design_decisions after inspecting the screenshot.
+    If using DESIGN.md, include guide_version alongside reference_version in the receipt.
     DESIGN.md is included for every active account when available; missing guides
     return null. No subscription is required.
     Ordinary accounts can only retrieve published, ready designs. Administrators may
@@ -379,6 +380,7 @@ class CaptureChoice(Choice):
 class Decision(Choice):
     design_id: UUID
     reference_version: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    guide_version: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
     reference_inspection: (
         Literal["metadata", "thumbnail", "screenshot_slice", "screenshot_region", "full_screenshot"]
         | None
@@ -388,6 +390,8 @@ class Decision(Choice):
 
     @model_validator(mode="after")
     def require_screen(self):
+        if self.guide_version and not self.reference_version:
+            raise ValueError("Include reference_version when citing a guide.")
         if (self.basis == "screen") != (self.screen is not None):
             raise ValueError("Provide screen only and always for basis=screen.")
         return self
@@ -417,6 +421,7 @@ def review_design_decisions(
     include flow_id, position and flow_version from get_product_flow inside screen.
     Recheck changed actions and alternatives. Only step-local keywords count.
     Include reference_version from the get_design or get_design_preview response you inspected.
+    Include guide_version too if you relied on DESIGN.md. Reread it on guide_changed.
     Report reference_inspection: metadata, thumbnail, screenshot_slice,
     screenshot_region or full_screenshot.
     For details below the fold inspect get_design's screenshot_url, not just the thumbnail.

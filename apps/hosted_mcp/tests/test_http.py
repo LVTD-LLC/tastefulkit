@@ -2449,3 +2449,53 @@ def test_saved_search_is_local_and_distinguishes_collection_from_taste(
         assert call(http, tool, task="x" * 301)["isError"]
         embed.assert_not_called()
     assert SavedDesign.objects.filter(pk=saved.pk).exists()
+
+
+def test_guide_citations_distinguish_editorial_changes_from_screenshot_drift(
+    http, design, client, key
+):
+    tool = "review_design_decisions"
+    pk = str(design.pk)
+
+    def read():
+        return data(http, "get_design", design_id=pk)
+
+    assert read()["guide_version"] is None
+    design.design_markdown = "## Typography\nUse 16px."
+    design.save()
+    detail = read()
+    assert detail["guide_version"] and len(detail["guide_version"]) == 64
+    assert client.get(f"/api/v1/designs/{pk}", HTTP_X_API_KEY=key).json() == detail
+    assert "guide_version" not in data(http, "list_designs")["items"][0]
+    choice = dict(
+        design_id=pk,
+        choice="Body size",
+        basis="style",
+        reason="Readability",
+        guide_version=detail["guide_version"],
+    )
+    assert call(http, tool, task="landing", decisions=[choice])["isError"]
+    choice.update(
+        reference_version=detail["reference_version"], reference_inspection="full_screenshot"
+    )
+
+    def review():
+        return data(http, tool, task="landing", decisions=[choice])
+
+    assert not review()["needs_citation_review"]
+    design.design_markdown = "## Typography\nRevised guidance"
+    design.save()
+    changed = read()
+    assert changed["reference_version"] == detail["reference_version"]
+    assert changed["guide_version"] != detail["guide_version"]
+    stale = review()
+    assert stale["decisions"][0]["citation"] == "guide_changed"
+    assert stale["needs_citation_review"] == [1] and not stale["needs_reference_inspection"]
+    assert changed["guide_version"] not in str(stale) and "Revised guidance" not in str(stale)
+    choice["guide_version"] = changed["guide_version"]
+    assert not review()["needs_citation_review"]
+    design.design_markdown = ""
+    design.save()
+    assert review()["decisions"][0]["citation"] == "guide_changed"
+    del choice["guide_version"]
+    assert not review()["needs_citation_review"]
