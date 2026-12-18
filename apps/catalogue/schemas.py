@@ -11,6 +11,7 @@ from pydantic import (
     AwareDatetime,
     ConfigDict,
     Field,
+    StringConstraints,
     field_validator,
     model_validator,
 )
@@ -46,6 +47,35 @@ RightsBasis = Literal["owned", "licensed", "permission"]
 
 
 CaptureKey = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=100)]
+
+
+Title = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=160, pattern=r"^[^\p{Cc}]+$"),
+]
+Note = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=400, pattern=r"^[^\p{Cc}]+$"),
+]
+
+
+class StepFields(Schema):
+    model_config = ConfigDict(extra="forbid")
+    pattern: Title
+    state: State
+    action: Note
+    alternative: Note | None = None
+
+
+class FlowFields[T](Schema):
+    model_config = ConfigDict(extra="forbid")
+    key: CaptureKey
+    title: Title
+    objective: Note
+    platform: Platform
+    rights_basis: RightsBasis
+    steps: list[T] = Field(min_length=2, max_length=24)
+    expected_revision: int = Field(default=0, ge=0)
 
 
 class LedgerEntry(Schema):

@@ -1,47 +1,25 @@
 """Private, retry-safe product flow submissions against existing reviewed captures."""
 
-from typing import Annotated
 from uuid import UUID
 
 from django.db import transaction
 from ninja import Router, Schema
 from ninja.errors import HttpError
-from pydantic import ConfigDict, Field, StringConstraints
 
 from apps.api.auth import superuser_api_auth
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.models import ProductFlow
-from apps.catalogue.schemas import Platform, RightsBasis, State
+from apps.catalogue.schemas import FlowFields, StepFields
 
 router = Router(tags=["flows"], auth=superuser_api_auth)
-Title = Annotated[
-    str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=160, pattern=r"^[^\p{Cc}]+$"),
-]
-Note = Annotated[
-    str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=400, pattern=r"^[^\p{Cc}]+$"),
-]
 
 
-class StepIn(Schema):
-    model_config = ConfigDict(extra="forbid")
+class StepIn(StepFields):
     design_id: UUID
-    pattern: Title
-    state: State
-    action: Note
-    alternative: Note | None = None
 
 
-class FlowIn(Schema):
-    model_config = ConfigDict(extra="forbid")
-    key: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=100)
-    title: Title
-    objective: Note
-    platform: Platform
-    rights_basis: RightsBasis
-    steps: list[StepIn] = Field(min_length=2, max_length=24)
-    expected_revision: int = Field(default=0, ge=0)
+class FlowIn(FlowFields[StepIn]):
+    pass
 
 
 class FlowReceipt(Schema):
