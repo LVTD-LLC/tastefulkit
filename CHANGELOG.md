@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Flag changed journeys and missing flow versions in MCP decision receipts, separately from screenshot replacements.
+
 - Match section labels consistently in search, context and task citations, including navigation sections and login forms.
 
 - Check capture width for general project and account task matches. Require more than a viewport or filler words to support a screen citation.

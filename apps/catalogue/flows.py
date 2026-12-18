@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import Http404
 from django.urls import reverse
+from django.utils.crypto import salted_hmac
 
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.context import preview
@@ -56,6 +57,9 @@ def current(flow, step, design):
 def summary(flow):
     return {
         "id": str(flow.pk),
+        "flow_version": salted_hmac(
+            "catalogue.flow-version", f"{flow.pk}:{flow.revision}", algorithm="sha256"
+        ).hexdigest(),
         "url": settings.SITE_URL.rstrip("/") + reverse("product_flow", args=[flow.pk]),
         "title": flow.title,
         "site": flow.site.name,
@@ -186,7 +190,7 @@ def screen_citation(task, design, screen):
     if screen.flow_id is None:
         candidates = standalone(task, "", screen.state, set(), design_id=design.pk)
         if any(c.screenshot.name == design.screenshot.name for c in candidates):
-            return settings.SITE_URL.rstrip("/") + design.get_absolute_url()
+            return settings.SITE_URL.rstrip("/") + design.get_absolute_url(), None
         return None
 
     steps = matches(task, "", screen.state, screens=True, flow_id=screen.flow_id)
@@ -196,7 +200,8 @@ def screen_citation(task, design, screen):
             and capture.pk == design.pk
             and capture.screenshot.name == design.screenshot.name
         ):
-            return f"{summary(flow)['url']}#step-{position}"
+            source = summary(flow)
+            return f"{source['url']}#step-{position}", source["flow_version"]
     return None
 
 
