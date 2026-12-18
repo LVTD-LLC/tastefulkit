@@ -3,13 +3,14 @@
 from uuid import UUID
 
 from django.db import transaction
+from django.http import HttpResponse
 from ninja import Router, Schema
 from ninja.errors import HttpError
 
 from apps.api.auth import superuser_api_auth
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.models import ProductFlow
-from apps.catalogue.schemas import FlowFields, StepFields
+from apps.catalogue.schemas import FlowFields, FlowPlan, ScreenLedger, StepFields
 
 router = Router(tags=["flows"], auth=superuser_api_auth)
 
@@ -45,6 +46,18 @@ def validate_receipts(payload, by_id):
         seen.add(receipt.screenshot_digest)
 
 
+def validate_captures(payload, by_id):
+    ids = {step.design_id for step in payload.steps}
+    sites = {d.site_id for d in by_id.values()}
+    if len(ids) != len(payload.steps) or set(by_id) != ids or len(sites) != 1 or None in sites:
+        raise HttpError(422, "Use distinct visible visual captures linked to one site.")
+    validate_receipts(payload, by_id)
+    desktop = payload.platform == "desktop_web"
+    if any((d.viewport_width >= 768) != desktop for d in by_id.values()):
+        raise HttpError(422, "Capture widths must match the platform.")
+    return sites.pop()
+
+
 def manifest(payload):
     ids = {step.design_id for step in payload.steps}
     designs = (
@@ -55,25 +68,59 @@ def manifest(payload):
         .order_by("pk")
     )
     by_id = {d.pk: d for d in designs}
-    sites = {d.site_id for d in by_id.values()}
-    if len(ids) != len(payload.steps) or len(by_id) != len(ids) or len(sites) != 1 or None in sites:
-        raise HttpError(422, "Use distinct visible visual captures linked to one site.")
-    validate_receipts(payload, by_id)
-    desktop = payload.platform == "desktop_web"
-    if any((d.viewport_width >= 768) != desktop for d in by_id.values()):
-        raise HttpError(422, "Capture widths must match the platform.")
+    site_id = validate_captures(payload, by_id)
     steps = [
         {**step.model_dump(mode="json"), "capture": by_id[step.design_id].screenshot.name}
         for step in payload.steps
     ]
     return {
-        "site_id": sites.pop(),
+        "site_id": site_id,
         "steps": steps,
         "title": payload.title,
         "objective": payload.objective,
         "platform": payload.platform,
         "rights_basis": payload.rights_basis,
     }
+
+
+class ResolutionIn(ScreenLedger):
+    plan: FlowPlan
+
+
+@router.post(
+    "/resolve",
+    include_in_schema=False,
+    response={200: FlowIn, 401: dict, 409: dict, 422: dict},
+)
+def resolve_flow(request, payload: ResolutionIn, response: HttpResponse):
+    """Build a reviewable submission, never a draft, from exact owned receipts."""
+    response["Cache-Control"] = "private, no-store"
+    plan = payload.plan
+    keys = [step.capture_key for step in plan.steps]
+    if keys != [item.key for item in payload.entries]:
+        raise HttpError(422, "Supply the exact capture ledger in plan order.")
+    # Resolve visibility, ownership and provenance together in a single read.
+    designs = (
+        eligible_designs()
+        .filter(receipt__key__in=keys, submitted_by_id=request.auth.user_id)
+        .select_related("receipt")
+    )
+    receipts = {design.receipt.key: design.receipt for design in designs}
+    if any(
+        item.key not in receipts or receipts[item.key].digest != item.digest
+        for item in payload.entries
+    ):
+        raise HttpError(409, "Check the original capture receipts before resolving.")
+    steps = [
+        StepIn(
+            **step.model_dump(exclude={"capture_key"}),
+            design_id=receipts[step.capture_key].design_id,
+        )
+        for step in plan.steps
+    ]
+    submission = FlowIn(**plan.model_dump(exclude={"steps"}), steps=steps)
+    validate_captures(submission, {d.pk: d for d in designs})
+    return 200, submission
 
 
 @router.post(

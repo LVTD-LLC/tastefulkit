@@ -78,6 +78,14 @@ class FlowFields[T](Schema):
     expected_revision: int = Field(default=0, ge=0)
 
 
+class PlannedStep(StepFields):
+    capture_key: CaptureKey
+
+
+class FlowPlan(FlowFields[PlannedStep]):
+    pass
+
+
 class LedgerEntry(Schema):
     model_config = ConfigDict(extra="forbid")
     key: CaptureKey

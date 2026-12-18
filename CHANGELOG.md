@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Let maintainers resolve ordered plans into reviewable flow submissions using exact, visible capture receipts without creating drafts.
+
 - Require direct evidence for payment, invitation, API key, subscription and CSV import outcomes. Reject negated results even when a tag or description claims the opposite.
 
 - Match explicit state requests against reviewed captures in design and section search, private context and task citations. Keep style pins separate.

@@ -13,16 +13,8 @@ from pydantic import ValidationError
 from apps.catalogue.artifacts import read_design_markdown, read_image
 from apps.catalogue.ingestion import capture_defaults, prepare_motion
 from apps.catalogue.providers import source_parts
-from apps.catalogue.schemas import CaptureKey, FlowFields, ScreenIn, StepFields
+from apps.catalogue.schemas import FlowPlan, PlannedStep, ScreenIn
 from apps.catalogue.sites import site_origin
-
-
-class PlannedStep(StepFields):
-    capture_key: CaptureKey
-
-
-class FlowPlan(FlowFields[PlannedStep]):
-    pass
 
 
 def read_plan(path, count):
