@@ -42,6 +42,9 @@ than handing the guide to a coding agent as a specification. Some older
 examples do not have a guide yet; a guide does not give you rights to the
 original site's assets.
 
+For the file format itself, what changed up to version 0.5.0 and how to lint a
+guide, see [DESIGN.md: what it is and how to lint it](/blog/design-md/).
+
 ### Turn one measured detail into a brief
 
 Open [the Jitter landing-page reference](/designs/28a92046-cefe-4618-ad8a-e209853e08f3/)
