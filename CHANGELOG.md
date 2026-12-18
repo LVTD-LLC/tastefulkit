@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Add a read-only benchmark for 13 natural prompts. Check first-page ranking, evidence and versioned citations against short search terms.
+
 - Find hero illustrations, footer social media links and annual or monthly pricing options from direct metadata. Reject contradictory labels and unrelated social proof or legal links.
 
 - Match light and dark pricing pages with billing switches without implying a theme toggle. Recognize pricing FAQ sections and reject contradictory FAQ labels.
