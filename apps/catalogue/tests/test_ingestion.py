@@ -719,3 +719,83 @@ def test_plan_file_guards(tmp_path):
         path.write_bytes(data)
         with pytest.raises(CommandError, match="Check flow plan file"):
             call_command("preflight_screens", "one", "two", plan=path)
+
+
+def staged_resolution(client, admin_key, tmp_path):
+    plan = staged_plan()
+    folders, ids = [], []
+    for index, step in enumerate(plan["steps"]):
+        capture = {**CAPTURE, "key": step["capture_key"], "state": step["state"]}
+        files = state_files(capture=capture)
+        files["screenshot"] = image_file(height=500 + index)
+        folders.append(str(stage_screen(tmp_path / str(index), files)))
+        ids.append(submit_screen(client, admin_key, files).json()["id"])
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(plan))
+    out = io.StringIO()
+    call_command("preflight_screens", *folders, plan=path, stdout=out)
+    entries = [
+        {"key": step["capture_key"], "digest": digest}
+        for step, digest in zip(plan["steps"], json.loads(out.getvalue())["digests"], strict=True)
+    ]
+    return {"plan": plan, "entries": entries}, ids
+
+
+def resolve(client, key, payload):
+    return client.post(
+        "/api/v1/flows/resolve", payload, content_type="application/json", HTTP_X_API_KEY=key
+    )
+
+
+def test_resolve_review_then_submit(client, admin_key, qdrant_store, tmp_path):
+    from apps.catalogue.models import ProductFlow
+
+    payload, ids = staged_resolution(client, admin_key, tmp_path)
+    assert resolve(client, admin_key, payload).status_code == 409
+    Design.objects.update(published=True)
+    result = resolve(client, admin_key, payload)
+    assert result.status_code == 200
+    assert result["Cache-Control"] == "private, no-store"
+    expected = payload["plan"]
+    for step, pk in zip(expected["steps"], ids, strict=True):
+        step.pop("capture_key")
+        step["design_id"] = pk
+        step.setdefault("alternative", None)
+    assert result.json() == expected
+    assert not ProductFlow.objects.exists()
+    created = client.post(
+        "/api/v1/flows", result.json(), content_type="application/json", HTTP_X_API_KEY=admin_key
+    )
+    assert created.status_code == 201 and not created.json()["published"]
+
+
+def test_resolve_fails_closed(client, admin_key, qdrant_store, tmp_path, django_user_model):
+    payload, ids = staged_resolution(client, admin_key, tmp_path)
+    Design.objects.update(published=True)
+    entries = payload["entries"]
+    other = django_user_model.objects.create_user(username="other", is_superuser=True)
+    denied = resolve(client, other.profile.rotate_api_key(), payload)
+    assert denied.status_code == 409
+    for invalid in [entries[:1], entries[::-1], [entries[0]] * 2]:
+        assert resolve(client, admin_key, dict(payload, entries=invalid)).status_code == 422
+    swapped = [
+        dict(entry, digest=opposite["digest"])
+        for entry, opposite in zip(entries, reversed(entries), strict=True)
+    ]
+    stale = resolve(client, admin_key, dict(payload, entries=swapped))
+    assert stale.status_code == 409 and stale.json() == denied.json()
+    assert all(pk not in stale.text for pk in ids)
+    Design.objects.filter(pk=ids[1]).update(published=False)
+    hidden = resolve(client, admin_key, payload)
+    assert hidden.status_code == 409 and hidden.json() == denied.json()
+    Design.objects.update(published=True)
+    payload["plan"]["steps"][0]["state"] = "error"
+    assert resolve(client, admin_key, payload).status_code == 422
+
+
+def test_resolve_private(client, user, admin_key):
+    assert "/v1/flows" not in client.get("/api/openapi.json").text
+    user.is_superuser = False
+    user.save()
+    assert resolve(client, admin_key, {}).status_code == 401
+    assert resolve(client, "", {}).status_code == 401

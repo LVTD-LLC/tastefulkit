@@ -188,8 +188,8 @@ replace each `design_id` with the exact `capture_key` from that folder's
 `payload.json` → `capture.key`. Order, state, platform and rights must agree.
 Output stays digest-only; the plan is not part of a capture's fingerprint.
 Review the plan text separately and rerun after changes. Only after moderation,
-replace each `capture_key` with the corresponding verified `design_id` for the
-private flow POST. Never submit the plan itself. Current revision, visibility
+use the resolver below to replace each `capture_key` with a verified `design_id`.
+Never submit the plan to the draft endpoint. Current revision, visibility
 and the actual site links are checked server-side, not inferred locally.
 
 ## Incremental collection checklist
@@ -256,3 +256,29 @@ the URL. Keep inputs and results private. Results are in request order:
 
 Never log request or response bodies. Handle 401 and 422 as above. If the
 check fails, do not interpret a missing response as a missing receipt.
+
+## Resolve an ordered plan without creating a draft
+
+After all screens are ready, use the same superuser identity, reviewed plan
+and ordered ledger entries from preflight. This hidden endpoint checks the
+original receipt digests, not the current bytes. It does not reserve a key,
+check the flow revision, create a draft or publish anything.
+
+```python
+response = httpx.post(
+    "https://staging.example.org/api/v1/flows/resolve",
+    headers={"Authorization": "Bearer " + os.environ["ADMIN_KEY"]},
+    json={"plan": plan, "entries": entries},
+    timeout=20,
+)
+response.raise_for_status()
+candidate = response.json()
+```
+
+A 200 response is a complete candidate for the separate private flow POST.
+Review every action and ID against the ledger first. Preserve the reviewed
+`expected_revision`; submission rechecks current visibility and conflicts.
+A 409 means at least one receipt is unavailable, belongs to another submitter
+or has a different digest. Reconcile with the batch check; never guess IDs.
+A 422 means invalid input, incorrect ledger order or incompatible captures
+(e.g. different sites). Neither failure returns a partial mapping.
