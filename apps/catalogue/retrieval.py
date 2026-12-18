@@ -52,7 +52,7 @@ ALIASES = (
     (r"(?:two factor|2fa) authentication", "2fa"),
     (r"email (?:address )?verification|verify (?:your )?email address", "verify email"),
     (r"navbar|nav bar|navigation bar", "navigation"),
-    (r"hero sections?", "hero"),
+    (r"hero sections?|heroes", "hero"),
     (r"empty dashboards?", "emptystate dashboard"),
     (r"(?:request|send) (?:a )?password reset link", "request password reset link"),
     (r"add (?:a )?team member", "add member"),

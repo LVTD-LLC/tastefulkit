@@ -915,6 +915,7 @@ def test_query_match_basis_on_state_and_later_pages(user):
     ("query", "tag", "contrary"),
     [
         ("hero with two CTAs", "dual-cta", "single CTA"),
+        ("show me examples of heroes with two CTAs", "dual-cta", "single CTA"),
         ("hero with 2 calls to action", "two-ctas", "one CTA"),
         ("hero with dual CTA", "2-calls-to-action", "single CTA"),
         ("hero with one CTA", "single-cta", "two CTAs"),
