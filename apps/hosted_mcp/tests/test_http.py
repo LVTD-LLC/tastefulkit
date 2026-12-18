@@ -1266,3 +1266,82 @@ def test_citation_detects_replaced_reference(http, design):
     design.published = False
     design.save(update_fields=["published"])
     assert review()["decisions"][0]["citation"] == "unavailable_or_out_of_scope"
+
+
+def test_review_and_clear_project_sharing(http, user, client, design, django_user_model, settings):
+    from apps.catalogue.briefs import image_hash
+    from apps.catalogue.models import ProjectBrief, SavedDesign
+
+    settings.POSTHOG_API_KEY = "analytics-disabled-here"
+    settings.SENTRY_BROWSER_DSN = "https://public@example.org/1"
+    brief = ProjectBrief.objects.create(owner=user, project="atlas", prefer="Quiet <tables>")
+    pin = SavedDesign.objects.create(user=user, design=design)
+    brief.pins.add(pin)
+    note = brief.pinnote_set.create(
+        pin=pin,
+        observation="Wider gaps",
+        region="top-left",
+        share_mcp=True,
+        image_hash=image_hash(design),
+        feedback="change:spacing",
+    )
+    capture = brief.captures.create(
+        preview=b"private-image",
+        observation="Keep row gaps",
+        palette=["#abbccd"],
+        feedback="keep:spacing",
+        share_mcp=True,
+    )
+    brief.captures.create(preview=b"private", observation="Unselected", palette=["#001122"])
+    other = ProjectBrief.objects.create(owner=user, project="other", share_mcp=True)
+    other.captures.create(preview=b"private", observation="Other brief", share_mcp=True)
+    root = f"/briefs/{brief.pk}/"
+    path = root + "sharing/"
+    assert client.get(path).status_code == 302
+    client.force_login(django_user_model.objects.create_user(username="elsewhere"))
+    action = {"version": 1, "action": "clear"}
+    assert client.get(path).status_code == client.post(path, action).status_code == 404
+    client.force_login(user)
+    assert path in client.get(root).text
+    response = client.get(path, HTTP_ACCEPT="text/markdown")
+    assert (
+        response["Content-Type"].startswith("text/html") and "no-store" in response["Cache-Control"]
+    )
+    assert "analytics-disabled-here" not in response.text and "sentry-config" not in response.text
+    for value in (
+        "MCP is off",
+        "Quiet &lt;tables&gt;",
+        "Wider gaps",
+        "Keep row gaps",
+        "#abbccd",
+        "Both keep and change",
+    ):
+        assert value in response.text
+    for value in ("private-image", "Unselected", "#001122", "Other brief", "/image/"):
+        assert value not in response.text
+
+    def context():
+        return data(http, "get_design_context", task="pricing", project="atlas")
+
+    assert not context()["available"]
+    brief.share_mcp = True
+    brief.revision += 1
+    brief.save()
+    assert context()["feedback_by_trait"]["spacing"]["ask_owner"]
+    assert client.post(path, action).url == path
+    assert "MCP is on" in client.get(path).text
+    design.screenshot = "new.jpg"
+    design.save()
+    changed = client.get(path).text
+    assert "Screenshot replaced" in changed and "Wider gaps" not in changed
+    assert "Both keep and change" not in changed
+    assert client.post(path, {**action, "version": 2}).url == path
+    assert not context()["available"]
+    for row in (brief, note, capture):
+        row.refresh_from_db()
+        assert not row.share_mcp
+    assert brief.revision == 3 and brief.pins.get() == pin
+    assert note.observation == "Wider gaps" and capture.preview == b"private-image"
+    assert other.captures.get().share_mcp
+    other.refresh_from_db()
+    assert other.share_mcp

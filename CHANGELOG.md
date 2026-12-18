@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- Review the guidance, selected notes and whole-image colors agents can read for one project. Clear sharing without deleting your notes or screenshots.
 - Compare two private screenshots from the same project, including saved regions and their approximate colors, without sharing the comparison.
 - Search distinguishes more account and dashboard states, including expired links, invitation actions, paid and unpaid invoices, and CSV validation errors.
 

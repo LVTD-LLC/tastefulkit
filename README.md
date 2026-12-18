@@ -206,6 +206,8 @@ default. Enable sharing individually to use `get_design_context(task="pricing",
 project="atlas")` in a trusted private session. Project mode excludes account-wide
 signals. Resetting taste switches sharing off without deleting briefs.
 
+Choose **Review saved sharing settings** to check a project before enabling MCP. Clear project sharing to switch it off and uncheck all its notes without deleting them.
+
 After saving, choose **Annotate** to attach a note to a whole pin or a region.
 Agents see it only when you share both the note and its project.
 
