@@ -161,6 +161,37 @@ receipt list is emitted. This does **not** check DNS, existing keys, permissions
 sensitive content, near-duplicates or actual transitions. Review manually;
 submission via the private API and moderation are still required.
 
+### Check an ordered plan before uploading
+
+For a new sequence of 2–24 staged screens, pass `--plan /private/plan.json`
+before the directories. Use a regular UTF-8 JSON file (≤128 KiB). For example:
+
+```json
+{
+  "key": "demo-team-invite-desktop",
+  "title": "Invite a teammate",
+  "objective": "Send an invitation from the team screen",
+  "platform": "desktop_web",
+  "rights_basis": "owned",
+  "steps": [
+    {"capture_key": "demo-team-empty", "pattern": "Team invite",
+     "state": "empty", "action": "Choose Invite and enter a demo address"},
+    {"capture_key": "demo-team-sent", "pattern": "Invitation receipt",
+     "state": "success", "action": "Return to the team list",
+     "alternative": "Invite another teammate"}
+  ]
+}
+```
+
+Use the flow submission fields (including optional `expected_revision`), but
+replace each `design_id` with the exact `capture_key` from that folder's
+`payload.json` → `capture.key`. Order, state, platform and rights must agree.
+Output stays digest-only; the plan is not part of a capture's fingerprint.
+Review the plan text separately and rerun after changes. Only after moderation,
+replace each `capture_key` with the corresponding verified `design_id` for the
+private flow POST. Never submit the plan itself. Current revision, visibility
+and the actual site links are checked server-side, not inferred locally.
+
 ## Incremental collection checklist
 
 Choose one missing task per run, verify the existing inventory first, and

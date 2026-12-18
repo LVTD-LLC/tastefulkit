@@ -628,3 +628,94 @@ def test_preflight_blocks_embedded_metadata_without_disclosure(tmp_path, filenam
     assert str(error.value) == f"Screen 1: remove embedded metadata from {filename}."
     assert not output.getvalue()
     assert path.read_bytes() == original
+
+
+def staged_plan():
+    return {
+        "key": "team-mobile",
+        "expected_revision": 0,
+        "platform": "mobile_web",
+        "rights_basis": "owned",
+        "title": "Team",
+        "objective": "Invite a teammate",
+        "steps": [
+            {
+                "capture_key": CAPTURE["key"],
+                "state": "empty",
+                "pattern": "Team",
+                "action": "Invite",
+            },
+            {
+                "capture_key": "other",
+                "state": "success",
+                "pattern": "Receipt",
+                "action": "Close",
+                "alternative": "Invite again",
+            },
+        ],
+    }
+
+
+def test_offline_flow_plan(tmp_path, django_assert_num_queries):
+    first = stage_screen(tmp_path / "one", state_files())
+    files = state_files(capture={**CAPTURE, "key": "other", "state": "success"})
+    files["screenshot"] = image_file(height=500)
+    other = stage_screen(tmp_path / "two", files)
+    path = tmp_path / "private.json"
+    path.write_text(json.dumps(staged_plan()))
+    output = io.StringIO()
+    with django_assert_num_queries(0), patch("socket.getaddrinfo", side_effect=AssertionError):
+        call_command(
+            "preflight_screens", "--plan", str(path), str(first), str(other), stdout=output
+        )
+    result = json.loads(output.getvalue())
+    assert set(result) == {"offline", "digests"}
+    assert len(set(result["digests"])) == 2
+    with pytest.raises(CommandError, match="step 1: screen key mismatch"):
+        call_command("preflight_screens", str(other), str(first), plan=path)
+    with pytest.raises(CommandError, match="one directory"):
+        call_command("preflight_screens", str(first), plan=path)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("platform", "ios", "screen platform mismatch"),
+        ("rights_basis", "licensed", "screen rights_basis mismatch"),
+        ("state", "error", "step 2: screen state mismatch"),
+        ("action", "   ", "step 2: invalid action"),
+        ("alternative", "private" * 60, "step 2: invalid alternative"),
+        ("design_id", "private", "step 2: invalid fields"),
+        ("private", "private", "step 2: invalid fields"),
+        ("expected_revision", -1, "invalid expected_revision"),
+        ("steps", [], "invalid steps"),
+    ],
+)
+def test_bad_plan_is_private(tmp_path, field, value, message):
+    plan = staged_plan()
+    target = plan if field in plan else plan["steps"][1]
+    target[field] = value
+    path = tmp_path / "private.json"
+    path.write_text(json.dumps(plan))
+    first = stage_screen(tmp_path / "one", state_files())
+    files = state_files(capture={**CAPTURE, "key": "other", "state": "success"})
+    files["screenshot"] = image_file(height=500)
+    other = stage_screen(tmp_path / "two", files)
+    output = io.StringIO()
+    with pytest.raises(CommandError, match=message) as error:
+        call_command("preflight_screens", str(first), str(other), plan=path, stdout=output)
+    assert "private" not in str(error.value)
+    assert not output.getvalue()
+
+
+def test_plan_file_guards(tmp_path):
+    path = tmp_path / "private.json"
+    link = tmp_path / "link"
+    path.write_text(json.dumps(staged_plan()))
+    link.symlink_to(path)
+    with pytest.raises(CommandError, match="Check flow plan file"):
+        call_command("preflight_screens", "one", "two", plan=link)
+    for data in (b"\xff", b"private", b" " * 131073 + path.read_bytes()):
+        path.write_bytes(data)
+        with pytest.raises(CommandError, match="Check flow plan file"):
+            call_command("preflight_screens", "one", "two", plan=path)
