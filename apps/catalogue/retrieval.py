@@ -340,7 +340,7 @@ class Intent:
     def matches(self, design):
         return bool(self.strength(design))
 
-    def strength(self, design, *, description=False):
+    def strength(self, design, *, description=False, site_name=""):
         """Description-only style evidence is a browsing fallback, not a citation."""
         modifiers = self.modifiers
         if self.kind != Kind.UI_LIBRARY:
@@ -353,6 +353,8 @@ class Intent:
         if not self.markers <= fields | workflow_terms(fields):
             return 0
         fields.update(tokens(design.industry))
+        if site_name:
+            fields.update(tokens(site_name))
         if modifiers <= fields:
             return 2
         if description and modifiers <= fields | tokens(design.description):
@@ -369,7 +371,10 @@ class Intent:
 
 
 def intent_for(query):
-    terms = tokens(query) - FILLER
+    return intent_from_terms(tokens(query) - FILLER)
+
+
+def intent_from_terms(terms):
     # Keep the workflow route even when one of its markers is negative.
     negative = {t for t in terms if t.startswith("not_")}
     normalized = workflow_terms(terms | exclusions(negative))

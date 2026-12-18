@@ -437,3 +437,8 @@ Try `search_page_sections(q="minimal", kind="hero")`. Filter by `hero`, `navigat
 returned ID with `get_design` to inspect the capture. These are individual
 references, not evidence that a complete journey exists. [Browse sections](/flows/?view=sections)
 or share a flow using its returned URL and append `#step-2` for the second screen.
+
+Try `desktop navbar` for navigation captures, not footers tagged “navigation”.
+Use `recover password` to find password recovery forms by title or tag.
+The kind filter still applies: asking for a navbar with `kind="footer"`
+returns no matches. To browse all footers instead, clear the keywords.

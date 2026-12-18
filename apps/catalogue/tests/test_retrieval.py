@@ -499,3 +499,46 @@ def test_blocked_actions_are_distinct_from_positive_tasks(user, action, blocked)
         embed.assert_not_called()
     task = screen_terms(tokens(action) - FILLER)
     assert not task <= screen_evidence(tokens(blocked) | tokens(action), task)
+
+
+@pytest.mark.parametrize(
+    ("query", "kind", "title", "other"),
+    [
+        ("desktop navbar", "navigation", "Header", "footer"),
+        ("navigation section", "navigation", "Header", "cta"),
+        ("call to action", "cta", "Start now", "footer"),
+        ("footer", "footer", "Links", "cta"),
+        ("hero section", "hero", "Intro", "navigation"),
+        ("sign up", "auth_form", "Create account", "cta"),
+        ("sign in auth form", "auth_form", "Login", "hero"),
+        ("auth form", "auth_form", "Login", "hero"),
+        ("recover password", "auth_form", "Password recovery", "hero"),
+    ],
+)
+def test_section_intent_beats_cross_type_labels(user, query, kind, title, other):
+    from apps.catalogue.flows import search_sections
+
+    target = reference(user, kind, title)
+    target.viewport_width = 1440
+    target.save()
+    decoy = reference(user, other, query)
+    decoy.viewport_width = 1440
+    decoy.save()
+    assert [r["id"] for r in search_sections(query, "", 1)["items"]] == [str(target.pk)]
+    assert search_sections(query, other, 1)["total"] == 0
+    assert search_sections("", other, 1)["total"] == 1
+
+
+def test_section_site_is_a_modifier_not_auth_evidence(user):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.models import Site
+
+    item = reference(user, "auth_form", "Password recovery")
+    item.site = Site.objects.create(name="Acme Google", url="https://example.org")
+    item.save()
+    assert search_sections("Acme recover password", "", 1)["total"] == 1
+    assert search_sections("Acme", "auth_form", 1)["total"] == 1
+    item.title = "Sign in"
+    item.save()
+    assert search_sections("Acme sign in", "", 1)["total"] == 1
+    assert search_sections("sign in with Google", "", 1)["total"] == 0
