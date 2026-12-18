@@ -11,7 +11,7 @@ from apps.catalogue.retrieval import (
     task_terms,
     with_task_state,
 )
-from apps.catalogue.services import clean_search_text, visible_designs
+from apps.catalogue.services import clean_search_text, reference_version, visible_designs
 
 
 def scoped(designs, kind, platform, *, task=""):
@@ -30,6 +30,7 @@ def scoped(designs, kind, platform, *, task=""):
             "viewport_width",
             "bundle_version",
             "thumbnail",
+            "screenshot",
             "industry",
             "site_id",
             "source_url",
@@ -41,6 +42,7 @@ def scoped(designs, kind, platform, *, task=""):
 def preview(design):
     return {
         "id": str(design.pk),
+        "reference_version": reference_version(design),
         "title": design.title,
         "kind": design.kind,
         "width": design.viewport_width,

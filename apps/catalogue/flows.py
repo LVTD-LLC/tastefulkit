@@ -159,6 +159,7 @@ def standalone(query, platform, state, included, *, design_id=None):
             "thumbnail",
             "viewport_width",
             "video",
+            "industry",
             "site__name",
             "screenshot",
             "receipt__state",
@@ -285,6 +286,7 @@ def search_sections(query, kind, page):
             "industry",
             "site__name",
             "source_url",
+            "screenshot",
             "viewport_width",
             "thumbnail",
         )

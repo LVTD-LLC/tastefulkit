@@ -243,8 +243,8 @@ For example, replace the placeholder with a real design ID from your results:
   `project` and the `brief_version` returned by `get_design_context`. Refresh
   that context if unavailable. Never retry without the project.
 
-Include the `reference_version` from `get_design` on each decision, alongside
-`design_id`. A screenshot can change without changing the ID. If you see
+Include the `reference_version` and `design_id` from the response you inspected.
+Use `get_design` for screenshots or `get_design_preview` for thumbnails. A screenshot can change without changing the ID. If you see
 `reference_changed`, reopen the design, inspect it again and revise the choice
 before resubmitting. The receipt lists choices missing a version under
 `unversioned_citations`.
@@ -489,6 +489,14 @@ If your assistant accepts MCP images but cannot open links, call
 JPEG thumbnail up to 768 pixels on the longest side and reports its width
 and height. Use it to compare broad layout and color. The thumbnail can
 be cropped. Do not claim to have checked the full screenshot or small text.
+
+To inspect the same version you shortlisted, pass its `reference_version`
+to `get_design_preview` along with the ID. Find it on references from
+`get_design_context` and `list_saved_designs`, or on the design in a screen,
+flow step or page section. If the reference changed, refresh the shortlist
+and compare again. Use the version returned with the image and report
+`reference_inspection: "thumbnail"` in your receipt. A version match alone
+does not mean you saw the image.
 
 This works for published visual references only, not UI libraries or private
 uploads. If the thumbnail is unavailable or your client only displays text,
