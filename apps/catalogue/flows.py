@@ -89,8 +89,11 @@ def screen_terms(terms):
 
 
 def task_markers(normalized):
-    return set().union(
-        *(group for groups in WORKFLOWS.values() for group in groups if group <= normalized)
+    # A blocked action identifies the workflow for variant matching, but
+    # never supplies positive evidence for that action.
+    expanded = normalized | exclusions({word for word in normalized if word.startswith("not_")})
+    return normalized & set().union(
+        *(group for groups in WORKFLOWS.values() for group in groups if group <= expanded)
     )
 
 

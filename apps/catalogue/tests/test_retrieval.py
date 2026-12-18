@@ -389,6 +389,9 @@ def test_explicit_negation_needs_local_evidence(user, query, kind, title, wrong)
         ("invite a teammate", "Team invitation", "Team seats"),
         ("subscription cancelled", "Plan canceled", "Cancel subscription"),
         ("cancel my plan", "Cancel subscription", "Upgrade subscription"),
+        ("cannot cancel plan", "Unable to cancel subscription", "Cancel subscription"),
+        ("cannot invite teammate", "Unable to invite team", "Invite team"),
+        ("cannot download invoices", "Unable to download invoice", "Download invoice"),
         ("billing management", "Billing settings", "Billing history"),
         ("switch between workspaces", "Workspace switcher", "Workspace settings"),
         ("update credit card", "Change credit card", "Add credit card"),
@@ -418,3 +421,38 @@ def test_step_action_does_not_restore_negated_state():
     fields = tokens("Invite not sent") | tokens("View sent invitations")
     assert "sent" not in screen_evidence(fields, tokens("invite sent"))
     assert "not_sent" in screen_evidence(fields, tokens("invite sent"))
+
+
+@pytest.mark.parametrize(
+    ("action", "blocked"),
+    [
+        ("cancel subscription", "Cannot cancel plan"),
+        ("download invoice", "Unable to download invoice"),
+        ("rotate API key", "Failed to rotate API key"),
+        ("change payment method", "Can't update payment method"),
+        ("delete account", "Could not delete account"),
+        ("invite team", "Unable to invite team"),
+        ("reset password", "Unable to reset password"),
+        ("sign in", "Cannot sign in"),
+        ("create API key", "Failed to create API key"),
+        ("copy API key", "Couldn't copy API key"),
+        ("export CSV", "Could not export CSV"),
+        ("upload CSV", "Cannot upload CSV"),
+    ],
+)
+def test_blocked_actions_are_distinct_from_positive_tasks(user, action, blocked):
+    from apps.catalogue.flows import screen_evidence, screen_terms
+    from apps.catalogue.retrieval import FILLER, intent_for, tokens
+
+    kind = intent_for(action).kind
+    available = reference(user, kind, action)
+    unavailable = reference(user, kind, blocked)
+    unavailable.tags.add(Tag.objects.create(name=action))
+    with patch("apps.catalogue.services.embed") as embed:
+        for query, expected in [(action, available), (blocked, unavailable)]:
+            assert search_designs(query) == ([expected], "text")
+            result = design_context(user, query, "", "any", 3)
+            assert [r["id"] for r in result["references"]] == [str(expected.pk)]
+        embed.assert_not_called()
+    task = screen_terms(tokens(action) - FILLER)
+    assert not task <= screen_evidence(tokens(blocked) | tokens(action), task)

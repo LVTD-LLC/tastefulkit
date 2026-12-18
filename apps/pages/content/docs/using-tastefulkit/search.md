@@ -37,6 +37,8 @@ Try short task phrases such as `switch between workspaces`, `invoice list` or `f
 
 Search treats `invite not sent` and `invite sent` as different states. A search for `sign in without Google` needs an explicit label like “without Google”. A missing tag alone does not count. This works for common short phrases, not arbitrary exclusions.
 
+Search for `cannot cancel plan` or `unable to download invoice` to find blocked actions. These labels don’t count as evidence for the corresponding positive action, even if a tag mentions it.
+
 Try `forgot password`, `password reset` or `2FA` in auth forms. Search for
 `mobile navigation` in navigation or `minimalist hero` in heroes.
 

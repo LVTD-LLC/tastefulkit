@@ -49,7 +49,6 @@ ALIASES = (
     (r"copy (?:the )?api key to (?:the )?clipboard", "copy api key"),
     (r"api keys?", "apikey"),
     (r"(?:create|generate|new) (?:an? )?apikey|apikey (?:creation|generation)", "apikey creation"),
-    (r"(?:cannot|unable to|can t|could not) apikey creation", "apikey not_creation"),
     (r"(?:no|without) (?:a )?plan comparison", "plan not_compare"),
     (r"finished loading", "not_loading"),
     (r"empty states?", "emptystate"),
@@ -212,6 +211,14 @@ FILLER = set("a an and the for in to my with build design create page ui screen 
 
 # Match adjacent phrases only. Do not treat "no results", "no account"
 # or a missing provider tag as proof that an option is unavailable.
+# Restrict action negation to explicit failures. "No invite sent" does not
+# mean that the invite action itself is unavailable.
+BLOCKED_ACTION = re.compile(
+    r"\b(?:cannot|can not|unable to|can t|could not|failed to) "
+    r"(apikey creation|signin|signup|signout|reset|verify|invite|accept|resend|"
+    r"cancel|upgrade|pause|delete|remove|download|upload|export|import|add|"
+    r"change|update|copy|rotate|revoke|switch|connect|assign)\b"
+)
 NEGATED = re.compile(
     r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
@@ -233,6 +240,14 @@ def tokens(text):
     normalized = " ".join(re.findall(r"[^\W_]+", text.casefold()))
     for pattern, label in PATTERNS:
         normalized = pattern.sub(label, normalized)
+    normalized = BLOCKED_ACTION.sub(
+        lambda m: (
+            "apikey not_creation"
+            if m[1] == "apikey creation"
+            else "not_" + VARIANTS.get(m[1], m[1])
+        ),
+        normalized,
+    )
     normalized = NEGATED.sub(lambda m: "not_" + VARIANTS.get(m[1], m[1]), normalized)
     return set(normalized.split())
 
@@ -361,7 +376,7 @@ def intent_for(query):
             markers.update(modifiers & STRICT_TERMS.get(kind, set()))
             return Intent(kind, markers, modifiers - markers)
     for word, kind in SCREENS.items():
-        if word in terms:
+        if word in terms or f"not_{word}" in terms:
             required = negative | (terms & STRICT_TERMS.get(kind, set()))
             return Intent(kind, required, terms - {word} - required)
     return None
