@@ -1058,3 +1058,53 @@ def test_auth_method_phrasing_does_not_remove_other_constraints():
         "google",
         "not_email",
     }
+
+
+@pytest.mark.parametrize(
+    ("query", "method"),
+    [
+        ("continue with Google", "Google"),
+        ("GitHub authentication", "GitHub"),
+        ("authentication with Apple", "Apple"),
+        ("continue with email address", "email"),
+        ("continue with a phone number", "phone"),
+        ("show me examples of continue with SSO", "SSO"),
+    ],
+)
+def test_shared_auth_entry_requires_both_entry_and_method(user, query, method):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
+
+    login = reference(user, "auth_form", f"{method} login")
+    signup = reference(user, "auth_form", "Registration")
+    tag = Tag.objects.create(name=method)
+    signup.tags.add(tag)
+    blocked = reference(user, "auth_form", f"Sign up without {method}")
+    blocked.tags.add(tag)
+    prose = reference(user, "auth_form", "Login")
+    prose.description = method
+    prose.save()
+    reference(user, "auth_form", f"Continue with {method}")
+    reference(user, "landing_page", f"{method} signup")
+    with patch("apps.catalogue.services.embed") as embed:
+        hits, mode = search_designs(query)
+        assert mode == "text" and set(hits) == {login, signup}
+        assert search_sections(query, "", 1)["total"] == 2
+        assert task_matches([login, signup, blocked, prose], query) == [login, signup]
+        assert search_designs(f"sign in with {method}")[0] == [login]
+        assert search_designs(f"sign up with {method}")[0] == [signup]
+        embed.assert_not_called()
+
+
+def test_shared_entry_does_not_infer_controls_or_ignore_failures(user):
+    from apps.catalogue.retrieval import task_terms
+
+    login = reference(user, "auth_form", "Google sign in")
+    reference(user, "auth_form", "Cannot sign in with Google")
+    blocked = reference(user, "auth_form", "Login: cannot continue with Google")
+    blocked.tags.add(Tag.objects.create(name="Google"))
+    assert search_designs("Google authentication")[0] == [login]
+    for query in ("continue with Google button", "Google authentication error"):
+        assert not search_designs(query)[0]
+    assert "continue" in task_terms("continue with checkout")
+    assert "authentication" in task_terms("multi tenant authentication")
