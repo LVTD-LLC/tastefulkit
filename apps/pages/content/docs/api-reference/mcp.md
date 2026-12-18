@@ -499,6 +499,14 @@ JPEG thumbnail up to 768 pixels on the longest side and reports its width
 and height. Use it to compare broad layout and color. The thumbnail can
 be cropped. Do not claim to have checked the full screenshot or small text.
 
+Compare the `approximate_palette` of two references to see which colors cover
+more of each thumbnail. Each group has a `hex` estimate and a `percent` share
+of sampled pixels. The text response lists the same estimates. Up to five groups
+are shown, so small accents can disappear and shares need not total 100%.
+Photos and white areas behind
+transparent pixels count too. These are not CSS values or contrast checks.
+Reading the estimates alone does not count as inspecting the image.
+
 To inspect the same version you shortlisted, pass its `reference_version`
 to `get_design_preview` along with the ID. Find it on references from
 `get_design_context` and `list_saved_designs`, or on the design in a screen,

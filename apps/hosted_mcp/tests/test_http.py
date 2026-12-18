@@ -1506,8 +1506,14 @@ def test_inline_thumbnail(http, design):
         "source": "thumbnail",
         "width": 768,
         "height": 384,
+        "approximate_palette": [
+            {"hex": "#ffffff", "percent": 50.0},
+            {"hex": "#000000", "percent": 50.0},
+        ],
     }
     text, block = result["content"]
+    assert "#ffffff 50%" in text["text"] and "#000000 50%" in text["text"]
+    assert "#ff0000" not in str(result)  # transparent source pixels
     assert "Thumbnail only" in text["text"] and "inline.png" not in str(result)
     assert block["type"] == "image" and block["mimeType"] == "image/jpeg"
     decoded = b64decode(block["data"], validate=True)
@@ -1526,7 +1532,7 @@ def test_preview_checks_version_before_and_after_read(http, design):
 
     def change_metadata(field):
         design.tags.add(Tag.objects.create(name="unexpected"))
-        return (10, 10), "discarded-image"
+        return (10, 10), "discarded-image", [{"hex": "#abcdef", "percent": 100}]
 
     with patch("apps.hosted_mcp.previews.encode_thumbnail", side_effect=change_metadata) as encode:
         for stale in ("invalid", "0" * 64):
@@ -1534,7 +1540,11 @@ def test_preview_checks_version_before_and_after_read(http, design):
         encode.assert_not_called()
         result = call(http, tool, reference_version=version, **args)
         encode.assert_called_once()
-        assert result["isError"] and "discarded-image" not in str(result)
+        assert (
+            result["isError"]
+            and "discarded-image" not in str(result)
+            and "#abcdef" not in str(result)
+        )
         assert call(http, tool, reference_version=version, **args)["isError"]
         encode.assert_called_once()
 
@@ -1564,14 +1574,14 @@ def test_preview_rechecks_moderation_and_sanitizes_errors(http, design):
 
     def withdraw(field):
         Design.objects.filter(pk=design.pk).update(published=False)
-        return (10, 10), "private"
+        return (10, 10), "private", [{"hex": "#abcdef", "percent": 100}]
 
     design.thumbnail.save("untrusted.png", ContentFile(b"bad"))
     result = call(http, "get_design_preview", design_id=str(design.pk))
     assert result["isError"] and "untrusted" not in str(result)
     with patch("apps.hosted_mcp.previews.encode_thumbnail", side_effect=withdraw):
         result = call(http, "get_design_preview", design_id=str(design.pk))
-    assert result["isError"] and "private" not in str(result)
+    assert result["isError"] and "private" not in str(result) and "#abcdef" not in str(result)
 
 
 def test_context_counts_distinct_positive_references_in_scope(http, user):
@@ -1858,3 +1868,39 @@ def test_password_recovery_is_not_a_login_method(http, design):
             assert data(http, tool, q=task)["total"] == expected
         review = screen_review(http, design, task, {"state": "default"})
         assert review["needs_citation_review"] == ([] if expected else [1])
+
+
+def test_preview_colors_measure_only_the_returned_jpeg(http, design):
+    from base64 import b64decode
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+
+    output = BytesIO()
+    Image.new("RGB", (192, 96), "red").save(output, "PNG")
+    design.thumbnail.save("solid.png", ContentFile(output.getvalue()))
+    result = call(http, "get_design_preview", design_id=str(design.pk))
+    with Image.open(BytesIO(b64decode(result["content"][1]["data"]))) as jpeg:
+        color = "#" + bytes(jpeg.getpixel((0, 0))).hex()
+    assert result["structuredContent"]["approximate_palette"] == [{"hex": color, "percent": 100}]
+    assert color in result["content"][0]["text"]
+
+
+def test_thumbnail_palette_bounds_and_orders_distinct_shades():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from apps.hosted_mcp.previews import thumbnail_palette
+
+    image = Image.new("RGB", (128, 64), "white")
+    for index, color in enumerate(("red", "green", "blue", "black", "yellow", "purple")):
+        image.paste(color, (16 * index, 0, 16 * (index + 1), 64))
+    output = BytesIO()
+    image.save(output, "JPEG", quality=82)
+    colors = thumbnail_palette(output.getvalue())
+    assert len(colors) == len({row["hex"] for row in colors}) == 5
+    shares = [row["percent"] for row in colors]
+    assert shares == sorted(shares, reverse=True)
+    assert shares == pytest.approx([25, 12.5, 12.5, 12.5, 12.5], abs=2)
