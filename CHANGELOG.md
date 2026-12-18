@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Copy reusable agent instructions without an API key from How to Use, separate from one-time installation. Follow the same workflow from the account, API and MCP guides.
+
 - Preview which staged screens and planned steps would match a public task during offline preflight, without changing submission digests.
 
 - Check supplied implementation color pairs in decision receipts. Flag low contrast and missing rechecks by preview without changing the original observations.

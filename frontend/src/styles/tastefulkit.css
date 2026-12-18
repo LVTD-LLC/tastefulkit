@@ -286,6 +286,9 @@
 .tk-how-to h2 { font-size: 26px; line-height: 1.25; font-weight: 600; }
 .tk-how-to p { margin-top: 18px; font-size: 18px; line-height: 1.7; color: var(--tk-muted); }
 .tk-how-to section { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--tk-line); }
+.tk-standing-prompt { margin-top: 20px; padding: 16px 20px; background: var(--tk-soft); overflow-wrap: anywhere; }
+.tk-how-to .tk-standing-prompt p { margin-top: 12px; font-size: 16px; color: var(--tk-ink); }
+.tk-how-to .tk-standing-prompt p:first-child { margin-top: 0; }
 .tk-how-to .tk-guide-actions { margin-top: 24px; }
 .tk-how-to a:not(.tk-button) { text-decoration: underline; text-underline-offset: 4px; }
 .tk-how-to .tk-how-note { font-size: 14px; }

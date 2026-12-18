@@ -122,3 +122,51 @@ def test_how_to_use_is_public_and_in_sitemap(client):
     for text in [b"Explore", b"Arena", b"Using TastefulKit with AI", b"For you", b"Global ranking"]:
         assert text in response.content
     assert b"/how-to-use/" in client.get("/sitemap.xml").content
+
+
+@pytest.mark.parametrize("signed_in", [False, True])
+def test_standing_prompt_is_public_and_does_not_copy_the_installation_key(client, user, signed_in):
+    from bs4 import BeautifulSoup
+
+    key = user.profile.ensure_api_key()
+    if signed_in:
+        client.force_login(user)
+    page = client.get("/how-to-use/")
+    assert "no-store" in page["Cache-Control"]
+    dom = BeautifulSoup(page.content, "html.parser")
+    button = dom.select_one('[data-copy-source="#agent-standing-prompt"]')
+    assert button and not button.has_attr("disabled")
+    sources = dom.select(button["data-copy-source"])
+    assert len(sources) == 1
+    text = sources[0].get_text()
+    markdown = client.get("/how-to-use/", HTTP_ACCEPT="text/markdown")
+    assert markdown["Content-Type"].startswith("text/markdown")
+    for body in (text, markdown.content.decode()):
+        assert key not in body
+        for term in (
+            "get_design_context",
+            "get_design_tokens",
+            "review_design_decisions",
+            "reference_version",
+            "guide_version",
+            "brief_version",
+            "reference_inspection",
+        ):
+            assert term in body
+    assert (dom.select_one("#agent-install-prompt") is not None) == signed_in
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/docs/getting-started/account/",
+        "/docs/api-reference/introduction/",
+        "/docs/api-reference/mcp/",
+    ],
+)
+@pytest.mark.parametrize("accept", ["text/html", "text/markdown"])
+def test_agent_setup_links_to_key_free_instructions(client, path, accept):
+    response = client.get(path, HTTP_ACCEPT=accept)
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith(accept)
+    assert b"/how-to-use/#standing-instructions" in response.content
