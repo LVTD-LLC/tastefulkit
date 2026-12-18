@@ -7,26 +7,35 @@ from django.core.paginator import Paginator
 from apps.catalogue.arena import eligible_designs, taste_scores
 from apps.catalogue.retrieval import (
     FILLER,
-    VIEWPORTS,
     diverse,
-    intent_for,
-    labels,
-    matches_viewport,
+    task_matches,
     tokens,
+    with_task_state,
 )
 from apps.catalogue.services import clean_search_text, visible_designs
 
 
-def scoped(designs, kind, platform):
+def scoped(designs, kind, platform, *, task=""):
     if kind:
         designs = designs.filter(kind=clean_search_text(kind))
     if platform == "mobile":
         designs = designs.filter(viewport_width__lt=768)
     if platform == "desktop":
         designs = designs.filter(viewport_width__gte=768)
-    return designs.only(
-        "id", "kind", "title", "viewport_width", "thumbnail", "industry", "site_id", "source_url"
-    ).prefetch_related("tags")
+    return (
+        with_task_state(designs, task)
+        .only(
+            "id",
+            "kind",
+            "title",
+            "viewport_width",
+            "thumbnail",
+            "industry",
+            "site_id",
+            "source_url",
+        )
+        .prefetch_related("tags")
+    )
 
 
 def preview(design):
@@ -119,7 +128,7 @@ class Evidence:
 
 
 def design_context(user, task, kind, platform, limit):
-    designs = list(scoped(eligible_designs(), kind, platform))
+    designs = list(scoped(eligible_designs(), kind, platform, task=task))
     evidence = Evidence()
     summary = taste_scores(user, designs, evidence=evidence)
     observations = summary["votes"] + summary["saves"]
@@ -151,19 +160,3 @@ def design_context(user, task, kind, platform, limit):
             for d in matches[:limit]
         ],
     }
-
-
-def task_matches(designs, task):
-    """Use the same conservative local evidence for context and decision review."""
-    intent = intent_for(task)
-    if intent:
-        return [d for d in designs if intent.matches(d)]
-    terms = tokens(task) - FILLER
-    keywords = terms - VIEWPORTS
-    if not keywords:
-        return []
-    return [
-        d
-        for d in designs
-        if matches_viewport(terms, d) and keywords <= labels(d) | tokens(f"{d.kind} {d.industry}")
-    ]

@@ -545,7 +545,7 @@ def test_section_site_is_a_modifier_not_auth_evidence(user):
 
 
 def test_general_task_width_is_not_a_label(user):
-    from apps.catalogue.context import task_matches
+    from apps.catalogue.retrieval import task_matches
 
     desktop = reference(user, "blog", "Minimal mobile article")
     desktop.viewport_width = 768
@@ -573,8 +573,8 @@ def test_general_task_width_is_not_a_label(user):
     ],
 )
 def test_named_section_task_consistency(user, query, kind, title):
-    from apps.catalogue.context import task_matches
     from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
 
     target = reference(user, kind, title)
     target.viewport_width = 1440
@@ -596,8 +596,8 @@ def test_named_section_task_consistency(user, query, kind, title):
     ],
 )
 def test_login_is_not_the_next_screen(user, query):
-    from apps.catalogue.context import task_matches
     from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
 
     login = reference(user, "auth_form", "Login with password recovery")
     login.tags.add(
@@ -649,3 +649,61 @@ def test_explicit_state_phrases_use_reviewed_state(user):
                 results = list(matches(phrase, "", "", screens=True))
                 assert [step["state"] for _, _, step, _ in results] == [wanted]
             assert not list(matches("empty state error state", "", "", screens=True))
+
+
+def test_reviewed_state_beats_incidental_metadata(user):
+    from apps.catalogue.models import CaptureReceipt, Site
+
+    site = Site.objects.create(name="Example", url="https://example.org/")
+    target = reference(user, "dashboard", "Dashboard")
+    decoy = reference(user, "dashboard", "Empty state dashboard")
+    for design, state in [(target, "empty"), (decoy, "default")]:
+        design.site = site
+        design.save()
+        CaptureReceipt.objects.create(
+            design=design,
+            key=f"demo-{state}",
+            state=state,
+            platform="desktop_web" if design.viewport_width >= 768 else "mobile_web",
+            rights_basis="owned",
+            digest="a" * 64,
+            screenshot_digest="b" * 64,
+        )
+    for task in ("empty state dashboard", "empty-state", "dashboard empty states"):
+        with patch("apps.catalogue.services.embed") as embed:
+            assert search_designs(task)[0] == [target]
+            embed.assert_not_called()
+        refs = design_context(user, task, "", "any", 3)["references"]
+        assert [ref["id"] for ref in refs] == [str(target.pk)]
+    assert search_designs("empty state dashboard default state")[0] == []
+    assert search_designs("empty state dashboard", kind="auth_form")[0] == []
+
+
+def test_sign_in_error_state_stays_in_auth(user):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.models import CaptureReceipt, Site
+
+    task = "sign in error state"
+    reference(user, "dashboard", task)
+    ordinary = reference(user, "auth_form", "Sign in")
+    ordinary.description = task
+    ordinary.save()
+    target = reference(user, "auth_form", "Sign in")
+    target.site = Site.objects.create(name="Example", url="https://example.org/")
+    target.viewport_width = 390
+    target.save()
+    CaptureReceipt.objects.create(
+        design=target,
+        key="login-error",
+        state="error",
+        platform="ios",
+        rights_basis="owned",
+        digest="a" * 64,
+        screenshot_digest="b" * 64,
+    )
+    assert search_designs(task)[0] == [target]
+    assert [item["id"] for item in search_sections(task, "", 1)["items"]] == [str(target.pk)]
+    assert search_designs("desktop " + task)[0] == []
+    target.viewport_width = 1400
+    target.save()
+    assert search_designs(task)[0] == []

@@ -2,9 +2,13 @@
 
 import re
 from dataclasses import dataclass
+from typing import get_args
 from urllib.parse import urlsplit
 
+from django.db.models import Case, F, Q, Value, When
+
 from apps.catalogue.models import Design
+from apps.catalogue.schemas import State
 
 Kind = Design.Kind
 SECTION_KINDS = (Kind.HERO, Kind.CTA, Kind.NAVIGATION, Kind.FOOTER, Kind.AUTH_FORM)
@@ -262,8 +266,47 @@ def tokens(text):
     return set(normalized.split())
 
 
+CAPTURE_STATES = get_args(State)
+STATE_PHRASE = re.compile(r"\b(" + "|".join(CAPTURE_STATES) + r") states?\b")
+
+
+def requested_states(query, state):
+    """Match explicit state phrases to moderation data, never to incidental copy."""
+    normalized = " ".join(re.findall(r"[^\W_]+", query.casefold()))
+    requested = set(STATE_PHRASE.findall(normalized))
+    if state:
+        requested.add(state)
+    return requested
+
+
+def with_task_state(designs, query, *, filter_mismatch=False):
+    """Join only for explicit state tasks. Keep nonmatches for taste and style pins."""
+    required = requested_states(query, "")
+    if not required:
+        return designs
+    valid = Q(site__isnull=False, receipt__state__in=required) & (
+        Q(viewport_width__gte=768, receipt__platform="desktop_web")
+        | Q(viewport_width__lt=768, receipt__platform__in=["mobile_web", "ios", "android"])
+    )
+    # Empty string keeps ordinary references on the metadata-only path.
+    cases = [When(receipt__isnull=True, then=Value(""))]
+    if len(required) == 1:
+        cases.append(When(valid, then=F("receipt__state")))
+    designs = designs.annotate(task_state=Case(*cases))
+    return designs.filter(task_state__isnull=False) if filter_mismatch else designs
+
+
+def required_state_terms(modifiers):
+    state_terms = modifiers & {"emptystate", "errorstate", "state"}
+    if "state" in state_terms:
+        state_terms.update(modifiers.intersection(CAPTURE_STATES))
+    return state_terms
+
+
 def labels(design):
     result = tokens(design.title)
+    if state := getattr(design, "task_state", ""):
+        result.update(tokens(f"{state} state"))
     for tag in design.tags.all():
         result.update(tokens(tag.name))
     excluded = exclusions(result)
@@ -387,7 +430,8 @@ class Intent:
         if design.kind != self.kind:
             return 0
         fields = labels(design)
-        supported = self.markers <= fields | workflow_terms(fields)
+        required = self.markers | required_state_terms(modifiers)
+        supported = required <= fields | workflow_terms(fields)
         if not supported or recovery_entry_only(self.markers, fields):
             return 0
         fields.update(tokens(design.industry))
@@ -418,6 +462,9 @@ def intent_from_terms(terms):
     normalized = workflow_terms(terms | exclusions(negative))
     for kind, groups in WORKFLOWS.items():
         markers = set().union(*(group for group in groups if group <= normalized))
+        # A state alone must not override a named screen (e.g. sign-in error state).
+        if markers and markers <= {"emptystate", "errorstate"} and terms & SCREENS.keys():
+            continue
         if markers:
             markers = (markers - exclusions(negative)) | negative
             modifiers = {word for word in terms if VARIANTS.get(word, word) not in markers}
@@ -453,3 +500,20 @@ def related_ids(ranked, literal):
         return []
     floor = max(0.70, scores[0][1] - 0.06)
     return [pk for pk, score in scores if score >= floor][:48]
+
+
+def task_matches(designs, task):
+    """Use the same conservative local evidence for context and decision review."""
+    designs = (d for d in designs if getattr(d, "task_state", "") is not None)
+    intent = intent_for(task)
+    if intent:
+        return [d for d in designs if intent.matches(d)]
+    terms = tokens(task) - FILLER
+    keywords = terms - VIEWPORTS
+    if not keywords:
+        return []
+    return [
+        d
+        for d in designs
+        if matches_viewport(terms, d) and keywords <= labels(d) | tokens(f"{d.kind} {d.industry}")
+    ]

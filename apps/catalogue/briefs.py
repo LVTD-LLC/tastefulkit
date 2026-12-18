@@ -12,8 +12,9 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
 from apps.catalogue.arena import eligible_designs
-from apps.catalogue.context import preview, scoped, task_matches
+from apps.catalogue.context import preview, scoped
 from apps.catalogue.models import PinNote, ProjectBrief, SavedDesign
+from apps.catalogue.retrieval import task_matches
 from tastefulkit.markdown import markdown_exempt
 
 
@@ -169,7 +170,7 @@ def project_context(user, project, task, kind, platform, limit):
     saves, notes = shared_pins(brief, user)
     # At most six pins. Rank only this owner's visible pins, before truncation.
     designs = list(
-        scoped(eligible_designs(), kind, platform)
+        scoped(eligible_designs(), kind, platform, task=task)
         .filter(saves__in=saves)
         .only("id", "kind", "title", "viewport_width", "thumbnail", "screenshot", "industry")
         .order_by("-saves__created_at", "pk")
