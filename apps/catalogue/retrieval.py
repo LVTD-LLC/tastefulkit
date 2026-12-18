@@ -79,6 +79,7 @@ ALIASES = (
 )
 PATTERNS = [(re.compile(rf"\b(?:{pattern})\b"), label) for pattern, label in ALIASES]
 SCREENS = {
+    "auth_entry": Kind.AUTH_FORM,
     "signin": Kind.AUTH_FORM,
     "signup": Kind.AUTH_FORM,
     "pricing": Kind.PRICING,
@@ -310,9 +311,14 @@ def normalized_tokens(normalized):
         normalized = pattern.sub(label, normalized)
     # Only collapse credential labels in explicit entry tasks, after verification
     # phrases have been recognized. Keep literal address/number constraints elsewhere.
-    if re.search(r"\bsign(?:in|up)\b", normalized):
+    if re.search(r"\b(?:sign(?:in|up)|auth_entry)\b", normalized):
         normalized = re.sub(r"\bemail address\b", "email", normalized)
         normalized = re.sub(r"\bphone number\b", "phone", normalized)
+    normalized = re.sub(
+        rf"\b(cannot|can t|unable to|no|without) continue with ({PROVIDER}|phone|email|passkey)\b",
+        r"\1 \2",
+        normalized,
+    )
     normalized = COUNT_PHRASE.sub(pricing_count, normalized)
     normalized = BLOCKED_ACTION.sub(
         lambda m: (
@@ -359,10 +365,22 @@ def request_subject(text):
     return re.sub(r"\b(page|screen) designs$", r"\1", subject)
 
 
+# Query-only shorthand: a method may be offered at either entry point.
+# Never turn "continue with" in supporting copy into proof of a login.
+PROVIDERS = ("google", "github", "apple", "microsoft", "okta", "sso")
+PROVIDER = "|".join(PROVIDERS)
+SHARED_ENTRY = re.compile(
+    rf"\b(?:continue|authentication) with (?:a |an )?({PROVIDER}|phone|email|passkey)\b"
+)
+PROVIDER_AUTH = re.compile(rf"\b({PROVIDER}) authentication\b")
+
+
 def task_terms(query):
     """Strip request framing only at task boundaries, never from catalogue evidence."""
     text = plain_text(query)
     core = request_subject(text)
+    core = SHARED_ENTRY.sub(r"auth_entry \1", core)
+    core = PROVIDER_AUTH.sub(r"auth_entry \1", core)
     terms = normalized_tokens(core) - FILLER
     # A bare request or a viewport alone cannot substantiate a citation.
     if core != text and not terms - VIEWPORTS:
@@ -417,7 +435,10 @@ def labels(design):
     for count in (result & PRICING_COUNTS) - excluded:
         unit = count.split("_")[1]
         result.update({unit, unit + "s"})
-    return {t for t in result if VARIANTS.get(t, t) not in excluded}
+    direct = {t for t in result if VARIANTS.get(t, t) not in excluded}
+    if design.kind == Kind.AUTH_FORM and direct & {"signin", "signup"}:
+        direct.add("auth_entry")
+    return direct
 
 
 def workflow_terms(terms):
@@ -430,6 +451,7 @@ def workflow_terms(terms):
 # Do not credit supporting prose for a requested action, provider or state.
 STRICT_TERMS = {
     Kind.AUTH_FORM: {
+        "auth_entry",
         "signin",
         "signup",
         "google",
@@ -483,6 +505,7 @@ def matches_viewport(terms, design):
 
 
 ENTRY_METHODS = {"password", "passwordless", "email", "phone", "username", "passkey"}
+SHARED_METHODS = {*PROVIDERS, "auth_entry"}
 PASSWORD_SUPPORT = re.compile(
     r"\b(?:(?:forgotten|forgot|lost|reset|recover|change|new|without|no) (?:a |my |your )?"
     r"password|password (?:recovery|reset|help|change))\b"
@@ -498,7 +521,9 @@ def supports_cta_count(modifiers, fields):
 
 def supports_auth_task(task, design, captured):
     """Recovery links and incidental prose do not demonstrate credential entry."""
-    if not task & {"signin", "signup"}:
+    if "auth_entry" in task and not (task & SHARED_METHODS) <= captured:
+        return False
+    if not task & {"signin", "signup", "auth_entry"}:
         return not recovery_entry_only(task, captured)
     methods = task & ENTRY_METHODS
     if not methods <= captured:

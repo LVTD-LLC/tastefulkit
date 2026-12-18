@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Find sign-in or registration examples with “continue with Google” and similar method searches. Require direct evidence for both the method and an entry point.
+
 - Match sign-in and signup methods phrased with “via” or “using”, including email addresses and phone numbers. Do not treat phone mockups as credentials.
 
 - Group outstanding implementation checks by width and state in MCP decision receipts. Prioritize possible regressions without treating a missing retest as a fix.

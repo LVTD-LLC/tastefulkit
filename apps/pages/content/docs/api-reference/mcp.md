@@ -619,6 +619,11 @@ Try `sign up via Google`, `login using my phone number` or
 `sign in with email address and password`. A phone preview or mockup
 is not evidence that a visitor can enter a phone number.
 
+If either login or registration works, try `continue with Google` or
+`GitHub authentication`. These searches require a title or tag for the
+method and for at least one entry point. They don’t verify button text
+or show that both paths are available.
+
 Use `sign in with password` for password entry. A recovery link alone
 doesn’t qualify. For passwordless entry, try `sign in without a password`.
 Check the screenshot before assuming which methods are available.
