@@ -126,6 +126,9 @@ is the contribution and merge contract.
   on full replacement. Bind saves and signed comparisons to that version;
   exclude outdated saves and entire outdated pairs from personal replay only.
   Preserve collection membership, one-vote constraints and global history.
+- Catalogue 0018 adds a per-save pause and explicit taste generation. Use
+  save_counts for both detail and ranking. Null generation uses the original
+  save date. Reconfirmation never changes collection order, pins or notes.
 - Personal rankings replay current-generation choices, then add normalized metadata
   affinity from tags/kinds/industries and saves. They use no catalogue inference,
   query embeddings, or other accounts' taste. No personal signal falls back to
