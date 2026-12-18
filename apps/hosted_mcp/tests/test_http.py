@@ -22,6 +22,7 @@ EXPECTED_TOOLS = {
     "search_designs",
     "list_designs",
     "get_design",
+    "get_design_tokens",
     "get_design_preview",
     "compare_design_previews",
     "get_design_filters",
@@ -2499,3 +2500,69 @@ def test_guide_citations_distinguish_editorial_changes_from_screenshot_drift(
     assert review()["decisions"][0]["citation"] == "guide_changed"
     del choice["guide_version"]
     assert not review()["needs_citation_review"]
+
+
+def test_design_tokens_are_bounded_versioned_guide_evidence(http, design):
+    design.design_markdown = (
+        """---
+name: Sample
+colors:
+  surface: '#AbC456'
+  ink: rgb(0, 9, 255)
+  invalid: rgb(256,0,0)
+  alias: '{colors.ink}'
+typography:
+  heading:
+    fontFamily: '"Example Sans", sans-serif'
+    fontSize: 24px
+    fontWeight: 600
+    letterSpacing: -0.5px
+    lineHeight: 32px
+    custom: PRIVATE_MARKER
+  unsafe:
+    fontFamily: url(PRIVATE_MARKER)
+    fontSize: 24px
+    fontWeight: 400
+---
+## Notes
+"""
+        + "PRIVATE_MARKER " * 8
+    )
+    design.save()
+    args = {"design_id": str(design.pk)}
+    detail = data(http, "get_design", **args)
+    args.update({k: detail[k] for k in ("reference_version", "guide_version")})
+    tokens = data(http, "get_design_tokens", **args)
+    assert tokens["colors"] == {"surface": "#abc456", "ink": "#0009ff"}
+    assert tokens["typography"] == {
+        "heading": {
+            "fontFamily": '"Example Sans", sans-serif',
+            "fontSize": "24px",
+            "fontWeight": 600,
+            "letterSpacing": "-0.5px",
+            "lineHeight": "32px",
+        }
+    }
+    assert tokens["omitted"] == {"colors": 2, "typography": 1}
+    assert "PRIVATE_MARKER" not in str(tokens)
+    assert all(tokens[k] == v for k, v in args.items())
+    assert call(http, "get_design_tokens", **dict(args, reference_version="0" * 64))["isError"]
+    design.design_markdown += "edit"
+    design.save()
+    assert call(http, "get_design_tokens", **args)["isError"]
+    del args["guide_version"]
+    assert data(http, "get_design_tokens", **args)["guide_version"] != tokens["guide_version"]
+    design.published = False
+    design.save()
+    assert call(http, "get_design_tokens", **args)["isError"]
+
+
+@pytest.mark.parametrize(
+    "guide", ["", "legacy", "---\nname: !!timestamp invalid\n---\n", "---\nx: &x [*x]\n---\n"]
+)
+def test_missing_or_unreadable_tokens_abstain(http, design, guide):
+    design.design_markdown = guide
+    design.save()
+    tokens = data(http, "get_design_tokens", design_id=str(design.pk))
+    assert tokens["status"] == ("unavailable" if guide else "missing")
+    assert not tokens["colors"] and not tokens["typography"]

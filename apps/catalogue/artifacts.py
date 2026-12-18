@@ -108,6 +108,12 @@ def read_design_markdown(upload):
         raise ValueError("DESIGN.md must be UTF-8 text.") from exc
     if "\x00" in text:
         raise ValueError("DESIGN.md contains invalid characters.")
+    validated_guide_tokens(text)
+    return text
+
+
+def validated_guide_tokens(text):
+    """Parse bounded, decoded guide text under the same rules as ingestion."""
     lines = text.splitlines()
     if not lines or lines[0] != "---" or "---" not in lines[1:]:
         raise ValueError("DESIGN.md requires YAML front matter and Markdown guidance.")
@@ -129,4 +135,4 @@ def read_design_markdown(upload):
     if len(body) < 80 or not re.search(r"^## .+", body, re.MULTILINE):
         raise ValueError("DESIGN.md requires actionable Markdown sections, not just tokens.")
     _check_references(tokens, tokens, (), set())
-    return text
+    return tokens
