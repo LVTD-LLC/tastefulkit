@@ -6,9 +6,10 @@ from django.utils import timezone
 
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.briefs import brief_version, image_hash, shared_pins
-from apps.catalogue.context import scoped, task_matches
+from apps.catalogue.context import scoped
 from apps.catalogue.flows import screen_citation
 from apps.catalogue.models import ProjectBrief
+from apps.catalogue.retrieval import task_matches
 from apps.catalogue.services import reference_version
 
 
@@ -168,7 +169,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
 
     ids = {item.design_id for item in decisions}
     designs = (
-        scoped(eligible_designs(), "", platform)
+        scoped(eligible_designs(), "", platform, task=task)
         .only("title", "kind", "screenshot", "viewport_width", "industry")
         .filter(pk__in=ids)
         .in_bulk()

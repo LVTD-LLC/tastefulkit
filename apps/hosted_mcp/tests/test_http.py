@@ -1732,3 +1732,39 @@ def test_compare_preview_iterations(http, design):
     for invalid in ([], [ok] * 9, [dict(ok, url="private")]):
         decisions[0]["previous_previews"] = invalid
         assert call(http, "review_design_decisions", **args)["isError"]
+
+
+def test_capture_state_pin_and_task_review(http, user, design):
+    from apps.catalogue.models import CaptureReceipt, ProjectBrief, SavedDesign, Site
+
+    brief = ProjectBrief.objects.create(owner=user, project="demo", share_mcp=True)
+    design.kind = "dashboard"
+    design.title = "Default state dashboard"
+    design.site = Site.objects.create(name="Example", url="https://example.org/")
+    design.save()
+    CaptureReceipt.objects.create(
+        design=design,
+        key="internal-capture-key",
+        state="empty",
+        platform="desktop_web" if design.viewport_width >= 768 else "mobile_web",
+        rights_basis="owned",
+        digest="a" * 64,
+        screenshot_digest="b" * 64,
+    )
+    brief.pins.add(SavedDesign.objects.create(user=user, design=design))
+    decision = dict(design_id=str(design.pk), choice="Layout", reason="Inspect state")
+    for task, supported in [("default state dashboard", False), ("empty state dashboard", True)]:
+        context = data(http, "get_design_context", task=task, project="demo")
+        (pin,) = context["references"]
+        assert pin["task_metadata_match"] is supported
+        review = data(
+            http,
+            "review_design_decisions",
+            task=task,
+            project="demo",
+            brief_version=context["brief_version"],
+            decisions=[dict(decision, basis="task"), dict(decision, basis="project_pin")],
+        )
+        assert review["needs_citation_review"] == ([] if supported else [1])
+        assert review["decisions"][1]["citation"] == "current_project_pin"
+        assert "internal-capture-key" not in str((context, review))

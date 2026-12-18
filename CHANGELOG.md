@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Match explicit state requests against reviewed captures in design and section search, private context and task citations. Keep style pins separate.
+
 - Group preview issues, missing retests and unchecked targets by inspected project pin for private owner review.
 
 - Compare reported preview outcomes across iterations in private decision receipts. Surface missing retests without storing history or counting old checks as current.

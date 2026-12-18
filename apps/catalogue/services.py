@@ -8,7 +8,14 @@ from django.shortcuts import get_object_or_404
 
 from apps.catalogue.models import Design, Tag
 from apps.catalogue.providers import embed
-from apps.catalogue.retrieval import intent_for, related_ids
+from apps.catalogue.retrieval import (
+    diverse,
+    intent_for,
+    related_ids,
+    requested_states,
+    task_matches,
+    with_task_state,
+)
 from apps.catalogue.vector_store import search_vectors
 
 
@@ -46,10 +53,13 @@ def search_designs(
         return designs, "recent"
     query = query.strip()[:300]
     designs = designs.defer("design_markdown")
+    designs = with_task_state(designs, query, filter_mismatch=True)
     intent = intent_for(query)
     if intent:
         candidates = designs.filter(kind=intent.kind)
         return intent.ranked(candidates), "text"
+    if requested_states(query, ""):
+        return diverse(task_matches(designs.exclude(kind=Design.Kind.UI_LIBRARY), query)), "text"
     return hybrid_search(designs, query)
 
 

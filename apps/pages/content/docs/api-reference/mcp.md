@@ -356,6 +356,13 @@ separate state filter must agree. For whole journeys, use the state filter
 to restrict the preview step.
 Single words remain literal: `Map` is not a request for column mapping.
 
+For individually reviewed captures, design and section search, task context
+and task citations also check explicit state phrases against the capture.
+A default screen tagged “empty state” won’t match an empty-state task.
+A project pin can still guide style without matching the task. Ordinary
+references without a reviewed state can match by metadata alone. Use
+`search_product_screens` when you need reviewed evidence.
+
 Screens from published journeys appear first. Standalone results are individually
 reviewed captures, not inferred steps. When `source` is `standalone`, the outer
 ID and position are null and the link opens the design, not a journey.

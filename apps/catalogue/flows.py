@@ -1,8 +1,6 @@
 """Resolve complete flow manifests against current visibility before any serialization."""
 
-import re
 from itertools import batched
-from typing import get_args
 
 from django.conf import settings
 from django.core.paginator import Paginator
@@ -25,20 +23,10 @@ from apps.catalogue.retrieval import (
     labels,
     matches_viewport,
     recovery_entry_only,
+    requested_states,
     tokens,
+    with_task_state,
 )
-from apps.catalogue.schemas import State
-
-STATE_PHRASE = re.compile(r"\b(" + "|".join(get_args(State)) + r") states?\b")
-
-
-def requested_states(query, state):
-    """Match explicit state phrases to moderation data, never to incidental copy."""
-    normalized = " ".join(re.findall(r"[^\W_]+", query.casefold()))
-    requested = set(STATE_PHRASE.findall(normalized))
-    if state:
-        requested.add(state)
-    return requested
 
 
 def published_flows(platform="", flow_id=None, *, containing=None):
@@ -323,6 +311,7 @@ def search_sections(query, kind, page):
         metadata = f"{d.kind} {SECTIONS[d.kind]} {d.industry} {site}"
         return matches_viewport(terms, d) and terms - VIEWPORTS <= labels(d) | tokens(metadata)
 
+    candidates = with_task_state(candidates, query, filter_mismatch=True)
     pager = Paginator(diverse(d for d in candidates if matches_section(d)), 12)
     current_page = pager.get_page(page)
     return {
