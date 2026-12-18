@@ -57,6 +57,7 @@ storage or environment-variable support rather than committing credentials.
 | `list_saved_designs` | Browse your saved collection, newest saves first. Use `page` for batches of 12. |
 | `list_designs` | Browse the newest published, ready designs, with optional `kind`, `tag`, `industry`, `site` (UUID), and `page`. |
 | `search_designs` | Search with `q` and the same filters; uses semantic search when available and falls back to text. |
+| `compare_design_previews` | Compare two public thumbnails, tags and task evidence in one call. |
 | `get_design_preview` | Show a thumbnail or a numbered screenshot slice of one public reference. |
 | `get_design` | Fetch one `design_id`, with metadata, available DESIGN.md text, source URL, screenshot URL, thumbnail URL, optional site and up to six related references. |
 | `get_design_filters` | Discover kinds, tags and industries used by visible designs. |
@@ -511,6 +512,19 @@ If your assistant accepts MCP images but cannot open links, call
 JPEG thumbnail up to 768 pixels on the longest side and reports its width
 and height. Use it to compare broad layout and color. The thumbnail can
 be cropped. Do not claim to have checked the full screenshot or small text.
+
+To compare two candidates, call `compare_design_previews` with a short
+`task` like `minimal pricing` and exactly two entries in `references`. Each
+entry needs a distinct `design_id` and its `reference_version` from search.
+If either reference is unavailable or changed, refresh both before retrying.
+
+Read the two labeled thumbnails in request order. Check `same_kind` and
+`same_viewport_group` (below 768 pixels or at least 768) before attributing
+differences to style. Compare `shared_tags` with each reference's
+`only_here_tags` (up to 20 per list). A missing tag does not mean a feature
+is absent. If `task_metadata_match` is false, treat that reference as style
+inspiration, not evidence for the task. This comparison records no vote.
+Report `reference_inspection: "thumbnail"` only for images you actually saw.
 
 To look below the fold without opening a signed link, pass the same
 `design_id`, its `reference_version` and `screenshot_slice: 1` to

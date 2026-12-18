@@ -23,6 +23,7 @@ EXPECTED_TOOLS = {
     "list_designs",
     "get_design",
     "get_design_preview",
+    "compare_design_previews",
     "get_design_filters",
     "get_user_info",
     "get_design_context",
@@ -229,7 +230,7 @@ def test_signed_screenshot_links_are_refreshed(http, design):
     assert first["screenshot_url"] != second["screenshot_url"]
 
 
-def test_real_mcp_client_over_http(key, design):
+def test_real_mcp_client_over_http(key, design, pair):
     from io import BytesIO
 
     from django.core.files.base import ContentFile
@@ -238,6 +239,8 @@ def test_real_mcp_client_over_http(key, design):
     output = BytesIO()
     Image.new("RGB", (240, 160), "blue").save(output, "PNG")
     design.thumbnail.save("client.png", ContentFile(output.getvalue()))
+    other = Design.objects.get(pk=pair[0]["design_id"])
+    other.thumbnail.save("client2.png", ContentFile(output.getvalue()))
 
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -262,6 +265,11 @@ def test_real_mcp_client_over_http(key, design):
                     )
                     assert inline.content[1].type == "image"
                     assert inline.structured_content["width"] == 240
+                    comparison = await client.call_tool(
+                        "compare_design_previews", {"references": pair, "task": "pricing"}
+                    )
+                    assert [b.type for b in comparison.content] == ["text", "image"] * 2
+                    assert comparison.structured_content["shared_tags"] == ["minimal"]
 
             asyncio.run(check())
         finally:
@@ -2103,3 +2111,102 @@ def test_screenshot_slice_limits_before_crop_and_releases_slot():
         crop.assert_not_called()
     assert SLICE_SLOT.acquire(blocking=False)
     SLICE_SLOT.release()
+
+
+@pytest.fixture
+def pair(design, user):
+    from apps.catalogue.services import reference_version
+
+    other = Design.objects.create(
+        title="Pricing",
+        kind="pricing_page",
+        source_url="https://example.org",
+        fingerprint="b" * 64,
+        submitted_by=user,
+        viewport_width=390,
+        capture_status="ready",
+        screenshot="other.jpg",
+        thumbnail="other-thumb.jpg",
+    )
+    other.tags.add(design.tags.get(), Tag.objects.create(name="dark"))
+    return [
+        {"design_id": str(d.pk), "reference_version": reference_version(d)} for d in (other, design)
+    ]
+
+
+def test_compare_versioned_previews(http, pair):
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+
+    for item, color in zip(pair, ("black", "white"), strict=True):
+        output = BytesIO()
+        Image.new("RGB", (20, 10), color).save(output, "PNG")
+        row = Design.objects.get(pk=item["design_id"])
+        row.thumbnail.save("private-path.png", ContentFile(output.getvalue()))
+    result = call(http, "compare_design_previews", references=pair, task="minimal landing page")
+    assert [b["type"] for b in result["content"]] == ["text", "image", "text", "image"]
+    assert "private-path" not in str(result)
+    comparison = result["structuredContent"]
+    assert comparison["shared_tags"] == ["minimal"]
+    assert not comparison["same_kind"] and not comparison["same_viewport_group"]
+    a, b = comparison["references"]
+    for index, row in enumerate((a, b)):
+        assert pair[index].items() <= row.items()
+        assert row["source"] == "thumbnail"
+        assert row["design_id"] in result["content"][index * 2]["text"]
+    assert not a["task_metadata_match"] and b["task_metadata_match"]
+    assert a["only_here_tags"] == ["dark"] and b["only_here_tags"] == []
+    assert a["approximate_palette"][0]["hex"] == "#000000"
+    assert b["approximate_palette"][0]["hex"] == "#ffffff"
+
+
+def test_invalid_pair_never_reads_storage(http, pair, user, design):
+    user.is_superuser = True
+    user.save()
+    with patch("apps.hosted_mcp.previews.encode_thumbnail") as encode:
+        first, second = pair
+        for items in (
+            [first],
+            [first, first],
+            pair + [first],
+            [first, {**second, "reference_version": "0" * 64}],
+            [first, {**second, "design_id": str(uuid4())}],
+            [first, {**second, "url": "https://example.com"}],
+        ):
+            assert call(http, "compare_design_previews", references=items, task="pricing")[
+                "isError"
+            ]
+        design.published = False
+        design.save()
+        assert call(http, "compare_design_previews", references=pair, task="pricing")["isError"]
+        encode.assert_not_called()
+
+
+def test_pair_discards_both_images_on_change(http, pair):
+    def replace_first(field):
+        if field.name == "thumb.jpg":
+            Design.objects.filter(pk=pair[0]["design_id"]).update(thumbnail="changed.png")
+        return (10, 10), "discarded-image", [{"hex": "#abcdef", "percent": 100}]
+
+    with patch("apps.hosted_mcp.previews.encode_thumbnail", side_effect=replace_first) as encode:
+        result = call(http, "compare_design_previews", references=pair, task="pricing")
+        assert encode.call_count == 2
+        assert (
+            result["isError"]
+            and "discarded-image" not in str(result)
+            and "#abcdef" not in str(result)
+        )
+
+
+def test_comparison_storage_error_does_not_leak_first_image(http, pair):
+    first = (10, 10), "discarded-image", [{"hex": "#abcdef", "percent": 100}]
+    with patch(
+        "apps.hosted_mcp.previews.encode_thumbnail", side_effect=[first, OSError("private-path")]
+    ):
+        result = call(http, "compare_design_previews", references=pair, task="pricing")
+        assert result["isError"]
+        assert not any(
+            token in str(result) for token in ("discarded-image", "private-path", "#abcdef")
+        )

@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Compare two public thumbnails in one MCP call with version checks, task evidence, viewport widths, palettes and shared or differing tags. No Arena vote is recorded.
+
 - Match pricing tier and plan counts in words or digits using explicit title or tag evidence, not description-only mentions.
 
 - Find single- and dual-CTA heroes by count. Ignore unrelated numbers, conflicting labels and description-only counts.
