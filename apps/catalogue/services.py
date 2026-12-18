@@ -129,13 +129,21 @@ def clean_search_text(value):
     return value.replace("\x00", "").encode("utf-8", "replace").decode()[:300]
 
 
+def shortlist_item(design):
+    """Reuse prefetched evidence without changing admin submission responses."""
+    item = serialize_design(design)
+    if design.kind != Design.Kind.UI_LIBRARY:
+        item["reference_version"] = reference_version(design)
+    return item
+
+
 def design_page(query="", kind="", tag="", industry="", page=1, *, site="", has_motion=False):
     """Shared REST/MCP search, visibility, pagination and screenshot serialization."""
     designs, mode = search_designs(query, kind, tag, industry, site=site, has_motion=has_motion)
     pager = Paginator(designs, 24)
     current = pager.get_page(page)
     return {
-        "items": [serialize_design(design) for design in current],
+        "items": [shortlist_item(design) for design in current],
         "page": current.number,
         "pages": pager.num_pages,
         "total": pager.count,
@@ -157,7 +165,7 @@ def reference_version(design):
     return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
 
 
-def design_detail(design_id, user):
+def design_detail(design_id, user, *, expected_version=None):
     admin = user.is_active and user.is_superuser
     designs = (
         Design.objects.select_related("site", "ui_library").defer("embedding")
@@ -167,6 +175,9 @@ def design_detail(design_id, user):
     design = get_object_or_404(
         designs.select_related("site", "ui_library").prefetch_related("tags"), pk=design_id
     )
+    version = reference_version(design)
+    if expected_version is not None and version != expected_version:
+        raise ValueError("Reference changed. Refresh your shortlist before inspecting it.")
     result = serialize_design(
         design,
         admin=admin,
@@ -174,8 +185,8 @@ def design_detail(design_id, user):
         include_design_markdown=user.is_authenticated and user.is_active,
     )
 
-    result["reference_version"] = reference_version(design)
-    result["related_designs"] = [serialize_design(item) for item in related_designs(design)[:6]]
+    result["reference_version"] = version
+    result["related_designs"] = [shortlist_item(item) for item in related_designs(design)[:6]]
     return result
 
 

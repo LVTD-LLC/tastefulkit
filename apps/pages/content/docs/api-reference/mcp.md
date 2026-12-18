@@ -508,7 +508,10 @@ transparent pixels count too. These are not CSS values or contrast checks.
 Reading the estimates alone does not count as inspecting the image.
 
 To inspect the same version you shortlisted, pass its `reference_version`
-to `get_design_preview` along with the ID. Find it on references from
+to `get_design_preview` or `get_design` along with the ID. Visual references in
+`search_designs`, `list_designs` and `related_designs` include this version,
+so you can request a version-checked thumbnail without fetching details first.
+You can also find it on references from
 `get_design_context` and `list_saved_designs`, or on the design in a screen,
 flow step or page section. If the reference changed, refresh the shortlist
 and compare again. Use the version returned with the image and report

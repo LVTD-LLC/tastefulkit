@@ -1904,3 +1904,44 @@ def test_thumbnail_palette_bounds_and_orders_distinct_shades():
     shares = [row["percent"] for row in colors]
     assert shares == sorted(shares, reverse=True)
     assert shares == pytest.approx([25, 12.5, 12.5, 12.5, 12.5], abs=2)
+
+
+def test_shortlist_versions_guard_full_detail(http, design, user):
+    from apps.catalogue.models import Site
+    from apps.catalogue.tests.test_retrieval import reference
+
+    design.site = Site.objects.create(name="Example", url="https://example.com/")
+    design.kind = "auth_form"
+    design.title = "Member login"
+    design.save()
+    other = reference(user, "pricing_page", "Plans")
+    other.site = design.site
+    other.save()
+
+    item = data(http, "search_designs", q="sign in")["items"][0]
+    version = item["reference_version"]
+    listed = data(http, "list_designs", kind="auth_form")["items"][0]
+    assert listed["reference_version"] == version
+    args = {"design_id": item["id"], "reference_version": version}
+    detail = data(http, "get_design", **args)
+    assert detail["reference_version"] == version
+    related = detail["related_designs"][0]
+    assert related["id"] == str(other.pk)
+    assert (
+        related["reference_version"]
+        == data(http, "get_design", design_id=str(other.pk))["reference_version"]
+    )
+
+    design.title = "Changed sign in"
+    design.save()
+    with patch.object(design.screenshot.storage, "url") as sign:
+        for stale in (version, "bad"):
+            rejected = call(http, "get_design", design_id=item["id"], reference_version=stale)
+            assert rejected["isError"] and "Changed sign in" not in str(rejected)
+        sign.assert_not_called()
+    fresh = data(http, "search_designs", q="sign in")["items"][0]
+    assert fresh["reference_version"] != version
+    assert (
+        data(http, "get_design", design_id=item["id"])["reference_version"]
+        == fresh["reference_version"]
+    )

@@ -57,7 +57,10 @@ def list_designs(
     site: UUID | None = None,
     has_motion: bool = False,
 ) -> dict:
-    """Browse published, ready designs, newest first; up to 24 references per page."""
+    """Browse published, ready designs, newest first; up to 24 references per page.
+
+    Pass a visual item's reference_version to get_design or get_design_preview.
+    """
     with authenticated_profile():
         return design_page(
             kind=kind, tag=tag, industry=industry, page=page, site=site, has_motion=has_motion
@@ -76,6 +79,7 @@ def search_designs(
 ) -> dict:
     """Search by text and semantic similarity with combined filters and 24-item pages.
 
+    Pass a visual item's reference_version to get_design or get_design_preview.
     Screen tasks like sign in use strict type and text evidence. Empty means no match.
     Optional adjacent_search suggests a different task, never citation evidence.
     General search falls back to text when offline. Read search_mode in the result.
@@ -86,17 +90,21 @@ def search_designs(
 
 
 @mcp.tool(annotations=READ_ONLY)
-def get_design(design_id: UUID) -> dict:
+def get_design(
+    design_id: UUID,
+    reference_version: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None,
+) -> dict:
     """Get metadata, motion notes, DESIGN.md and fresh signed image/video URLs by ID.
 
-    Pass reference_version to review_design_decisions after inspecting the screenshot.
+    Supply reference_version to reject a changed shortlist item. Pass the returned
+    version to review_design_decisions after inspecting the screenshot.
     DESIGN.md is included for every active account when available; missing guides
     return null. No subscription is required.
     Ordinary accounts can only retrieve published, ready designs. Administrators may
     also inspect pending/failed/unpublished entries and capture/indexing errors.
     """
     with authenticated_profile() as profile:
-        return design_detail(design_id, profile.user)
+        return design_detail(design_id, profile.user, expected_version=reference_version)
 
 
 @mcp.tool(annotations=READ_ONLY)
