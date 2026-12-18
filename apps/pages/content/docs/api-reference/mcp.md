@@ -473,6 +473,13 @@ response used semantic search or text matching. For tasks like `sign in` and
 titles or tags. An empty list means no verified match under the current filters.
 Do not present a different screen as evidence for the missing task.
 
+For a nonempty query, read `match_basis` on each item, not just the page’s
+`search_mode`. Prefer `task_metadata` for the requested task. A
+`description` result needed supporting prose for a modifier, so use it for
+browsing only. General searches can mix `keyword` text hits with
+`similarity` suggestions. Neither guarantees the right screen. Check the
+capture before making a visual claim.
+
 For recognized screen tasks, “show me sign in examples” and “examples of
 sign in screens” use the same evidence as `sign in`. “Give me 3 examples of
 sign in forms” searches for sign-in forms, not the number 3. Counts in the

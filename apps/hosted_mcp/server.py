@@ -82,7 +82,8 @@ def search_designs(
     Pass a visual item's reference_version to get_design or get_design_preview.
     Screen tasks like sign in use strict type and text evidence. Empty means no match.
     Optional adjacent_search suggests a different task, never citation evidence.
-    General search falls back to text when offline. Read search_mode in the result.
+    Read search_mode and per-item match_basis. Prefer task_metadata; description
+    is for browsing. General keyword hits may precede similarity suggestions.
     """
     with authenticated_profile():
         result = design_page(q, kind, tag, industry, page, site=site, has_motion=has_motion)

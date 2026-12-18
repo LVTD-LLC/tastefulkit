@@ -548,6 +548,7 @@ class Intent:
         for design in candidates:
             strength = self.strength(design, description=True)
             if strength:
+                design.match_basis = "task_metadata" if strength == 2 else "description"
                 (direct if strength == 2 else incidental).append(design)
         return diverse(direct) + diverse(incidental)
 
