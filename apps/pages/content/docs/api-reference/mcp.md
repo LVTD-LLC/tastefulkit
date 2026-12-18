@@ -357,6 +357,35 @@ and `unchecked_targets` still lists keyboard focus. A free-text `preview_check`
 doesn't cover a target. Without targets, an empty list says nothing about
 coverage. Fix issues and rerun the review with fresh observations.
 
+### Check a color pair on the implementation
+
+If you know the foreground and background at the element, add `contrast`
+to a preview observation. Use one observation per element and pair:
+
+```json
+{
+  "width": 390, "state": "error", "outcome": "ok",
+  "observation": "The inline error fits on one line.",
+  "contrast": {
+    "element": "email error", "usage": "text",
+    "foreground": "#777777", "background": "#FFFFFF"
+  }
+}
+```
+
+Here the layout fits but the ratio is only 4.4781:1. The plan flags an
+issue. The receipt preserves your original observation and keeps
+`reported_issues` separate from calculated failures.
+
+Use actual opaque sRGB colors in six-digit hex. Don't guess from a guide,
+thumbnail, gradient or translucent layer. `contrast_checks` points to the
+decision, source array and observation (starting at 1). Read `meets_minimum`:
+the tool compares the unrounded WCAG 2 ratio before rounding for display.
+Use `text` (4.5:1) for normal text. Use `large_text` (3:1) only at 18 pt
+or more, or 14 pt bold or more, and `ui` (3:1) for required visual cues
+against adjacent colors. This checks your pair, not the rendered page, font
+size, applicability or accessibility compliance.
+
 ### Compare a revised preview
 
 For the **same choice** in the same private project, copy its prior `previews`
@@ -373,7 +402,9 @@ moving the button below the error:
 Read `preview_changes` by decision, width and state. A previous `ok` followed
 by `issue` flags a possible regression. A missing exact match is
 `not_rechecked`, even if you checked another width or removed that target.
-An issue outweighs an `ok` at the same width and state. Old observations
+For contrast, repeat the same element name and usage at that width and state
+with fresh colors. A previous pair with `rechecked: false` keeps an otherwise
+OK target open. An issue outweighs an `ok` at the same width and state. Old observations
 never count as current checks. Compare the actual previews before claiming
 a fix: the tool compares your reports, not the images, and stores no history.
 

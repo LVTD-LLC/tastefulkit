@@ -356,7 +356,20 @@ class PreviewTarget(BaseModel):
     state: Annotated[str, Field(min_length=1, max_length=48)]
 
 
+OpaqueColor = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
+
+
+class PreviewContrast(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    element: Annotated[str, Field(min_length=1, max_length=48)]
+    usage: Literal["text", "large_text", "ui"]
+    foreground: OpaqueColor
+    background: OpaqueColor
+
+
 class PreviewObservation(PreviewTarget):
+    contrast: PreviewContrast | None = None
     outcome: Literal["ok", "issue"]
     observation: Annotated[str, Field(min_length=1, max_length=240)]
 
@@ -448,6 +461,9 @@ def review_design_decisions(
     Set preview_targets (CSS width and state) for the implementation, not the references.
     Report actual previews per choice with matching width, state, outcome (ok/issue) and
     observation. Unchecked targets and reported issues are separate. No image analysis.
+    Optionally include contrast per observation: element, usage (text, large_text or ui)
+    and opaque foreground/background #RRGGBB from the implementation, not guide samples.
+    Failed contrast checks override ok in the plan. Recheck the same element and usage.
     To compare iterations, copy the same choice's earlier previews into previous_previews.
     Follow preview_plan by exact width and state. Check each listed decision separately.
     Compare preview_changes before claiming a fix. An empty plan is not a pass.

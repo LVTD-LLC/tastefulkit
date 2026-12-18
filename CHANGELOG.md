@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Check supplied implementation color pairs in decision receipts. Flag low contrast and missing rechecks by preview without changing the original observations.
+
 - Keep settings, search results and history tasks out of unrelated library results. Match dark and light mode requests against explicit theme tags and recognize minimalist styling.
 
 - Read bounded color and typography samples from published DESIGN.md guides with `get_design_tokens`. Cite the guide and screenshot versions without fetching the full notes.
