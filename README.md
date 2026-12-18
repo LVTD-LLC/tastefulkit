@@ -227,7 +227,8 @@ reference version and `screenshot_region` to see the same grid cell.
 Use **Manage private screenshots** to add your own references.
 Choose **Compare screenshots** to check two uploads or your implementation against a pinned reference, side by side or by region. This view stays private. Uploaded images
 never appear in search or MCP. Optionally share a note, region and estimated
-palette via unfiltered project context. See the [MCP guide](https://tastefulkit.com/docs/api-reference/mcp/).
+palette via unfiltered project context. Cite the shared observation with
+`basis: "capture_note"` and its `note_version` without sending the note or image. See the [MCP guide](https://tastefulkit.com/docs/api-reference/mcp/).
 
 Use `review_design_decisions` before handoff to check reference IDs, distinguish
 task evidence from visual inspiration, and highlight missing preview checks.

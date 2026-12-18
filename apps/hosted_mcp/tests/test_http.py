@@ -987,8 +987,11 @@ def test_private_screenshots(http, user, client, django_user_model, settings, mo
     assert not read()["capture_notes"]
     note = {**fields, "version": 2, "region": "middle-left", "feedback": "keep:density"}
     assert client.post(edit, note).status_code == 302
+    version = read()["capture_notes"][0]["note_version"]
+    assert len(version) == 64
     assert read()["capture_notes"] == [
         {
+            "note_version": version,
             "region": "middle-left",
             "observation": fields["observation"],
             "palette": ["#ffffff"],
@@ -2293,3 +2296,99 @@ def test_screenshot_regions_follow_public_pin_coordinates(http, design):
     )
     receipt = data(http, "review_design_decisions", task="pricing", decisions=[choice])
     assert receipt["needs_reference_inspection"] == [1]
+
+
+def test_shared_capture_note_receipts_never_claim_public_evidence(
+    http, design, user, django_user_model
+):
+    from apps.catalogue.briefs import project_context
+    from apps.catalogue.models import PrivateCapture, ProjectBrief
+
+    brief = ProjectBrief.objects.create(owner=user, project="atlas", share_mcp=True)
+    other = ProjectBrief.objects.create(owner=user, project="other", share_mcp=True)
+    note = PrivateCapture.objects.create(
+        brief=brief,
+        preview=b"private-image",
+        region="bottom-center",
+        observation="private-observation",
+        feedback="change:spacing",
+        share_mcp=True,
+    )
+    tool = "review_design_decisions"
+
+    def context(key="atlas"):
+        result = data(http, "get_design_context", task="pricing", project=key)
+        return {"project": key, "brief_version": result["brief_version"]}, result["capture_notes"]
+
+    project, notes = context()
+    assert len(notes) == 1
+    handle = notes[0]["note_version"]
+    assert handle and str(note.pk) not in str(notes)
+    assert context()[1][0]["note_version"] == handle
+    assert context(other.project)[1] == []
+    entry = dict(basis="capture_note", note_version=handle, choice="Space", reason="Rhythm")
+    args = dict(task="pricing", decisions=[entry])
+    assert call(http, tool, **args)["isError"]
+    assert call(http, tool, **args, **project, platform="mobile")["isError"]
+    for extra in (
+        {"reference_inspection": "full_screenshot"},
+        {"design_id": str(design.pk)},
+        {"basis": "task"},
+        {"note_version": "1"},
+    ):
+        assert call(http, tool, **project, task="pricing", decisions=[entry | extra])["isError"]
+    result = data(http, tool, **args, **project, preview_targets=[dict(width=375, state="empty")])
+    assert not result["needs_citation_review"]
+    assert not result["unversioned_citations"] and not result["needs_reference_inspection"]
+    assert result["revisit_with_owner"] == [1]
+    assert result["preview_plan"] == [{"width": 375, "state": "empty", "check": [1]}]
+    assert not result["owner_review"]
+    row = result["decisions"][0]
+    assert row["citation"] == "current_capture_note"
+    assert row["owner_feedback"] == {"feedback": "change:spacing", "region": "bottom-center"}
+    assert "reference" not in row
+    for private in (str(note.pk), "private-image", "private-observation", "/captures/"):
+        assert private not in str(result)
+
+    style = dict(basis="style", design_id=str(design.pk), choice="Layout", reason="Rhythm")
+    mixed = data(http, tool, **project, task="pricing", decisions=[entry, style])
+    assert mixed["needs_reference_inspection"] == mixed["unversioned_citations"] == [2]
+    assert not mixed["needs_citation_review"]
+
+    def rejected(scope):
+        receipt = data(http, tool, **args, **scope)
+        assert receipt["needs_citation_review"] == [1]
+        assert receipt["decisions"][0]["citation"] == "capture_note_unavailable"
+        assert not receipt["revisit_with_owner"] and "owner_feedback" not in receipt["decisions"][0]
+
+    rejected(context(other.project)[0])
+    stranger = django_user_model.objects.create_user(username="isolated")
+    foreign = ProjectBrief.objects.create(owner=stranger, project="atlas", share_mcp=True)
+    PrivateCapture.objects.create(
+        brief=foreign,
+        preview=b"foreign-image",
+        region=note.region,
+        observation=note.observation,
+        feedback=note.feedback,
+        share_mcp=True,
+    )
+    outside = project_context(stranger, "atlas", "pricing", "", "any", 6)
+    foreign_handle = outside["capture_notes"][0]["note_version"]
+    assert foreign_handle != handle
+    assert not data(http, tool, **args, project="atlas", brief_version=outside["brief_version"])[
+        "available"
+    ]
+    crossed = data(
+        http, tool, **project, task="pricing", decisions=[entry | {"note_version": foreign_handle}]
+    )
+    assert crossed["needs_citation_review"] == [1] and not crossed["revisit_with_owner"]
+    note.observation = "Edited"
+    note.save()
+    rejected(project)
+    note.share_mcp = False
+    note.save()
+    assert not context()[1]
+    rejected(project)
+    brief.revision += 1
+    brief.save()
+    assert not data(http, tool, **args, **project)["available"]
