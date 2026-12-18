@@ -589,7 +589,7 @@ def test_preflight_rejects_reencoded_pixels_but_accepts_small_changes(tmp_path, 
 
 
 def test_preflight_pixel_identity_respects_orientation():
-    from apps.catalogue.management.commands.preflight_screens import pixel_digest
+    from apps.catalogue.management.commands.preflight_screens import inspect_screen
 
     shot = Image.new("RGB", (800, 600), "white")
     shot.putpixel((799, 599), (20, 50, 80))
@@ -599,4 +599,32 @@ def test_preflight_pixel_identity_respects_orientation():
     exif = Image.Exif()
     exif[274] = 6
     shot.transpose(Image.Transpose.ROTATE_90).save(rotated, "PNG", exif=exif)
-    assert pixel_digest(original.getvalue()) == pixel_digest(rotated.getvalue())
+    digest, flagged = inspect_screen(original.getvalue())
+    assert not flagged
+    assert inspect_screen(rotated.getvalue()) == (digest, True)
+
+
+@pytest.mark.parametrize("filename", ["screen.png", "thumb.png"])
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG", "WEBP"])
+def test_preflight_blocks_embedded_metadata_without_disclosure(tmp_path, filename, fmt):
+    from PIL.PngImagePlugin import PngInfo
+
+    folder = stage_screen(tmp_path / "one", state_files())
+    path = folder / filename
+    text = PngInfo()
+    text.add_itxt("private field", "private value")
+    exif = Image.Exif()
+    exif[315] = "private author"
+    options = {
+        "PNG": {"pnginfo": text},
+        "JPEG": {"comment": b"private comment"},
+        "WEBP": {"exif": exif},
+    }
+    Image.new("RGB", (320, 240)).save(path, fmt, **options[fmt])
+    original = path.read_bytes()
+    output = io.StringIO()
+    with pytest.raises(CommandError) as error:
+        call_command("preflight_screens", str(folder), stdout=output)
+    assert str(error.value) == f"Screen 1: remove embedded metadata from {filename}."
+    assert not output.getvalue()
+    assert path.read_bytes() == original

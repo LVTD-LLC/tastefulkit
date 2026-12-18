@@ -147,6 +147,13 @@ site origin, platform and rights basis, with distinct keys and distinct decoded
 screenshots. Changing PNG compression or adding metadata does not make a new
 state. Preflight compares exact RGBA pixels after orientation, not perceptual
 similarity. This local check does not alter byte-sensitive server receipts.
+Preflight also rejects detected text, comments, EXIF, XMP and Photoshop
+metadata in screenshots and thumbnails. Export clean copies locally, apply
+orientation before stripping tags, inspect both images and rerun before the
+first submission. Never change files for a retry under an existing key.
+This is a local guard, not a sanitizer: it cannot detect every metadata
+format or check video metadata. Review all files manually.
+
 Success returns JSON with `offline: true` and ordered `digests` matching the
 server's normalized capture receipts. Keep them private for retry comparisons.
 On a nonzero exit, fix the indicated screen and rerun the entire set. No partial
