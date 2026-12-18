@@ -8,7 +8,8 @@ from apps.catalogue.models import Design
 
 Kind = Design.Kind
 ALIASES = (
-    (r"not (?:yet )?(paid|verified)", r"un\1"),
+    (r"(has|have|is|was|could|did)n t", r"\1 not"),
+    (r"(?:has |have |is |was )?not (?:yet )?(?:been )?(paid|verified)", r"un\1"),
     (r"set up (?:two factor|2fa)(?: authentication)?", "2fa setup"),
     (r"(?:two factor|2fa) set up", "2fa setup"),
     (r"(?:choose|set) (?:a )?new password", "new password"),
@@ -38,6 +39,9 @@ ALIASES = (
     (r"pricing pages?", "pricing"),
     (r"api keys?", "apikey"),
     (r"(?:create|generate|new) (?:an? )?apikey|apikey (?:creation|generation)", "apikey creation"),
+    (r"(?:cannot|unable to|can t|could not) apikey creation", "apikey not_creation"),
+    (r"(?:no|without) (?:a )?plan comparison", "plan not_compare"),
+    (r"finished loading", "not_loading"),
     (r"empty states?", "emptystate"),
     (r"error states?", "errorstate"),
     (r"inviting|invitations?|invites?", "invite"),
@@ -186,10 +190,30 @@ WORKFLOWS = {
 FILLER = set("a an and the for in to my with build design create page ui screen form".split())
 
 
+# Match adjacent phrases only. Do not treat "no results", "no account"
+# or a missing provider tag as proof that an option is unavailable.
+NEGATED = re.compile(
+    r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
+    r"can t) (?:yet |a |an |the )?(?:be |been )?"
+    r"(google|github|apple|sso|toggle|sent|expired|failed|declined|empty|errors?|"
+    r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading)\b"
+)
+OPPOSITES = {"unpaid": "paid", "unverified": "verified"}
+
+
+def exclusions(terms):
+    return {
+        OPPOSITES.get(t, t.removeprefix("not_"))
+        for t in terms
+        if t in OPPOSITES or t.startswith("not_")
+    }
+
+
 def tokens(text):
     normalized = " ".join(re.findall(r"[^\W_]+", text.casefold()))
     for pattern, label in PATTERNS:
         normalized = pattern.sub(label, normalized)
+    normalized = NEGATED.sub(lambda m: "not_" + VARIANTS.get(m[1], m[1]), normalized)
     return set(normalized.split())
 
 
@@ -197,7 +221,8 @@ def labels(design):
     result = tokens(design.title)
     for tag in design.tags.all():
         result.update(tokens(tag.name))
-    return result
+    excluded = exclusions(result)
+    return {t for t in result if VARIANTS.get(t, t) not in excluded}
 
 
 def workflow_terms(terms):
@@ -295,10 +320,13 @@ class Intent:
 
 def intent_for(query):
     terms = tokens(query) - FILLER
-    normalized = workflow_terms(terms)
+    # Keep the workflow route even when one of its markers is negative.
+    negative = {t for t in terms if t.startswith("not_")}
+    normalized = workflow_terms(terms | exclusions(negative))
     for kind, groups in WORKFLOWS.items():
         markers = set().union(*(group for group in groups if group <= normalized))
         if markers:
+            markers = (markers - exclusions(negative)) | negative
             modifiers = {word for word in terms if VARIANTS.get(word, word) not in markers}
             if "2fa" in markers:
                 modifiers -= {"two", "factor"}
@@ -310,7 +338,7 @@ def intent_for(query):
             return Intent(kind, markers, modifiers - markers)
     for word, kind in SCREENS.items():
         if word in terms:
-            required = terms & STRICT_TERMS.get(kind, set())
+            required = negative | (terms & STRICT_TERMS.get(kind, set()))
             return Intent(kind, required, terms - {word} - required)
     return None
 
