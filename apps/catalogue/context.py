@@ -5,7 +5,15 @@ from collections import Counter, defaultdict
 from django.core.paginator import Paginator
 
 from apps.catalogue.arena import eligible_designs, taste_scores
-from apps.catalogue.retrieval import FILLER, diverse, intent_for, labels, tokens
+from apps.catalogue.retrieval import (
+    FILLER,
+    VIEWPORTS,
+    diverse,
+    intent_for,
+    labels,
+    matches_viewport,
+    tokens,
+)
 from apps.catalogue.services import clean_search_text, visible_designs
 
 
@@ -151,4 +159,11 @@ def task_matches(designs, task):
     if intent:
         return [d for d in designs if intent.matches(d)]
     terms = tokens(task) - FILLER
-    return [d for d in designs if terms and terms <= labels(d) | tokens(f"{d.kind} {d.industry}")]
+    keywords = terms - VIEWPORTS
+    if not keywords:
+        return []
+    return [
+        d
+        for d in designs
+        if matches_viewport(terms, d) and keywords <= labels(d) | tokens(f"{d.kind} {d.industry}")
+    ]

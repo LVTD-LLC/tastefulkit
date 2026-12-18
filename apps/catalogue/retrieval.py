@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from apps.catalogue.models import Design
 
 Kind = Design.Kind
+SECTION_KINDS = (Kind.HERO, Kind.CTA, Kind.NAVIGATION, Kind.FOOTER, Kind.AUTH_FORM)
 ALIASES = (
     (r"(has|have|is|was|could|did)n t", r"\1 not"),
     (r"(?:has |have |is |was )?not (?:yet )?(?:been )?(paid|verified)", r"un\1"),
@@ -343,6 +344,12 @@ class Intent:
     def strength(self, design, *, description=False, site_name=""):
         """Description-only style evidence is a browsing fallback, not a citation."""
         modifiers = self.modifiers
+        # The section browser already strips these labels. A citation using the
+        # same query should not require them as literal tags on that section.
+        if self.kind in SECTION_KINDS:
+            modifiers = modifiers - {"section", "sections"}
+        if self.kind == Kind.AUTH_FORM:
+            modifiers = modifiers - {"auth"}
         if self.kind != Kind.UI_LIBRARY:
             if not matches_viewport(modifiers, design):
                 return 0

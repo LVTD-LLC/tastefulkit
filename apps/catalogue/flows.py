@@ -12,6 +12,7 @@ from apps.catalogue.context import preview
 from apps.catalogue.models import Design, ProductFlow
 from apps.catalogue.retrieval import (
     FILLER,
+    SECTION_KINDS,
     VARIANTS,
     VIEWPORTS,
     WORKFLOWS,
@@ -179,6 +180,9 @@ def standalone(query, platform, state, included, *, design_id=None):
 
 def screen_citation(task, design, screen):
     """Check the exact source, never fall back from a withdrawn flow to a capture."""
+    # Empty filters can browse screens, but cannot substantiate a task claim.
+    if not (tokens(task) - FILLER - VIEWPORTS):
+        return None
     if screen.flow_id is None:
         candidates = standalone(task, "", screen.state, set(), design_id=design.pk)
         if any(c.screenshot.name == design.screenshot.name for c in candidates):
@@ -248,16 +252,7 @@ def related_flows(design):
     return links
 
 
-SECTIONS = {
-    k.value: k.label
-    for k in (
-        Design.Kind.HERO,
-        Design.Kind.CTA,
-        Design.Kind.NAVIGATION,
-        Design.Kind.FOOTER,
-        Design.Kind.AUTH_FORM,
-    )
-}
+SECTIONS = {k.value: k.label for k in SECTION_KINDS}
 
 
 def search_sections(query, kind, page):

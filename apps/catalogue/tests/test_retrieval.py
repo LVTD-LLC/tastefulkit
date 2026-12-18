@@ -542,3 +542,43 @@ def test_section_site_is_a_modifier_not_auth_evidence(user):
     item.save()
     assert search_sections("Acme sign in", "", 1)["total"] == 1
     assert search_sections("sign in with Google", "", 1)["total"] == 0
+
+
+def test_general_task_width_is_not_a_label(user):
+    from apps.catalogue.context import task_matches
+
+    desktop = reference(user, "blog", "Minimal mobile article")
+    desktop.viewport_width = 768
+    desktop.save()
+    mobile = reference(user, "blog", "Minimal desktop article")
+    mobile.viewport_width = 767
+    mobile.save()
+    for task, expected in (("mobile minimal", mobile), ("desktop blog", desktop)):
+        assert task_matches([desktop, mobile], task) == [expected]
+        assert [r["id"] for r in design_context(user, task, "", "any", 3)["references"]] == [
+            str(expected.pk)
+        ]
+    for task in ("mobile", "desktop", "mobile desktop blog", "design a screen", "!!!"):
+        assert task_matches([desktop, mobile], task) == []
+
+
+@pytest.mark.parametrize(
+    ("query", "kind", "title"),
+    [
+        ("desktop navigation section", "navigation", "Site menu"),
+        ("minimal footer sections", "footer", "Minimal links"),
+        ("login section", "auth_form", "Sign in"),
+        ("sign in auth form", "auth_form", "Login"),
+        ("recover password section", "auth_form", "Password recovery"),
+    ],
+)
+def test_named_section_task_consistency(user, query, kind, title):
+    from apps.catalogue.context import task_matches
+    from apps.catalogue.flows import search_sections
+
+    target = reference(user, kind, title)
+    target.viewport_width = 1440
+    target.save()
+    assert search_sections(query, "", 1)["total"] == 1
+    assert search_designs(query)[0] == [target]
+    assert task_matches([target], query) == [target]

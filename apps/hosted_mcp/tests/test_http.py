@@ -628,6 +628,7 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert cite()["needs_citation_review"] == []
     assert data(http, screens, q="invite teammate")["total"] == 1
     assert cite("invite teammate")["needs_citation_review"] == []
+    assert cite("desktop screen")["needs_citation_review"] == [1]
     assert cite("grow")["needs_citation_review"] == [1]
     assert cite(state="success")["needs_citation_review"] == [1]
     assert cite(position=2)["needs_citation_review"] == [1]
@@ -1066,6 +1067,8 @@ def test_standalone_screen_visibility(http, client, design):
     assert cite()["decisions"][0]["screen_url"] == item["url"]
     assert not cite()["needs_citation_review"]
     assert cite(state="error")["needs_citation_review"] == [1]
+    for generic in ("!!!", "design a screen", "desktop"):
+        assert cite(generic)["needs_citation_review"] == [1]
     assert cite("billing settings")["needs_citation_review"] == [1]
     assert "private" not in str(cite()["decisions"])
     assert item["match"]["design"]["id"] == str(design.pk)
