@@ -413,6 +413,10 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
         "distinct_positive_designs": 1,
     }
     assert context["references"][0]["id"] == str(design.pk)
+    assert (
+        context["references"][0]["reference_version"]
+        == data(http, "get_design", design_id=str(design.pk))["reference_version"]
+    )
     assert context["references"][0]["wins"] == 1
     reasons = context["references"][0]["ranking_evidence"]
     assert reasons["save_points"] == 8 and reasons["comparison_points"] == 16
@@ -456,7 +460,9 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     assert fresh["evidence"]["distinct_positive_designs"] == 0
     assert not fresh["references"][0]["saved_since_reset"]
     assert fresh["references"][0]["ranking_evidence"] is None
-    assert data(http, "list_saved_designs")["items"][0]["id"] == str(design.pk)
+    saved = data(http, "list_saved_designs")["items"][0]
+    assert saved["id"] == str(design.pk)
+    assert saved["reference_version"] == fresh["references"][0]["reference_version"]
 
 
 @pytest.mark.parametrize(
@@ -626,6 +632,10 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
         data(http, "search_product_screens", state="success")["items"][0]["match"]["position"] == 2
     )
     result = data(http, read, flow_id=flow_id)
+    assert (
+        result["steps"][0]["design"]["reference_version"]
+        == data(http, "get_design", design_id=str(design.pk))["reference_version"]
+    )
     assert [s["design"]["id"] for s in result["steps"]] == [str(design.pk), str(end.pk)]
     assert result["steps"][1]["alternative"] == "Invite another person"
 
@@ -715,6 +725,10 @@ def test_page_section_search(http, design, client):
     result = data(http, tool, q="minimal hero section", kind="hero")
     assert result["total"] == 1
     assert result["items"][0]["id"] == str(design.pk)
+    assert (
+        result["items"][0]["reference_version"]
+        == data(http, "get_design", design_id=str(design.pk))["reference_version"]
+    )
     assert result["items"][0]["thumbnail_url"].endswith("thumb.jpg")
     assert data(http, tool, kind="footer")["total"] == 0
     assert call(http, tool, kind="landing_page")["isError"]
@@ -783,6 +797,10 @@ def test_private_project_briefs(http, user, design, client, django_user_model, s
     context = read()
     assert context["prefer"] == fields["prefer"] and context["avoid"] == fields["avoid"]
     assert context["references"][0]["id"] == str(design.pk)
+    assert (
+        context["references"][0]["reference_version"]
+        == data(http, "get_design", design_id=str(design.pk))["reference_version"]
+    )
     assert "evidence" not in context and "tag_signals" not in context
     assert "ranking_evidence" not in context["references"][0]
     assert read(platform="mobile")["references"] == []
@@ -1467,9 +1485,11 @@ def test_inline_thumbnail(http, design):
     image.paste("black", (720, 0, 1440, 720))
     image.save(output, "PNG", exif=meta)
     design.thumbnail.save("inline.png", ContentFile(output.getvalue()))
-    result = call(http, "get_design_preview", design_id=str(design.pk))
+    version = data(http, "get_design", design_id=str(design.pk))["reference_version"]
+    result = call(http, "get_design_preview", design_id=str(design.pk), reference_version=version)
     assert result["structuredContent"] == {
         "design_id": str(design.pk),
+        "reference_version": version,
         "source": "thumbnail",
         "width": 768,
         "height": 384,
@@ -1484,6 +1504,26 @@ def test_inline_thumbnail(http, design):
         assert not preview.getexif()
         assert preview.getpixel((20, 20)) == (255, 255, 255)
         assert preview.getpixel((700, 20)) == (0, 0, 0)
+
+
+def test_preview_checks_version_before_and_after_read(http, design):
+    args = {"design_id": str(design.pk)}
+    version = data(http, "get_design", **args)["reference_version"]
+    tool = "get_design_preview"
+
+    def change_metadata(field):
+        design.tags.add(Tag.objects.create(name="unexpected"))
+        return (10, 10), "discarded-image"
+
+    with patch("apps.hosted_mcp.previews.encode_thumbnail", side_effect=change_metadata) as encode:
+        for stale in ("invalid", "0" * 64):
+            assert call(http, tool, reference_version=stale, **args)["isError"]
+        encode.assert_not_called()
+        result = call(http, tool, reference_version=version, **args)
+        encode.assert_called_once()
+        assert result["isError"] and "discarded-image" not in str(result)
+        assert call(http, tool, reference_version=version, **args)["isError"]
+        encode.assert_called_once()
 
 
 def test_preview_never_serves_hidden_or_private_images(http, design, user):

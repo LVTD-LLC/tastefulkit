@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Match inline MCP thumbnails to shortlisted versions and report the inspected version in design receipts. Reject stale preview requests before reading the image.
+
 - Stop using earlier saves and Arena votes as personal evidence after a reference is replaced. Keep saved collections and global voting history intact.
 
 - Match natural requests like “show me sign in examples” across design, section and flow search, private context and citations without dropping task constraints.
