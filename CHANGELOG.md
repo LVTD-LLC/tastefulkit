@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Match light and dark pricing pages with billing switches without implying a theme toggle. Recognize pricing FAQ sections and reject contradictory FAQ labels.
+
 - Map pixel changes across two same-size private screenshot previews. Select any of nine areas to inspect both versions without saving or sharing the map.
 
 - Give agents a versioned pair and one question for private taste checks. Separate neutral starting points from shared positive signals and keep project briefs isolated.

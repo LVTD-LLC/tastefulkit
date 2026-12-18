@@ -34,7 +34,8 @@ ALIASES = (
     (r"monthly (?:vs|versus) annual|annual (?:vs|versus) monthly", "monthly annual"),
     (r"billing switch", "billing toggle"),
     (r"(?:without|no|not) (?:a )?billing toggle", "billing not_toggle"),
-    (r"pricing faq section", "pricing faq"),
+    (r"(?:frequently asked questions|faqs?)(?: section)?", "faq"),
+    (r"faq on (?:a |the )?pricing", "faq pricing"),
     (r"single sign on", "sso"),
     (r"(?:sign|log) ?out", "signout"),
     (r"multi factor authentication", "mfa"),
@@ -273,7 +274,7 @@ NEGATED = re.compile(
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
     r"([2-6]_(?:tier|plan)|cta|dual_cta|single_cta|google|github|apple|microsoft|okta|"
     r"sso|email|phone|passkey|"
-    r"username|annual|monthly|toggle|sent|expired|failed|declined|empty|errors?|"
+    r"username|annual|monthly|toggle|faq|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
     r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
@@ -404,6 +405,7 @@ PROVIDER_AUTH = re.compile(rf"\b({PROVIDER}) authentication\b")
 
 THEME_LABEL = re.compile(r"(dark|light)(?: mode| theme| themed)?")
 THEME_REQUEST = re.compile(r"\b(dark|light) (?:mode|theme|themed)\b")
+BILLING_CONTROL = re.compile(r"\bbilling (?:toggle|switch)\b")
 THEME_CONTROL = re.compile(r"\b(toggle|switch|switcher|selector|picker|control)\b")
 
 
@@ -414,7 +416,10 @@ def task_terms(query):
     core = SHARED_ENTRY.sub(r"auth_entry \1", core)
     core = PROVIDER_AUTH.sub(r"auth_entry \1", core)
     # A theme tag alone cannot prove there is a theme picker.
-    if not THEME_CONTROL.search(core):
+    # A billing switch on a dark pricing page is not a theme switch.
+    # Mask just that phrase for this guard, not for evidence matching.
+    controls = BILLING_CONTROL.sub("", core) if "pricing" in core.split() else core
+    if not THEME_CONTROL.search(controls):
         core = THEME_REQUEST.sub(r"\1_theme", core)
     terms = normalized_tokens(core) - FILLER
     # A bare request or a viewport alone cannot substantiate a citation.
