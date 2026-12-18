@@ -8,6 +8,10 @@ from apps.catalogue.models import Design
 
 Kind = Design.Kind
 ALIASES = (
+    (r"not (?:yet )?(paid|verified)", r"un\1"),
+    (r"set up (?:two factor|2fa)(?: authentication)?", "2fa setup"),
+    (r"(?:two factor|2fa) set up", "2fa setup"),
+    (r"(?:choose|set) (?:a )?new password", "new password"),
     (r"single sign on", "sso"),
     (r"(?:sign|log) ?out", "signout"),
     (r"multi factor authentication", "mfa"),
@@ -56,6 +60,8 @@ SCREENS = {
 # Only normalize these variants for workflow detection and evidence. A brand
 # named Map, a flow state or a visual modifier must keep its literal meaning.
 VARIANTS = {
+    "cancelled": "canceled",
+    "errors": "error",
     "map": "mapping",
     "recover": "recovery",
     "switcher": "switch",
@@ -82,6 +88,12 @@ VARIANTS = {
 }
 WORKFLOWS = {
     Kind.AUTH_FORM: (
+        {"new", "password"},
+        {"email", "verified"},
+        {"email", "unverified"},
+        {"verify", "code"},
+        {"invalid", "password"},
+        {"one", "time", "code"},
         {"magic", "link"},
         {"sso"},
         {"signout"},
@@ -100,6 +112,24 @@ WORKFLOWS = {
     ),
     Kind.PRICING: ({"compare", "subscription"},),
     Kind.DASHBOARD: (
+        {"invite", "sent"},
+        {"accept", "invite"},
+        {"invite", "expired"},
+        {"resend", "invite"},
+        {"revoke", "invite"},
+        {"apikey", "created"},
+        {"subscription", "canceled"},
+        {"payment", "declined"},
+        {"expired", "card"},
+        {"invoice", "paid"},
+        {"invoice", "unpaid"},
+        {"csv", "validation", "error"},
+        {"csv", "import", "complete"},
+        {"empty", "table"},
+        {"loading", "table"},
+        {"retry", "upload"},
+        {"connect", "integration"},
+        {"workspace", "created"},
         {"remove", "member"},
         {"invite", "pending"},
         {"workspace", "switch"},
@@ -185,6 +215,10 @@ STRICT_TERMS = {
         "google",
         "github",
         "apple",
+        "expired",
+        "sent",
+        "verified",
+        "invalid",
         "passwordless",
         "setup",
         "enter",

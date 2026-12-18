@@ -47,6 +47,12 @@ from `upgrade plan`. A list of keys alone won’t match `API key rotation` or
 `payment method` for a wider search. Try `invite teammate` to find team invitations.
 Try `download invoice` rather than `billing history` when you need the download action.
 Use `CSV preview` to look for a preview rather than an export.
+
+For a specific moment, name the state. Try `expired magic link` instead of
+`magic link sent`, or `API key created` instead of `create API key`. Search
+for `CSV validation errors` and `CSV import complete` separately. These
+queries look for evidence of the state in titles or tags, not descriptions.
+
 Specific searches such as `billing settings`, `CSV mapping` and `API key creation`
 look for dashboard examples with matching titles or tags. When coverage is missing,
 search returns no results rather than substituting a pricing page or a UI library.
