@@ -615,6 +615,10 @@ explicit title or tag. Use `hero with CTA` to browse without a count.
 Inspect the image before claiming that one action is more prominent.
 
 Try `desktop navbar` for navigation captures, not footers tagged “navigation”.
+Try `sign up via Google`, `login using my phone number` or
+`sign in with email address and password`. A phone preview or mockup
+is not evidence that a visitor can enter a phone number.
+
 Use `sign in with password` for password entry. A recovery link alone
 doesn’t qualify. For passwordless entry, try `sign in without a password`.
 Check the screenshot before assuming which methods are available.

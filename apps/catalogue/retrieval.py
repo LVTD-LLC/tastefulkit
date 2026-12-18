@@ -47,7 +47,6 @@ ALIASES = (
     (r"remove (?:a )?team member", "remove member"),
     (r"(?:sign|log) (?:in|into) (?:my |your |an )?account", "signin"),
     (r"(?:sign|log) ?in", "signin"),
-    (r"signin (?:using|via) (google|github|apple|microsoft|okta|sso)", r"signin \1"),
     (r"create (?:an? |your )?account", "signup"),
     (r"(?:two factor|2fa) authentication", "2fa"),
     (r"email (?:address )?verification|verify (?:your )?email address", "verify email"),
@@ -58,6 +57,12 @@ ALIASES = (
     (r"add (?:a )?team member", "add member"),
     (r"billing preferences", "billing settings"),
     (r"sign ?up|register|registration|account creation", "signup"),
+    (
+        r"(signin|signup) (?:using|via) (?:an? |my |your )?"
+        r"(google|github|apple|microsoft|okta|sso|email|phone|passkey|username)",
+        r"\1 \2",
+    ),
+    (r"phone (preview|mockup|demo)", r"phone_\1"),
     (r"landing pages?", "landing"),
     (r"pricing pages?", "pricing"),
     (r"copy (?:the )?api key to (?:the )?clipboard", "copy api key"),
@@ -303,6 +308,11 @@ def pricing_count(match):
 def normalized_tokens(normalized):
     for pattern, label in PATTERNS:
         normalized = pattern.sub(label, normalized)
+    # Only collapse credential labels in explicit entry tasks, after verification
+    # phrases have been recognized. Keep literal address/number constraints elsewhere.
+    if re.search(r"\bsign(?:in|up)\b", normalized):
+        normalized = re.sub(r"\bemail address\b", "email", normalized)
+        normalized = re.sub(r"\bphone number\b", "phone", normalized)
     normalized = COUNT_PHRASE.sub(pricing_count, normalized)
     normalized = BLOCKED_ACTION.sub(
         lambda m: (
