@@ -1,10 +1,11 @@
 """Private, local-only design context. Never forward task text to query inference."""
 
 from collections import Counter, defaultdict
+from itertools import combinations
 
 from django.core.paginator import Paginator
 
-from apps.catalogue.arena import current_save_ids, eligible_designs, taste_scores
+from apps.catalogue.arena import comparison_group, current_save_ids, eligible_designs, taste_scores
 from apps.catalogue.models import TasteProfile
 from apps.catalogue.retrieval import (
     diverse,
@@ -141,6 +142,42 @@ class Evidence:
             for tag in ordered[:8]
         ]
 
+    def taste_check(self, shortlist, signals):
+        """One question about comparable results, never a new preference."""
+        pairs = [
+            (a, b)
+            for a, b in combinations(shortlist, 2)
+            if comparison_group(a) == comparison_group(b)
+        ]
+        if not pairs:
+            return None
+        if not self.positive_count:
+            return {
+                "basis": "no_activity",
+                "references": comparison_inputs(pairs[0]),
+                "question": "Which direction, if either, fits this task? What would you keep?",
+            }
+        for signal in signals:
+            tag = signal["tag"]
+            for pair in pairs:
+                if all(d.pk in self.positive[tag] for d in pair):
+                    return {
+                        "basis": "positive_examples",
+                        "tag": tag,
+                        "pattern": signal["pattern"],
+                        "references": comparison_inputs(pair),
+                        "question": (
+                            "Does this tag fit both examples? When would you use it here?"
+                            if signal["pattern"] == "mixed"
+                            else "What, if anything, do these examples share that you’d use here?"
+                        ),
+                    }
+        return None
+
+
+def comparison_inputs(pair):
+    return [{"design_id": str(d.pk), "reference_version": reference_version(d)} for d in pair]
+
 
 def design_context(user, task, kind, platform, limit):
     designs = list(scoped(eligible_designs(), kind, platform, task=task))
@@ -150,7 +187,8 @@ def design_context(user, task, kind, platform, limit):
     terms = task_terms(task)
     matches = task_matches(designs, task)
     matches.sort(key=lambda d: -d.personal_score)
-    matches = diverse(matches)
+    matches = diverse(matches)[:limit]
+    signals = evidence.signals()
     return {
         "scope": {"kind": kind or "all visual kinds", "platform": platform},
         "evidence": {**summary, "distinct_positive_designs": evidence.positive_count},
@@ -165,7 +203,8 @@ def design_context(user, task, kind, platform, limit):
             if observations
             else "No personal evidence in scope. Ask for examples or try Arena."
         ),
-        "tag_signals": evidence.signals(),
+        "tag_signals": signals,
+        "taste_check": evidence.taste_check(matches, signals),
         "matched_terms": sorted(terms) if matches else [],
         "references": [
             {
@@ -175,6 +214,6 @@ def design_context(user, task, kind, platform, limit):
                 "ranking_evidence": evidence.ranking.explain(d) if evidence.ranking else None,
                 "comparisons": d.personal_comparisons,
             }
-            for d in matches[:limit]
+            for d in matches
         ],
     }

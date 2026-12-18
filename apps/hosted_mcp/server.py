@@ -233,6 +233,8 @@ def get_design_context(
     Kind and viewport scope both evidence and previews. No matches? Try search_designs
     with public keywords only. Check distinct_positive_designs; compare positive_example_ids
     with get_design_preview before generalizing. Ask about mixed signals.
+    If taste_check is present, pass its references and the same task to compare_design_previews.
+    Ask its question privately after inspecting both; no_activity is a neutral pair, not a vote.
     Account ranking_evidence separates direct comparisons and saves from metadata
     similarity before source diversity. Points are not confidence or explicit feedback.
     Never treat a losing reference as a prohibition.

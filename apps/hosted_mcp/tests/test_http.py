@@ -823,6 +823,7 @@ def test_private_project_briefs(http, user, design, client, django_user_model, s
         context["references"][0]["reference_version"]
         == data(http, "get_design", design_id=str(design.pk))["reference_version"]
     )
+    assert "taste_check" not in context
     assert "evidence" not in context and "tag_signals" not in context
     assert "ranking_evidence" not in context["references"][0]
     assert read(platform="mobile")["references"] == []
@@ -2613,3 +2614,81 @@ def test_receipt_contrast_checks_preserve_reports_and_retest_each_pair(http, des
         assert call(http, tool, task="landing", decisions=[dict(entry, previews=[preview])])[
             "isError"
         ]
+
+
+def test_context_suggests_only_scoped_versioned_comparisons(http, user, django_user_model):
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+
+    from apps.catalogue.arena import reset_taste
+    from apps.catalogue.models import SavedDesign
+    from apps.catalogue.tests.test_retrieval import reference
+
+    def context(**kwargs):
+        return data(http, "get_design_context", task="hero", **kwargs)
+
+    left = reference(user, "hero", "Dark hero")
+    right = reference(user, "hero", "Another dark hero", source="second.example")
+    trait = Tag.objects.create(name="dark")
+    for item in (left, right):
+        item.tags.add(trait)
+        output = BytesIO()
+        Image.new("RGB", (20, 10), "black").save(output, "PNG")
+        item.thumbnail.save("hero.png", ContentFile(output.getvalue()))
+    assert context(limit=1)["taste_check"] is None
+    assert context()["taste_check"]["basis"] == "no_activity"
+    assert context(platform="mobile")["taste_check"] is None
+    assert "taste_check" not in context(project="unavailable")
+    SavedDesign.objects.create(user=user, design=left)
+    assert context()["taste_check"] is None
+    save = SavedDesign.objects.create(user=user, design=right)
+    result = context()
+    check = result["taste_check"]
+    assert check["basis"] == "positive_examples"
+    assert check["tag"] == "dark"
+    assert check["references"] == [
+        {"design_id": item["id"], "reference_version": item["reference_version"]}
+        for item in result["references"]
+    ]
+    comparison = call(http, "compare_design_previews", task="hero", references=check["references"])
+    assert all(row["task_metadata_match"] for row in comparison["structuredContent"]["references"])
+    owner = http.headers["Authorization"]
+    stranger = django_user_model.objects.create_user(username="other-taste")
+    http.headers["Authorization"] = f"Bearer {stranger.profile.rotate_api_key()}"
+    assert context()["taste_check"]["basis"] == "no_activity"
+    http.headers["Authorization"] = owner
+    save.taste_paused = True
+    save.save()
+    assert context()["taste_check"] is None
+    reset_taste(user)
+    assert context()["taste_check"]["basis"] == "no_activity"
+    right.viewport_width = 390
+    right.save()
+    assert context()["taste_check"] is None
+    right.viewport_width = left.viewport_width
+    right.published = False
+    right.save()
+    assert context()["taste_check"] is None
+
+
+def test_mixed_taste_check_never_pairs_a_loss_only_example(http, user):
+    from apps.catalogue.models import ArenaBallot, SavedDesign
+    from apps.catalogue.tests.test_retrieval import reference
+
+    first, second, losing, other = [
+        reference(user, "hero", name) for name in ("One", "Two", "Three", "Four")
+    ]
+    trait = Tag.objects.create(name="warm")
+    for item in (first, second, losing):
+        item.tags.add(trait)
+    a, b = sorted([losing.pk, other.pk])
+    ArenaBallot.objects.create(user=user, design_a=a, design_b=b, winner=other.pk)
+    SavedDesign.objects.create(user=user, design=first)
+    assert data(http, "get_design_context", task="hero", limit=6)["taste_check"] is None
+    SavedDesign.objects.create(user=user, design=second)
+    check = data(http, "get_design_context", task="hero", limit=6)["taste_check"]
+    assert check["pattern"] == "mixed"
+    assert {row["design_id"] for row in check["references"]} == {str(first.pk), str(second.pk)}
+    assert data(http, "get_design_context", task="pricing", limit=6)["taste_check"] is None
