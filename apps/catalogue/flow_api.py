@@ -123,6 +123,28 @@ def resolve_flow(request, payload: ResolutionIn, response: HttpResponse):
     return 200, submission
 
 
+def matches_manifest(flow, values):
+    return all(getattr(flow, k) == v for k, v in values.items())
+
+
+@router.post(
+    "/check",
+    include_in_schema=False,
+    response={200: FlowReceipt, 401: dict, 404: dict, 409: dict, 422: dict},
+)
+@transaction.atomic
+def check_flow(request, payload: FlowIn, response: HttpResponse):
+    """Reconcile the exact submission after a timeout without replaying a write."""
+    response["Cache-Control"] = "private, no-store"
+    values = manifest(payload)
+    flow = ProductFlow.objects.filter(key=payload.key).first()
+    if not flow:
+        raise HttpError(404, "No current flow for this key. Check for withdrawals before retrying.")
+    if flow.submitted_by_id != request.auth.user_id or not matches_manifest(flow, values):
+        raise HttpError(409, "Check the original submitter and reviewed manifest.")
+    return 200, flow
+
+
 @router.post(
     "",
     include_in_schema=False,
@@ -141,7 +163,7 @@ def submit_flow(request, payload: FlowIn):
             return 201, flow
     else:
         flow = flows.filter(key=payload.key).first()
-    if flow and all(getattr(flow, k) == v for k, v in values.items()):
+    if flow and matches_manifest(flow, values):
         return 200, flow
     if not flow or flow.revision != payload.expected_revision:
         raise HttpError(

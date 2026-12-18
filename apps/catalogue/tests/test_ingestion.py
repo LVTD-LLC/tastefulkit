@@ -799,3 +799,62 @@ def test_resolve_private(client, user, admin_key):
     user.save()
     assert resolve(client, admin_key, {}).status_code == 401
     assert resolve(client, "", {}).status_code == 401
+
+
+def test_reconcile_flow_without_replay(
+    client, admin_key, qdrant_store, tmp_path, django_user_model
+):
+    from apps.catalogue.models import ProductFlow
+
+    plan, ids = staged_resolution(client, admin_key, tmp_path)
+    Design.objects.update(published=True)
+    payload = resolve(client, admin_key, plan).json()
+
+    def post(path="/check", key=admin_key, **changes):
+        return client.post(
+            "/api/v1/flows" + path,
+            payload | changes,
+            content_type="application/json",
+            HTTP_X_API_KEY=key,
+        )
+
+    assert post().status_code == 404
+    assert not ProductFlow.objects.exists()
+    created = post("").json()
+    assert post().json() == created
+    ProductFlow.objects.update(published=True)
+    before = ProductFlow.objects.values().get()
+    result = post()
+    assert result["Cache-Control"] == "private, no-store"
+    assert result.json() == {**created, "published": True}
+    other = django_user_model.objects.create_user(username="other", is_superuser=True)
+    denied = post(key=other.profile.rotate_api_key())
+    assert denied.status_code == 409 and created["id"] not in denied.text
+    for changes in (
+        {"title": "New", "expected_revision": 1},
+        {"steps": payload["steps"][::-1]},
+        {"objective": "Another objective"},
+    ):
+        conflict = post(**changes)
+        assert conflict.status_code == 409 and conflict.json() == denied.json()
+    end = Design.objects.filter(pk=ids[1])
+    end.update(published=False)
+    assert post().status_code == 422
+    end.update(published=True, screenshot="replacement.png")
+    assert post().status_code == 409
+    assert ProductFlow.objects.values().get() == before
+    revised = post("", title="New", expected_revision=1).json()
+    assert revised == {**created, "revision": 2}
+    assert post(title="New", expected_revision=1).json() == revised
+    assert post().status_code == 409
+
+
+def test_flow_check_private(client, admin_key, user):
+    user.is_superuser = False
+    user.save()
+    for key in ("", admin_key):
+        response = client.post(
+            "/api/v1/flows/check", {}, content_type="application/json", HTTP_X_API_KEY=key
+        )
+        assert response.status_code == 401
+    assert "/v1/flows" not in client.get("/api/openapi.json").text

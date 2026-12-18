@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Check exact flow submissions after timeouts without replaying writes or recreating withdrawn drafts.
+
 - Let maintainers resolve ordered plans into reviewable flow submissions using exact, visible capture receipts without creating drafts.
 
 - Require direct evidence for payment, invitation, API key, subscription and CSV import outcomes. Reject negated results even when a tag or description claims the opposite.
