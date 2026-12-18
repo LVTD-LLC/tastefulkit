@@ -995,3 +995,66 @@ def test_plan_price_and_result_limit_are_not_plan_counts(user):
     three = reference(user, "pricing_page", "Three-plan pricing")
     assert search_designs("3 plan pricing")[0] == [three]
     assert set(search_designs("show me 3 pricing examples")[0]) == {price, three}
+
+
+@pytest.mark.parametrize(
+    ("query", "label"),
+    [
+        ("sign in with email address and password", "Email and password login"),
+        ("sign in via email", "Email sign in"),
+        ("sign up using an email address", "Email signup"),
+        ("sign up via Google", "Google registration"),
+        ("sign up using GitHub", "GitHub signup"),
+        ("register using SSO", "SSO signup"),
+        ("login using my phone number", "Phone login"),
+        ("signup with phone number", "Phone signup"),
+        ("create an account using a passkey", "Passkey signup"),
+    ],
+)
+def test_auth_method_phrasing_keeps_direct_evidence(user, query, label):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
+
+    good = reference(user, "auth_form", label)
+    prose = reference(user, "auth_form", "Shared sign-in and signup")
+    prose.description = label
+    prose.save()
+    reference(user, "landing_page", label)
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([good], "text")
+        assert search_sections(query, "", 1)["total"] == 1
+        assert task_matches([prose, good], query) == [good]
+        assert [x["id"] for x in design_context(user, query, "", "any", 3)["references"]] == [
+            str(good.pk)
+        ]
+        embed.assert_not_called()
+
+
+def test_phone_mockup_not_a_phone_credential(user):
+    from apps.catalogue.retrieval import task_matches
+
+    mockup = reference(user, "auth_form", "Split registration and phone preview")
+    device = reference(user, "auth_form", "Signup with phone mockup")
+    phone = reference(user, "auth_form", "Phone number signup with phone preview")
+    tagged = reference(user, "auth_form", "Registration and phone preview")
+    tagged.tags.add(Tag.objects.create(name="phone"))
+    for query in ("sign up with phone", "register using phone number"):
+        assert set(search_designs(query)[0]) == {phone, tagged}
+        assert task_matches([device, mockup], query) == []
+    assert search_designs("phone verification")[0] == []
+
+
+def test_auth_method_phrasing_does_not_remove_other_constraints():
+    from apps.catalogue.retrieval import task_terms
+
+    assert "number" in task_terms("assigning phone number")
+    assert "number" in task_terms("edit phone number")
+    assert "address" in task_terms("change email address")
+    assert "via" in task_terms("sign up via referral")
+    assert task_terms("phone number verification") == {"phone", "verify"}
+    assert task_terms("email address verification") == {"verify", "email"}
+    assert task_terms("sign up via Google without email address") == {
+        "signup",
+        "google",
+        "not_email",
+    }

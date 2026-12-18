@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Match sign-in and signup methods phrased with “via” or “using”, including email addresses and phone numbers. Do not treat phone mockups as credentials.
+
 - Group outstanding implementation checks by width and state in MCP decision receipts. Prioritize possible regressions without treating a missing retest as a fix.
 
 - Add an opt-in, read-only MCP benchmark for 15 tasks. Separate metadata matches, reviewed screens and journeys, and flag retrieval regressions.
