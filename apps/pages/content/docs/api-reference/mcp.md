@@ -455,6 +455,11 @@ response used semantic search or text matching. For tasks like `sign in` and
 titles or tags. An empty list means no verified match under the current filters.
 Do not present a different screen as evidence for the missing task.
 
+For recognized screen tasks, “show me sign in examples” and “examples of
+sign in screens” use the same evidence as `sign in`. Details still count:
+“show me mobile sign in with Google examples” requires both a mobile screen
+and Google sign-in evidence. Use short keywords for other searches.
+
 Search for the result separately from the action. For example, try
 `API key revoked` after `revoke API key`, or `invite accepted` after
 `accept invite`. A confirmation dialog does not prove that the action

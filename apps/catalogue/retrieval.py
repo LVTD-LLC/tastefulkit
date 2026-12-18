@@ -264,7 +264,10 @@ def exclusions(terms):
 
 
 def tokens(text):
-    normalized = " ".join(re.findall(r"[^\W_]+", text.casefold()))
+    return normalized_tokens(" ".join(re.findall(r"[^\W_]+", text.casefold())))
+
+
+def normalized_tokens(normalized):
     for pattern, label in PATTERNS:
         normalized = pattern.sub(label, normalized)
     normalized = BLOCKED_ACTION.sub(
@@ -277,6 +280,27 @@ def tokens(text):
     )
     normalized = NEGATED.sub(lambda m: "not_" + VARIANTS.get(m[1], m[1]), normalized)
     return set(normalized.split())
+
+
+REQUEST_START = re.compile(
+    r"^(?:please )?(?:show me |i need |redesign my |find (?=.+ (?:examples|references)$)|"
+    r"(?:show |find )?(?:examples|references|inspiration|screens) (?:of|for) )"
+)
+REQUEST_END = re.compile(r" (?:examples|references|inspiration)$")
+
+
+def task_terms(query):
+    """Strip request framing only at task boundaries, never from catalogue evidence."""
+    text = " ".join(re.findall(r"[^\W_]+", query.casefold()))
+    core = REQUEST_START.sub("", text)
+    if core != text:
+        core = REQUEST_START.sub("", core).removesuffix(" screens")
+    core = REQUEST_END.sub("", core)
+    terms = normalized_tokens(core) - FILLER
+    # A bare request or a viewport alone cannot substantiate a citation.
+    if core != text and not terms - VIEWPORTS:
+        return normalized_tokens(text) - FILLER
+    return terms
 
 
 CAPTURE_STATES = get_args(State)
@@ -403,7 +427,7 @@ def adjacent_search(query, kind, total):
     """Suggest a separate query, never additional results or a coverage claim."""
     if total or kind not in ("", Kind.AUTH_FORM):
         return {}
-    terms = tokens(query) - FILLER - {"auth", "section", "sections"}
+    terms = task_terms(query) - {"auth", "section", "sections"}
     widths = terms & VIEWPORTS
     if len(widths) > 1 or workflow_terms(terms - widths) not in (
         {"password", "recovery"},
@@ -466,7 +490,7 @@ class Intent:
 
 
 def intent_for(query):
-    return intent_from_terms(tokens(query) - FILLER)
+    return intent_from_terms(task_terms(query))
 
 
 def intent_from_terms(terms):
@@ -518,10 +542,10 @@ def related_ids(ranked, literal):
 def task_matches(designs, task):
     """Use the same conservative local evidence for context and decision review."""
     designs = (d for d in designs if getattr(d, "task_state", "") is not None)
-    intent = intent_for(task)
+    terms = task_terms(task)
+    intent = intent_from_terms(terms)
     if intent:
         return [d for d in designs if intent.matches(d)]
-    terms = tokens(task) - FILLER
     keywords = terms - VIEWPORTS
     if not keywords:
         return []

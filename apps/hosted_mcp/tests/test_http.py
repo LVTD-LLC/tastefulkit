@@ -644,6 +644,10 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert cite()["needs_citation_review"] == []
     assert data(http, screens, q="invite teammate")["total"] == 1
     assert cite("invite teammate")["needs_citation_review"] == []
+    wrapped = "Show me team invite examples"
+    assert data(http, find, q=wrapped)["total"] == 1
+    assert data(http, screens, q=wrapped)["total"] == 1
+    assert cite(wrapped)["needs_citation_review"] == []
     assert cite("desktop screen")["needs_citation_review"] == [1]
     assert cite("team invite success state")["needs_citation_review"] == [1]
     assert cite("grow")["needs_citation_review"] == [1]
