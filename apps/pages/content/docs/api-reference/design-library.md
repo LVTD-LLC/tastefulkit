@@ -64,6 +64,11 @@ A reference without a guide returns `design_markdown: null`.
 `design_markdown_locked` remains `false` for compatibility. List and search
 responses do not contain guide text; fetch a design by ID to retrieve its guide.
 
+Compare the `reference_version` of a visual list, search or related result with
+the version on its detail response. If they differ, refresh your selection
+before citing the screenshot. Signed URLs can change without a new version.
+The version covers the capture and its matching metadata, not guide edits.
+
 ## Group references from the same site
 
 Each response includes `site`: either `null`, or an object with `id`, `name`, and
