@@ -42,7 +42,10 @@ class FlowApproval(Schema):
 def validate_receipts(payload, by_id):
     seen = set()
     for step in payload.steps:
-        receipt = getattr(by_id[step.design_id], "receipt", None)
+        design = by_id[step.design_id]
+        if payload.rights_basis == "no_prohibition_found" and design.video:
+            raise HttpError(422, "Screenshot review does not cover video.")
+        receipt = getattr(design, "receipt", None)
         if not receipt:
             continue
         if (receipt.platform, receipt.state, receipt.rights_basis) != (

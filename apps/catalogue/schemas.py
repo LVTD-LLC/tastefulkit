@@ -43,7 +43,7 @@ class SiteLinkIn(Schema):
 
 Platform = Literal["desktop_web", "mobile_web", "ios", "android"]
 State = Literal["default", "empty", "loading", "error", "success", "confirmation", "disabled"]
-RightsBasis = Literal["owned", "licensed", "permission"]
+RightsBasis = Literal["owned", "licensed", "permission", "no_prohibition_found"]
 
 
 CaptureKey = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=100)]
@@ -160,6 +160,8 @@ class ScreenIn(DesignIn):
 
     @model_validator(mode="after")
     def check_capture(self):
+        if self.capture.rights_basis == "no_prohibition_found" and self.motion_notes.strip():
+            raise ValueError("Screenshot review does not cover video.")
         if self.kind == Design.Kind.UI_LIBRARY or self.replace_existing:
             raise ValueError("State captures require a site, a visual kind and no replacement.")
         if (self.viewport_width >= 768) != (self.capture.platform == "desktop_web"):

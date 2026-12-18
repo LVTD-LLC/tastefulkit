@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Record reviewed screenshots and flows with no prohibition found separately from explicit permission. This review does not cover video.
+
 - Enable separate, version-checked publication of reviewed screens and flows and conditional repairs of existing static references by authorized administrators.
 
 - Add a DESIGN.md guide covering the 0.5.0 format, linting and export, with lint results from 72 published guides. Link it from the design references guide and the browsing docs.

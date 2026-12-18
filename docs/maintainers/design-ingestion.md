@@ -4,6 +4,18 @@ Repository-only operator reference; not served by the public documentation site.
 
 For multi-state journeys, follow [screen capture ingestion](product-flows.md) instead. The dedicated screen endpoint requires a key and moderation, unlike the general design endpoint below.
 
+## Screenshot review
+
+For original still screenshots, including repairs, check the source's notices,
+screenshot policy and applicable site and demo terms before capture. Block a
+clear restriction on capture or redistribution, including an applicable copying
+ban or unmet consent requirement. Record the URL, clause and date privately.
+If the review finds no applicable restriction, missing affirmative permission
+alone is not a blocker. Record the sources checked, scope, date and
+`no_prohibition_found` privately. This is an editorial decision, not a license
+or a claim of permission. Honor withdrawals and access restrictions. This rule
+does not cover video, copying others' screenshots or reusing standalone assets.
+
 ## Submit a prepared example (administrators)
 
 Prepare the complete example outside TastefulKit. The application does not visit
@@ -171,5 +183,5 @@ this header and send it back unchanged on the corresponding design or UI library
 replacement POST. It guards against a changed record, a different identity or
 accidental creation. Hidden, video, keyed and flow-linked designs are excluded.
 Do not fall back to unconditional replacement. Back up the original first,
-verify redistribution rights and the correction, and compare the stored bundle,
+repeat the screenshot review, verify the correction and compare the stored bundle,
 public ID and visibility afterwards. On conflict (409), re-inspect without replay.

@@ -727,11 +727,17 @@ def test_plan_file_guards(tmp_path):
             call_command("preflight_screens", "one", "two", plan=path)
 
 
-def staged_resolution(client, admin_key, tmp_path):
+def staged_resolution(client, admin_key, tmp_path, *, basis="owned"):
     plan = staged_plan()
+    plan["rights_basis"] = basis
     folders, ids = [], []
     for index, step in enumerate(plan["steps"]):
-        capture = {**CAPTURE, "key": step["capture_key"], "state": step["state"]}
+        capture = {
+            **CAPTURE,
+            "key": step["capture_key"],
+            "state": step["state"],
+            "rights_basis": basis,
+        }
         files = state_files(capture=capture)
         files["screenshot"] = image_file(height=500 + index)
         folders.append(str(stage_screen(tmp_path / str(index), files)))
@@ -753,12 +759,15 @@ def resolve(client, key, payload):
     )
 
 
-def test_resolve_review_then_submit(client, admin_key, qdrant_store, tmp_path):
+@pytest.mark.parametrize("basis", ["owned", "no_prohibition_found"])
+def test_resolve_review_then_submit(client, admin_key, qdrant_store, tmp_path, basis):
     from apps.catalogue.models import ProductFlow
 
-    payload, ids = staged_resolution(client, admin_key, tmp_path)
+    payload, ids = staged_resolution(client, admin_key, tmp_path, basis=basis)
     assert resolve(client, admin_key, payload).status_code == 409
     Design.objects.update(published=True)
+    wrong = {**payload, "plan": {**payload["plan"], "rights_basis": "permission"}}
+    assert resolve(client, admin_key, wrong).status_code == 422
     result = resolve(client, admin_key, payload)
     assert result.status_code == 200
     assert result["Cache-Control"] == "private, no-store"
@@ -773,6 +782,18 @@ def test_resolve_review_then_submit(client, admin_key, qdrant_store, tmp_path):
         "/api/v1/flows", result.json(), content_type="application/json", HTTP_X_API_KEY=admin_key
     )
     assert created.status_code == 201 and not created.json()["published"]
+    assert ProductFlow.objects.get().rights_basis == basis
+
+
+def test_screenshot_review_excludes_motion(client, admin_key, qdrant_store, tmp_path):
+    basis = "no_prohibition_found"
+    files = state_files(capture={**CAPTURE, "rights_basis": basis}, motion_notes="Open panel")
+    response = submit_screen(client, admin_key, files)
+    assert response.status_code == 422 and "does not cover video" in response.text
+    payload, ids = staged_resolution(client, admin_key, tmp_path, basis=basis)
+    Design.objects.update(published=True)
+    Design.objects.filter(pk=ids[0]).update(video="demo.mp4")
+    assert resolve(client, admin_key, payload).status_code == 422
 
 
 def test_resolve_fails_closed(client, admin_key, qdrant_store, tmp_path, django_user_model):
