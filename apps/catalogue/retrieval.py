@@ -16,6 +16,7 @@ ALIASES = (
     (r"(has|have|is|was|could|did)n t", r"\1 not"),
     (r"(?:has |have |is |was )?not (?:yet )?(?:been )?(paid|verified)", r"un\1"),
     (r"(?:wrong|incorrect) (password|credentials)", r"invalid \1"),
+    (r"without (?:a )?password(?! (?:reset|recovery|help|link|change))", "passwordless"),
     (r"(?:forgotten|forgot|lost) (?:my |your )?password|password help", "password recovery"),
     (r"confirm (?:your )?email(?: address)?|email confirmation", "verify email"),
     (r"set up (?:two factor|2fa)(?: authentication)?", "2fa setup"),
@@ -245,7 +246,7 @@ BLOCKED_ACTION = re.compile(
 NEGATED = re.compile(
     r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
-    r"(google|github|apple|microsoft|okta|sso|toggle|sent|expired|failed|declined|empty|errors?|"
+    r"(google|github|apple|microsoft|okta|sso|email|phone|passkey|username|toggle|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
     r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
@@ -432,6 +433,29 @@ def matches_viewport(terms, design):
     return terms & VIEWPORTS == {captured}
 
 
+ENTRY_METHODS = {"password", "passwordless", "email", "phone", "username", "passkey"}
+PASSWORD_SUPPORT = re.compile(
+    r"\b(?:(?:forgotten|forgot|lost|reset|recover|change|new|without|no) (?:a |my |your )?"
+    r"password|password (?:recovery|reset|help|change))\b"
+)
+
+
+def supports_auth_task(task, design, captured):
+    """Recovery links and incidental prose do not demonstrate credential entry."""
+    if not task & {"signin", "signup"}:
+        return not recovery_entry_only(task, captured)
+    methods = task & ENTRY_METHODS
+    if not methods <= captured:
+        return False
+    if "password" not in methods or task & {"reset", "recovery", "new", "changed"}:
+        return True
+    for field in (design.title, *(tag.name for tag in design.tags.all())):
+        normalized = " ".join(re.findall(r"[^\W_]+", field.casefold()))
+        if "password" in normalized_tokens(PASSWORD_SUPPORT.sub(" ", normalized)):
+            return True
+    return False
+
+
 def recovery_entry_only(task, evidence):
     """A login offering a recovery link isn't a capture of the next screen."""
     entries = {"signin", "signup"}
@@ -489,7 +513,7 @@ class Intent:
         fields = labels(design)
         required = self.markers | required_state_terms(modifiers)
         supported = required <= fields | workflow_terms(fields)
-        if not supported or recovery_entry_only(self.markers, fields):
+        if not supported or not supports_auth_task(self.markers | modifiers, design, fields):
             return 0
         fields.update(tokens(design.industry))
         if site_name:

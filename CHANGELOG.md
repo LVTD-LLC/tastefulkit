@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Distinguish password entry from recovery links and passwordless login. Require title or tag evidence for requested sign-in and signup methods.
+
 - Recognize polite requests and example counts in screen search, project context and citation review while keeping numeric requirements like six-digit codes.
 
 - Pause a saved design’s influence on personal rankings and MCP, or include its current version after a reset, without removing project pins or notes.
