@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Find auth recovery and error states by task, including locked accounts and expired sessions, without substituting libraries or descriptive mentions.
+
 - Distinguish blocked actions like “cannot cancel plan” from positive task matches across search, design context and screen evidence.
 
 - Offline screen preflight flags embedded image metadata before upload without printing its contents or modifying files.

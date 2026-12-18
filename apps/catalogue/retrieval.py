@@ -10,6 +10,9 @@ Kind = Design.Kind
 ALIASES = (
     (r"(has|have|is|was|could|did)n t", r"\1 not"),
     (r"(?:has |have |is |was )?not (?:yet )?(?:been )?(paid|verified)", r"un\1"),
+    (r"(?:wrong|incorrect) (password|credentials)", r"invalid \1"),
+    (r"forgotten password", "forgot password"),
+    (r"confirm (?:your )?email(?: address)?|email confirmation", "verify email"),
     (r"set up (?:two factor|2fa)(?: authentication)?", "2fa setup"),
     (r"(?:two factor|2fa) set up", "2fa setup"),
     (r"(?:choose|set) (?:a )?new password", "new password"),
@@ -109,6 +112,11 @@ WORKFLOWS = {
         {"email", "unverified"},
         {"verify", "code"},
         {"invalid", "password"},
+        {"invalid", "credentials"},
+        {"account", "locked"},
+        {"session", "expired"},
+        {"password", "recovery"},
+        {"password", "changed"},
         {"one", "time", "code"},
         {"magic", "link"},
         {"sso"},
@@ -223,7 +231,8 @@ NEGATED = re.compile(
     r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
     r"(google|github|apple|microsoft|okta|sso|toggle|sent|expired|failed|declined|empty|errors?|"
-    r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading)\b"
+    r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
+    r"locked|changed|successful)\b"
 )
 OPPOSITES = {"unpaid": "paid", "unverified": "verified"}
 
@@ -282,6 +291,8 @@ STRICT_TERMS = {
         "verified",
         "invalid",
         "passwordless",
+        "failed",
+        "successful",
         "setup",
         "enter",
         "success",
