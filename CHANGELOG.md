@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Enable separate, version-checked publication of reviewed screens and flows and conditional repairs of existing static references by authorized administrators.
+
 - Add a DESIGN.md guide covering the 0.5.0 format, linting and export, with lint results from 72 published guides. Link it from the design references guide and the browsing docs.
 
 - Browse prepared testimonial sections in the section directory and MCP. Match explicit testimonial section tasks to tagged captures rather than full pages with quotes.

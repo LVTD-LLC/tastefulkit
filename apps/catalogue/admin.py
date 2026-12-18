@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html_join
 
 from apps.catalogue.models import AISkill, Design, ProductFlow, SavedDesign, Site, Tag, UILibrary
@@ -152,4 +153,6 @@ class ProductFlowAdmin(admin.ModelAdmin):
         return False
 
     def save_model(self, request, obj, form, change):
-        ProductFlow.objects.filter(pk=obj.pk, revision=obj.revision).update(published=obj.published)
+        ProductFlow.objects.filter(pk=obj.pk, revision=obj.revision).update(
+            published=obj.published, updated_at=timezone.now()
+        )

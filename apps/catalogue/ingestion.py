@@ -7,10 +7,12 @@ from uuid import uuid4
 
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.utils.crypto import constant_time_compare
 from django.utils.text import slugify
 
 from apps.catalogue.artifacts import read_design_markdown, read_image
 from apps.catalogue.models import CaptureReceipt, Design, Tag, UILibrary
+from apps.catalogue.moderation import repair_version
 from apps.catalogue.motion import read_video
 from apps.catalogue.providers import public_url
 from apps.catalogue.sites import prepare_site, resolve_site
@@ -97,7 +99,18 @@ def submission_tags(tags):
     return sorted({slugify(tag) for tag in tags if slugify(tag)})
 
 
-def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=False, video=None):
+def guard_repair(design, repair, created, replace):
+    if repair is None:
+        return
+    if created or not replace or not (current := repair_version(design)):
+        raise CaptureConflict
+    if not constant_time_compare(current, repair):
+        raise CaptureConflict
+
+
+def submit_design(
+    payload, user, screenshot, thumbnail, design_md, *, library=False, video=None, repair=None
+):
     if not user.is_active or not user.is_superuser:
         raise PermissionError("Only active administrators can submit designs.")
     data = payload.model_dump()
@@ -135,6 +148,7 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
             # Serializes duplicate/replacement requests for the same reference.
             design = Design.objects.select_for_update().get(pk=design.pk)
             design_id = design.pk
+            guard_repair(design, repair, created, replace)
             verify_capture(design, receipt, created)
             if not created and not replace:
                 return design, False

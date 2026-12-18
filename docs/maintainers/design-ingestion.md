@@ -162,3 +162,14 @@ expanding daily collection. No existing screenshot-only record needs backfilling
 For editorial reviews of existing landing-page guides, follow the
 [browser review workflow](reference-reviews.md). Its operator command updates
 only the guide, review summary and modification time.
+
+## Conditional repairs
+
+For delegated repairs read the exact ID via superuser design detail. Keep the
+private `X-Repair-Version` response header with the reviewed original. Require
+this header and send it back unchanged on the corresponding design or UI library
+replacement POST. It guards against a changed record, a different identity or
+accidental creation. Hidden, video, keyed and flow-linked designs are excluded.
+Do not fall back to unconditional replacement. Back up the original first,
+verify redistribution rights and the correction, and compare the stored bundle,
+public ID and visibility afterwards. On conflict (409), re-inspect without replay.
