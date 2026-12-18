@@ -1,6 +1,6 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
@@ -45,10 +45,31 @@ State = Literal["default", "empty", "loading", "error", "success", "confirmation
 RightsBasis = Literal["owned", "licensed", "permission"]
 
 
+CaptureKey = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=100)]
+
+
+class LedgerEntry(Schema):
+    model_config = ConfigDict(extra="forbid")
+    key: CaptureKey
+    digest: str = Field(pattern=r"^[0-9a-f]{64}$", max_length=64)
+
+
+class ScreenLedger(Schema):
+    model_config = ConfigDict(extra="forbid")
+    entries: list[LedgerEntry] = Field(min_length=1, max_length=24)
+
+    @field_validator("entries")
+    @classmethod
+    def unique_keys(cls, entries):
+        if len({item.key for item in entries}) != len(entries):
+            raise ValueError("Repeated capture key.")
+        return entries
+
+
 class CaptureIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    key: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=100)
+    key: CaptureKey
     platform: Platform
     state: State
     rights_basis: RightsBasis
