@@ -4,7 +4,8 @@ from collections import Counter, defaultdict
 
 from django.core.paginator import Paginator
 
-from apps.catalogue.arena import eligible_designs, taste_scores
+from apps.catalogue.arena import current_save_ids, eligible_designs, taste_scores
+from apps.catalogue.models import TasteProfile
 from apps.catalogue.retrieval import (
     diverse,
     task_matches,
@@ -51,12 +52,23 @@ def preview(design):
     }
 
 
-def saved_page(user, kind, platform, page):
-    designs = scoped(visible_designs(), kind, platform).filter(saves__user=user)
-    pager = Paginator(designs.order_by("-saves__created_at", "pk"), 12)
+def saved_page(user, kind, platform, page, task=None):
+    """Collection membership is not consent to use a save for ranking."""
+    designs = (
+        scoped(visible_designs(), kind, platform, task=task or "")
+        .filter(saves__user=user)
+        .order_by("-saves__created_at", "pk")
+    )
+    # Filter before paginating; never forward a private query to general search.
+    matches = task_matches(designs.iterator(chunk_size=128), task) if task else designs
+    pager = Paginator(matches, 12)
     current = pager.get_page(page)
+    by_id = {d.pk: d for d in current}
+    profile = TasteProfile.objects.filter(user=user).first()
+    active = current_save_ids(user, profile, by_id)
+    eligible = set(eligible_designs().filter(pk__in=active).values_list("pk", flat=True))
     return {
-        "items": [preview(d) for d in current],
+        "items": [{**preview(d), "counts_toward_taste": d.pk in eligible} for d in current],
         "page": current.number,
         "pages": pager.num_pages,
         "total": pager.count,

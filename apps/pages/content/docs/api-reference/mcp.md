@@ -54,7 +54,7 @@ storage or environment-variable support rather than committing credentials.
 | --- | --- |
 | `get_design_context` | Get your Arena and save signals plus up to six visual references for short `task` keywords. |
 | `review_design_decisions` | Check up to six design citations against current evidence and get a private decision receipt. |
-| `list_saved_designs` | Browse your saved collection, newest saves first. Use `page` for batches of 12. |
+| `list_saved_designs` | Browse or filter your saved collection by `task`, newest saves first. Use `page` for batches of 12. |
 | `list_designs` | Browse the newest published, ready designs, with optional `kind`, `tag`, `industry`, `site` (UUID), and `page`. |
 | `search_designs` | Search with `q` and the same filters; uses semantic search when available and falls back to text. |
 | `compare_design_previews` | Compare two public thumbnails, tags and task evidence in one call. |
@@ -93,6 +93,20 @@ or `desktop`). These filters also narrow the evidence. Without a project key, co
 account-wide within that scope. Task keywords filter previews by title,
 kind, industry and tags locally. If none match, shorten the task or use
 `search_designs` with public keywords only. The limit is 1–6, default 3.
+
+### Find a reference you saved
+
+If you want to search your collection, ask for
+`list_saved_designs(task="sign in with Google", platform="desktop")`.
+Use short keywords. The task filter checks local metadata, not visual
+similarity. Your task stays out of external search services. It applies
+before pagination. Omit the task to browse all visible saves in scope.
+
+Read `counts_toward_taste` separately. A paused save, a save from before a
+reset that you haven't reconfirmed, or a replaced capture can still be in
+the collection without contributing to your rankings. Other signals, such
+as comparisons, can still affect a design's rank. Only use this tool when
+the owner asks about their collection.
 
 ### Record feedback after comparing a preview
 

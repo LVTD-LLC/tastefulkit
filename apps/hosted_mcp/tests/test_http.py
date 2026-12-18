@@ -2392,3 +2392,60 @@ def test_shared_capture_note_receipts_never_claim_public_evidence(
     brief.revision += 1
     brief.save()
     assert not data(http, tool, **args, **project)["available"]
+
+
+def test_saved_search_is_local_and_distinguishes_collection_from_taste(
+    http, user, design, django_user_model
+):
+    from apps.catalogue.arena import reset_taste
+    from apps.catalogue.models import SavedDesign
+
+    tool = "list_saved_designs"
+    saved = SavedDesign.objects.create(user=user, design=design)
+    stranger = django_user_model.objects.create_user(username="elsewhere")
+    task = "continue with Google"
+
+    def add(owner, title):
+        row = Design.objects.create(
+            title=title,
+            kind="auth_form",
+            fingerprint=uuid4().hex,
+            source_url="https://example.net/",
+            submitted_by=owner,
+            capture_status="ready",
+            screenshot="shot.jpg",
+            thumbnail="thumb.jpg",
+            description="Google registration",
+        )
+        return SavedDesign.objects.create(user=owner, design=row)
+
+    add(stranger, "Google signup")
+    login = add(user, "Google sign-in")
+    for _ in range(13):
+        add(user, "Email login")
+    with patch("apps.catalogue.services.embed") as embed:
+        assert data(http, tool)["pages"] == 2
+        assert data(http, tool, task=task, kind="landing_page")["total"] == 0
+        assert data(http, tool, task=task, platform="mobile")["total"] == 0
+        assert data(http, tool, task="Google signup")["total"] == 0
+        hits = data(http, tool, task=task)
+        assert hits["total"] == 1
+        assert hits["items"][0]["id"] == str(login.design_id)
+        assert hits["items"][0]["counts_toward_taste"] is True
+        login.taste_paused = True
+        login.save()
+        assert not data(http, tool, task=task)["items"][0]["counts_toward_taste"]
+        design.bundle_version = uuid4()
+        design.save()
+        assert not data(http, tool, task="warm")["items"][0]["counts_toward_taste"]
+        design.published = False
+        design.save()
+        assert not data(http, tool, task="warm")["total"]
+        reset_taste(user)
+        page = data(http, tool, task="email sign in", page=2)
+        assert page["total"] == 13 and len(page["items"]) == 1
+        assert not page["items"][0]["counts_toward_taste"]
+        assert call(http, tool, task="   ")["isError"]
+        assert call(http, tool, task="x" * 301)["isError"]
+        embed.assert_not_called()
+    assert SavedDesign.objects.filter(pk=saved.pk).exists()
