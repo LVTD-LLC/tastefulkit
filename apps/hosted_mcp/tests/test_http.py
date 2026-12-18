@@ -2597,7 +2597,13 @@ def test_receipt_contrast_checks_preserve_reports_and_retest_each_pair(http, des
     assert len(checks) == 9
     current = [c for c in checks if c["source"] == "previews"]
     assert current[0] == dict(
-        decision=1, preview=1, source="previews", ratio=4.4998, minimum=4.5, meets_minimum=False
+        decision=1,
+        preview=1,
+        source="previews",
+        ratio=4.4998,
+        minimum=4.5,
+        meets_minimum=False,
+        try_foreground={"foreground": "#6f7871", "ratio": 4.5643},
     )
     assert current[1]["ratio"] == 21 and current[1]["meets_minimum"]
     assert current[2]["minimum"] == 3 and current[2]["meets_minimum"]
