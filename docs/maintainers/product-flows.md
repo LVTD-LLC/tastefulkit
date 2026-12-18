@@ -143,7 +143,10 @@ DJANGO_SETTINGS_MODULE=tastefulkit.local_settings uv run --offline --no-sync pyt
 
 The command runs the screen schema, URL structure, guide, image and video
 validators without DNS, database access or upload. Multiple bundles must share
-site origin, platform and rights basis, with distinct keys and screenshot bytes.
+site origin, platform and rights basis, with distinct keys and distinct decoded
+screenshots. Changing PNG compression or adding metadata does not make a new
+state. Preflight compares exact RGBA pixels after orientation, not perceptual
+similarity. This local check does not alter byte-sensitive server receipts.
 Success returns JSON with `offline: true` and ordered `digests` matching the
 server's normalized capture receipts. Keep them private for retry comparisons.
 On a nonzero exit, fix the indicated screen and rerun the entire set. No partial
