@@ -406,7 +406,12 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     SavedDesign.objects.create(user=user, design=design)
     tool = "get_design_context"
     context = data(http, tool, task="landing", platform="desktop", limit=1)
-    assert context["evidence"] == {"votes": 1, "saves": 1, "has_taste": True}
+    assert context["evidence"] == {
+        "votes": 1,
+        "saves": 1,
+        "has_taste": True,
+        "distinct_positive_designs": 1,
+    }
     assert context["references"][0]["id"] == str(design.pk)
     assert context["references"][0]["wins"] == 1
     signals = {signal["tag"]: signal for signal in context["tag_signals"]}
@@ -418,6 +423,8 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     assert signals["common"] == {
         "tag": "common",
         "distinct_designs": 1,
+        "distinct_positive_designs": 1,
+        "positive_example_ids": [str(design.pk)],
         "pattern": "single_example",
         "saves": 1,
         "example_ids": {"saves": str(design.pk)},
@@ -441,6 +448,7 @@ def test_private_context_visibility_and_reset(http, user, design, django_user_mo
     fresh = data(http, tool, task="warm")
     assert fresh["confidence"] == "none"
     assert fresh["tag_signals"] == []
+    assert fresh["evidence"]["distinct_positive_designs"] == 0
     assert not fresh["references"][0]["saved_since_reset"]
     assert data(http, "list_saved_designs")["items"][0]["id"] == str(design.pk)
 
@@ -1428,3 +1436,47 @@ def test_preview_rechecks_moderation_and_sanitizes_errors(http, design):
     with patch("apps.hosted_mcp.previews.encode_thumbnail", side_effect=withdraw):
         result = call(http, "get_design_preview", design_id=str(design.pk))
     assert result["isError"] and "private" not in str(result)
+
+
+def test_context_counts_distinct_positive_references_in_scope(http, user):
+    from apps.catalogue.models import ArenaBallot, SavedDesign
+    from apps.catalogue.tests.test_retrieval import reference
+
+    favorite = reference(user, "hero", "Dark hero")
+    trait = Tag.objects.create(name="dark")
+    contrast = Tag.objects.create(name="bright")
+    favorite.tags.add(trait)
+    for i in range(5):
+        rival = reference(user, "hero", f"Bright hero {i}")
+        rival.tags.add(contrast)
+        a, b = sorted([favorite.pk, rival.pk])
+        ArenaBallot.objects.create(user=user, design_a=a, design_b=b, winner=favorite.pk)
+
+    def context():
+        return data(http, "get_design_context", task="hero", kind="hero")
+
+    SavedDesign.objects.create(user=user, design=favorite)
+    SavedDesign.objects.create(user=user, design=reference(user, "footer", "Dark footer"))
+    narrow = context()
+    assert narrow["confidence"] == "limited"
+    assert narrow["evidence"]["distinct_positive_designs"] == 1
+    positive, losses = narrow["tag_signals"]
+    assert positive["positive_example_ids"] == [str(favorite.pk)]
+    assert losses["distinct_designs"] == 5
+    assert losses["distinct_positive_designs"] == 0
+    assert losses["positive_example_ids"] == []
+
+    for i in range(2):
+        second = reference(user, "hero", f"Dark hero {i}")
+        second.tags.add(trait)
+        SavedDesign.objects.create(user=user, design=second)
+    broad = context()
+    assert broad["confidence"] == "tentative"
+    assert broad["evidence"]["distinct_positive_designs"] == 3
+    signal = broad["tag_signals"][0]
+    assert signal["distinct_positive_designs"] == 3
+    assert len(set(signal["positive_example_ids"])) == 2
+    second.published = False
+    second.save()
+    assert context()["confidence"] == "limited"
+    assert str(second.pk) not in context()["tag_signals"][0]["positive_example_ids"]

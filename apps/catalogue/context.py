@@ -53,12 +53,27 @@ class Evidence:
         self.tags = defaultdict(Counter)
         self.examples = defaultdict(dict)
         self.sources = defaultdict(set)
+        self.positive = defaultdict(set)
+
+    @property
+    def positive_count(self):
+        return len(self.wins.keys() | self.saved)
+
+    def confidence(self, observations):
+        # Repeated wins by one design do not demonstrate breadth.
+        if not observations:
+            return "none"
+        if observations < 5 or self.positive_count < 3:
+            return "limited"
+        return "tentative"
 
     def record(self, design, signal, excluding=()):
         for tag in design.tags.all():
             if tag.name not in excluding:
                 self.tags[tag.name][signal] += 1
                 self.sources[tag.name].add(design.pk)
+                if signal in {"wins", "saves"}:
+                    self.positive[tag.name].add(design.pk)
                 self.examples[tag.name][signal] = str(design.pk)
 
     def comparison(self, winner, other):
@@ -79,13 +94,15 @@ class Evidence:
     def signals(self):
         # A favorite seen repeatedly in Arena is still just one design.
         ordered = sorted(
-            self.tags, key=lambda tag: (-len(self.sources[tag]), -self.tags[tag].total(), tag)
+            self.tags, key=lambda tag: (-len(self.positive[tag]), -len(self.sources[tag]), tag)
         )
         return [
             {
                 "tag": tag,
                 **self.tags[tag],
                 "distinct_designs": len(self.sources[tag]),
+                "distinct_positive_designs": len(self.positive[tag]),
+                "positive_example_ids": sorted(map(str, self.positive[tag]))[:2],
                 "pattern": self.pattern(tag),
                 "example_ids": self.examples[tag],
             }
@@ -104,16 +121,13 @@ def design_context(user, task, kind, platform, limit):
     matches = diverse(matches)
     return {
         "scope": {"kind": kind or "all visual kinds", "platform": platform},
-        "evidence": summary,
-        "confidence": "none"
-        if not observations
-        else "limited"
-        if observations < 5
-        else "tentative",
+        "evidence": {**summary, "distinct_positive_designs": evidence.positive_count},
+        "confidence": evidence.confidence(observations),
         "interpretation": (
             "Tags count saves and comparisons where only one side had the tag. "
-            "Confidence describes activity, not certainty about a trait. "
-            "Check distinct designs. Ask about mixed signals; losses are not avoid rules."
+            "Confidence describes activity and breadth, not certainty about a trait. "
+            "Compare positive examples before generalizing. "
+            "Ask about mixed signals; losses are not avoid rules."
             if observations
             else "No personal evidence in scope. Ask for examples or try Arena."
         ),

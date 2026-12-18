@@ -246,9 +246,13 @@ brief before the next task. Never include secrets in tool arguments.
 ### Interpreting account-wide signals
 
 Tag counts show saves and comparisons where only one design had that tag.
-Check `distinct_designs` before treating a tag as a preference. Saving a design
-and picking it five times in Arena still gives you just one example. Tags with
-more distinct designs appear first, up to eight tags.
+Check `distinct_positive_designs` in the overall evidence and for each tag.
+Saving a design and picking it five times in Arena still gives you just one
+positive example. A tag’s `distinct_designs` includes losing designs too.
+Tags with more distinct positive examples appear first, up to eight tags.
+Use `get_design_preview` on up to two `positive_example_ids` per tag to see
+what else those references have in common. These examples explain the signal;
+they may not match the current task.
 
 - `single_example`: one design won or was saved. Ask what stood out.
 - `multiple_examples`: several designs won or were saved. Compare them before
@@ -256,8 +260,10 @@ more distinct designs appear first, up to eight tags.
 - `mixed`: the tag also appeared on a losing design. Ask when the trait works.
 - `losses_only`: relative choices, not a rule to avoid a color or layout.
 
-Confidence describes activity in scope, not certainty about any one trait:
-none at zero votes and saves, limited below five in total and tentative thereafter.
+Confidence describes activity and breadth in scope, not certainty about a trait.
+It’s `none` without votes or saves and `limited` until you have at least five
+votes and saves combined **and** three distinct winning or saved designs.
+Even then it’s only `tentative`.
 Resetting taste excludes old votes and saves from context but keeps your collection
 in `list_saved_designs`. Hidden references never count.
 
