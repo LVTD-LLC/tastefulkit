@@ -15,6 +15,10 @@ The API lets you search the design library, fetch a design, and check which acco
 
 Sign in and choose **Copy AI Tooling Installation Prompt** on the [How to Use guide](/how-to-use/) to copy a ready-to-use prompt containing your API key. For scripts, store the key securely as `TASTEFULKIT_API_KEY` in your local environment. **Rotate key** in [Settings](/settings) creates a replacement and invalidates all previous keys.
 
+## Use a connected agent
+
+For [hosted MCP](/docs/api-reference/mcp/), save the [key-free standing instructions](/how-to-use/#standing-instructions) in your private agent settings. Start with `get_design_context` and supply your project key as `project` for project work. Use `get_design_tokens` for color and type samples, then check citations with `review_design_decisions`. These are MCP calls, not REST paths.
+
 ## Send the key in a header
 
 The API base URL is `https://tastefulkit.com/api`. Send the key using `Authorization: Bearer`, not a URL parameter.

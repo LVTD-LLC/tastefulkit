@@ -132,6 +132,10 @@ The prompt includes your API key and the [public skills + MCP repository](https:
 Keep it private and paste it only into an agent you trust. New accounts receive a key automatically.
 Rotation in Account settings revokes all previous keys.
 
+Already connected? Save the [standing instructions](https://tastefulkit.com/how-to-use/#standing-instructions)
+in your private agent settings instead of the installation prompt. They contain no key and
+walk your agent through reference selection, evidence checks and feedback.
+
 Operator rollout: after both app services deploy, run `python manage.py provision_api_keys`.
 The command is idempotent and prints counts only. Unrecoverable legacy keys stay valid
 until explicit rotation. Recoverable keys are encrypted using a domain-separated key

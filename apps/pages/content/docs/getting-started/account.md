@@ -28,6 +28,8 @@ Open **Account** from the library, or go to [Settings](/settings).
 
 Your account receives an API key automatically. Sign in and choose **Copy AI Tooling Installation Prompt** on the [How to Use guide](/how-to-use/) to copy a prompt with your key already included. Keep this prompt private and share it only with an agent you trust.
 
+After setup, copy the [standing instructions](/how-to-use/#standing-instructions) into your agent’s private preferences, **not** the installation prompt. They contain no API key. Give your agent a project key for project-specific suggestions from `get_design_context`.
+
 Choose **Rotate key** if you need a replacement. Rotation invalidates the old key, so update any scripts or agents that used it.
 
 Keep keys out of shared screenshots, public code, and URLs. The [API introduction](/docs/api-reference/introduction/) explains how to send a key with a request.
