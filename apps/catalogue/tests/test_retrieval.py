@@ -749,6 +749,25 @@ def test_result_needs_direct_evidence(user, query, title, opposite):
     ("request_text", "keywords"),
     [
         ("Show me sign-in examples", "sign in"),
+        ("Can you show me some sign in examples?", "sign in"),
+        ("I want to design a sign in page", "sign in"),
+        ("I am designing a sign in screen", "sign in"),
+        ("Give me 3 examples of sign in forms", "sign in"),
+        ("Find me minimal pricing pages", "minimal pricing"),
+        ("Minimal pricing page designs", "minimal pricing"),
+        ("Show me 5 warm landing page examples", "warm landing page"),
+        ("Find a warm landing page design", "warm landing page"),
+        (
+            "Could you please give me 2 references for mobile sign in without Google?",
+            "mobile sign in without Google",
+        ),
+        ("Show me 6 digit code examples", "6 digit code"),
+        ("Show me 3 pricing tiers examples", "3 pricing tiers"),
+        ("Show me 3 tier pricing examples", "3 tier pricing"),
+        ("Give me 4 examples of 2FA setup", "2FA setup"),
+        ("Show me 2 step sign in examples", "2 step sign in"),
+        ("Show me 3 examples of failed payment", "failed payment"),
+        ("Find me API key creation dialog examples", "API key creation dialog"),
         ("Examples of sign in screens", "sign in"),
         ("Find sign in references", "sign in"),
         ("Examples of minimal pricing pages", "minimal pricing"),
@@ -775,7 +794,7 @@ def test_request_framing_is_not_catalogue_evidence(user):
     from apps.catalogue.flows import search_sections
     from apps.catalogue.retrieval import task_matches, task_terms, tokens
 
-    query = "Show me sign-in examples"
+    query = "Give me 3 examples of sign-in forms"
     target = reference(user, "auth_form", "Email sign in")
     other = reference(user, "auth_form", "Show me sign-up examples")
     with patch("apps.catalogue.services.embed") as embed:

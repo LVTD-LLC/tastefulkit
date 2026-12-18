@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Recognize polite requests and example counts in screen search, project context and citation review while keeping numeric requirements like six-digit codes.
+
 - Pause a saved design’s influence on personal rankings and MCP, or include its current version after a reset, without removing project pins or notes.
 
 - Match inline MCP thumbnails to shortlisted versions and report the inspected version in design receipts. Reject stale preview requests before reading the image.
