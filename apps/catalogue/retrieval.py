@@ -29,7 +29,10 @@ ALIASES = (
     (r"payment unsuccessful|unsuccessful payment", "payment failed"),
     (r"no data yet", "no data"),
     (r"import (?:a )?csv file|csv file import", "csv import"),
-    (r"monthly (?:vs|versus) annual", "monthly annual"),
+    (r"yearly", "annual"),
+    (r"monthly (?:vs|versus) annual|annual (?:vs|versus) monthly", "monthly annual"),
+    (r"billing switch", "billing toggle"),
+    (r"(?:without|no|not) (?:a )?billing toggle", "billing not_toggle"),
     (r"pricing faq section", "pricing faq"),
     (r"single sign on", "sso"),
     (r"(?:sign|log) ?out", "signout"),
@@ -246,7 +249,7 @@ BLOCKED_ACTION = re.compile(
 NEGATED = re.compile(
     r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
-    r"(google|github|apple|microsoft|okta|sso|email|phone|passkey|username|toggle|sent|expired|failed|declined|empty|errors?|"
+    r"(google|github|apple|microsoft|okta|sso|email|phone|passkey|username|annual|monthly|toggle|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
     r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
@@ -419,7 +422,7 @@ STRICT_TERMS = {
         "success",
         "error",
     },
-    Kind.PRICING: {"toggle", "faq", "monthly", "annual"},
+    Kind.PRICING: {"billing", "toggle", "faq", "monthly", "annual"},
 }
 
 VIEWPORTS = {"mobile", "desktop"}
@@ -467,13 +470,29 @@ def recovery_entry_only(task, evidence):
     )
 
 
-def adjacent_search(query, kind, total):
+def adjacent_search(query, kind, total, *, sections=False):
     """Suggest a separate query, never additional results or a coverage claim."""
-    if total or kind not in ("", Kind.AUTH_FORM):
+    if total:
         return {}
-    terms = task_terms(query) - {"auth", "section", "sections"}
-    widths = terms & VIEWPORTS
-    if len(widths) > 1 or workflow_terms(terms - widths) not in (
+    raw = task_terms(query)
+    widths = raw & VIEWPORTS
+    if len(widths) > 1:
+        return {}
+    if (
+        not sections
+        and kind in ("", Kind.PRICING)
+        and raw - widths - {"toggle", "billing"} == {"monthly", "annual", "pricing"}
+    ):
+        return {
+            "adjacent_search": {
+                "q": " ".join([*widths, "pricing billing toggle"]),
+                "scope": "Billing controls only. Do not cite as evidence of both periods.",
+            }
+        }
+    if kind not in ("", Kind.AUTH_FORM):
+        return {}
+    terms = raw - {"auth", "section", "sections"}
+    if workflow_terms(terms - widths) not in (
         {"password", "recovery"},
         {"password", "reset"},
     ):

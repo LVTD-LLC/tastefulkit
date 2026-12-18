@@ -845,3 +845,50 @@ def test_entry_method_requires_capture_evidence(user, query, positive, negative)
         ]
         assert task_matches([bad, good], query) == [good]
         embed.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("query", "tag", "contradiction"),
+    [
+        ("yearly pricing", "annual-billing", "No yearly billing"),
+        ("annual pricing", "yearly-billing", "Without annual billing"),
+        ("pricing with billing switch", "billing-toggle", "No billing switch"),
+        ("billing toggle pricing", "billing-switch", "Without a billing toggle"),
+        ("monthly vs yearly pricing", "monthly-annual", "No monthly option"),
+        ("annual versus monthly pricing", "monthly-yearly", "No annual option"),
+    ],
+)
+def test_pricing_features_require_consistent_capture_evidence(user, query, tag, contradiction):
+    from apps.catalogue.retrieval import task_matches
+
+    good = reference(user, "pricing_page", "Plans")
+    conflict = reference(user, "pricing_page", contradiction)
+    label = Tag.objects.create(name=tag)
+    good.tags.add(label)
+    conflict.tags.add(label)
+    incidental = reference(user, "pricing_page", "Plans")
+    incidental.description = query
+    incidental.save()
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([good], "text")
+        assert task_matches([conflict, incidental, good], query) == [good]
+        assert [r["id"] for r in design_context(user, query, "", "any", 3)["references"]] == [
+            str(good.pk)
+        ]
+        embed.assert_not_called()
+
+
+def test_price_period_hint_never_substitutes_a_toggle(user):
+    from apps.catalogue.retrieval import adjacent_search
+
+    reference(user, "pricing_page", "Billing toggle")
+    query = "mobile yearly versus monthly pricing"
+    assert search_designs("monthly vs annual pricing")[0] == []
+    hint = adjacent_search(query, "pricing_page", 0)["adjacent_search"]
+    assert hint["q"] == "mobile pricing billing toggle"
+    assert "Do not cite" in hint["scope"]
+    assert adjacent_search("pricing with monthly yearly billing switch", "", 0)
+    assert not adjacent_search(query, "", 1)
+    assert not adjacent_search(query, "dashboard", 0)
+    for extra in ("desktop", "minimal", "without a toggle", "section"):
+        assert not adjacent_search(f"{query} {extra}", "", 0)
