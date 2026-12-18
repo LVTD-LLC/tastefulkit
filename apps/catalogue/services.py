@@ -3,7 +3,7 @@ import json
 from uuid import UUID
 
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, Value
 from django.shortcuts import get_object_or_404
 
 from apps.catalogue.models import Design, Tag
@@ -59,7 +59,10 @@ def search_designs(
         candidates = designs.filter(kind=intent.kind)
         return intent.ranked(candidates), "text"
     if requested_states(query, ""):
-        return diverse(task_matches(designs.exclude(kind=Design.Kind.UI_LIBRARY), query)), "text"
+        candidates = designs.exclude(kind=Design.Kind.UI_LIBRARY).annotate(
+            match_basis=Value("task_metadata")
+        )
+        return diverse(task_matches(candidates, query)), "text"
     return hybrid_search(designs, query)
 
 
@@ -78,9 +81,12 @@ def hybrid_search(designs, query):
         query_vector = embed(query)
         ranked = search_vectors(designs, query_vector)
     except Exception:
-        return lexical.distinct(), "text"
-    ids = lexical_ids + related_ids(ranked, set(lexical_ids))
+        return lexical.annotate(match_basis=Value("keyword")).distinct(), "text"
+    literal = set(lexical_ids)
+    ids = lexical_ids + related_ids(ranked, literal)
     by_id = {design.pk: design for design in designs.filter(pk__in=ids)}
+    for pk, design in by_id.items():
+        design.match_basis = "keyword" if pk in literal else "similarity"
     return [by_id[pk] for pk in ids if pk in by_id], "semantic"
 
 
@@ -132,6 +138,8 @@ def clean_search_text(value):
 def shortlist_item(design):
     """Reuse prefetched evidence without changing admin submission responses."""
     item = serialize_design(design)
+    if basis := getattr(design, "match_basis", None):
+        item["match_basis"] = basis
     if design.kind != Design.Kind.UI_LIBRARY:
         item["reference_version"] = reference_version(design)
     return item

@@ -892,3 +892,20 @@ def test_price_period_hint_never_substitutes_a_toggle(user):
     assert not adjacent_search(query, "dashboard", 0)
     for extra in ("desktop", "minimal", "without a toggle", "section"):
         assert not adjacent_search(f"{query} {extra}", "", 0)
+
+
+def test_query_match_basis_on_state_and_later_pages(user):
+    from apps.catalogue.services import design_page
+
+    reference(user, "dashboard", "Loading state")
+    assert design_page("loading state")["items"][0]["match_basis"] == "task_metadata"
+    incidental = reference(user, "landing_page", "Home")
+    incidental.description = "Warm colors"
+    incidental.save()
+    for i in range(24):
+        reference(user, "landing_page", f"Warm home {i}")
+    first = design_page("warm landing page")
+    second = design_page("warm landing page", page=2)
+    assert first["total"] == 25
+    assert {x["match_basis"] for x in first["items"]} == {"task_metadata"}
+    assert [x["match_basis"] for x in second["items"]] == ["description"]

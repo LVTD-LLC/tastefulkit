@@ -1957,3 +1957,51 @@ def test_period_hint_only_on_whole_page_miss(http, design):
     assert miss["total"] == 0 and not miss["items"]
     entry = data(http, "search_designs", q=miss["adjacent_search"]["q"])
     assert [x["id"] for x in entry["items"]] == [str(design.pk)]
+
+
+def test_search_basis_separates_description_from_task_evidence(http, client, key, design, user):
+    from apps.catalogue.tests.test_retrieval import reference
+
+    design.kind = Design.Kind.PRICING
+    design.title = "Plans"
+    design.description = "Minimal pricing"
+    design.tags.clear()
+    design.save()
+    direct = reference(user, "pricing_page", "Minimal plans")
+    q = "minimal pricing"
+    result = data(http, "search_designs", q=q)
+    assert result == client.get("/api/v1/designs", {"q": q}, HTTP_X_API_KEY=key).json()
+    assert [(x["id"], x["match_basis"]) for x in result["items"]] == [
+        (str(direct.pk), "task_metadata"),
+        (str(design.pk), "description"),
+    ]
+    assert [x["id"] for x in data(http, "get_design_context", task=q)["references"]] == [
+        str(direct.pk)
+    ]
+    assert all("match_basis" not in x for x in data(http, "list_designs")["items"])
+    detail = data(http, "get_design", design_id=str(direct.pk))
+    assert "match_basis" not in detail
+    assert all("match_basis" not in x for x in detail["related_designs"])
+
+
+def test_search_basis_separates_keyword_hits_and_neighbors(http, design, user):
+    from apps.catalogue.tests.test_retrieval import reference
+
+    similar = reference(user, "landing_page", "Soft gradients")
+    with (
+        patch("apps.catalogue.services.embed", return_value=[1.0] + [0.0] * 767),
+        patch(
+            "apps.catalogue.services.search_vectors",
+            return_value=[(similar.pk, 0.9), (design.pk, 0.88)],
+        ),
+    ):
+        result = data(http, "search_designs", q="warm")
+    assert result["search_mode"] == "semantic"
+    assert [(x["id"], x["match_basis"]) for x in result["items"]] == [
+        (str(design.pk), "keyword"),
+        (str(similar.pk), "similarity"),
+    ]
+    with patch("apps.catalogue.services.embed", side_effect=RuntimeError):
+        fallback = data(http, "search_designs", q="warm")
+    assert fallback["search_mode"] == "text"
+    assert [x["match_basis"] for x in fallback["items"]] == ["keyword"]

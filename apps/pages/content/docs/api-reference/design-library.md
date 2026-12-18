@@ -36,6 +36,17 @@ The response contains `items`, `page`, `pages`, `total`, and `search_mode`. Each
 
 Each design includes its ID, title, description, source URL, tags, and screenshot links. Keep the ID if you want to fetch the same example again.
 
+### Understand why a design appeared
+
+With a nonempty `q`, each result includes `match_basis`:
+
+- `task_metadata`: the task matched local fields such as kind, title, tags, industry, viewport or recorded state.
+- `description`: a task modifier needed evidence from the description. Use this for exploration, not as a task citation.
+- `keyword`: general text search found matching text. Matches can be partial.
+- `similarity`: semantic search suggested a related design, not a keyword hit.
+
+These labels explain retrieval, not what the screenshot proves. They are absent from unqueried lists, detail reads and related designs.
+
 ## Fetch one design
 
 Replace `DESIGN_ID` with an ID returned by search:
