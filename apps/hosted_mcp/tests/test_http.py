@@ -2238,3 +2238,58 @@ def test_preview_plan_groups_exact_targets_across_choices(http, design):
     assert data(http, tool, task="landing", decisions=[entry])["preview_plan"] == []
     clean = dict(entry, previous_previews=[issue], previews=[ok])
     assert data(http, tool, task="landing", decisions=[clean])["preview_plan"] == []
+
+
+def test_screenshot_regions_follow_public_pin_coordinates(http, design):
+    from base64 import b64decode
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+
+    from apps.catalogue.briefs import REGIONS
+
+    image = Image.new("RGB", (302, 605))
+    boxes = []
+    for index in range(9):
+        row, col = divmod(index, 3)
+        box = (col * 302 // 3, row * 605 // 3, (col + 1) * 302 // 3, (row + 1) * 605 // 3)
+        shade = 25 * index
+        image.paste((shade,) * 3, box)
+        boxes.append(box)
+    output = BytesIO()
+    image.save(output, "PNG")
+    design.screenshot.save("grid.png", ContentFile(output.getvalue()))
+    args = {"design_id": str(design.pk)}
+    version = data(http, "get_design", **args)["reference_version"]
+    tool = "get_design_preview"
+    with patch("apps.hosted_mcp.previews.encode_slice") as encode:
+        assert call(http, tool, screenshot_region="top-left", **args)["isError"]
+        args["reference_version"] = version
+        for invalid in ("whole", "top", "center-left", "../capture"):
+            assert call(http, tool, screenshot_region=invalid, **args)["isError"]
+        assert call(http, tool, screenshot_region="top-left", screenshot_slice=1, **args)["isError"]
+        stale = {**args, "reference_version": "0" * 64}
+        assert call(http, tool, screenshot_region="top-left", **stale)["isError"]
+        encode.assert_not_called()
+    for i, (key, _) in enumerate(REGIONS[1:]):
+        result = call(http, tool, screenshot_region=key, **args)
+        info = result["structuredContent"]
+        assert info["source"] == "screenshot_region" and info["screenshot_region"] == key
+        assert info["reference_version"] == version
+        assert "slice_count" not in info and "grid.png" not in str(result)
+        assert tuple(info[k] for k in ("left", "top", "right", "bottom")) == boxes[i]
+        text, block = result["content"]
+        assert key in text["text"]
+        with Image.open(BytesIO(b64decode(block["data"]))) as decoded:
+            assert decoded.size == image.crop(boxes[i]).size
+            assert decoded.getcolors() == [(decoded.width * decoded.height, (25 * i,) * 3)]
+    choice = dict(
+        **args,
+        basis="style",
+        choice="Nav",
+        reason="Spacing",
+        reference_inspection="screenshot_region",
+    )
+    receipt = data(http, "review_design_decisions", task="pricing", decisions=[choice])
+    assert receipt["needs_reference_inspection"] == [1]

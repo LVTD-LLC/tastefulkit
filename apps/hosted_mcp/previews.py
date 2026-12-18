@@ -12,6 +12,7 @@ from PIL import Image, ImageOps
 
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.artifacts import read_image
+from apps.catalogue.briefs import REGIONS
 from apps.catalogue.retrieval import task_matches, with_task_state
 from apps.catalogue.services import reference_version
 
@@ -64,6 +65,41 @@ SLICE_SLOT = BoundedSemaphore(1)
 SLICE_BYTE_LIMIT = 8 * 1024 * 1024
 
 
+def crop_bounds(image, selection):
+    width, height = image.size
+    step = min(1536, max(768, width))
+    count = (height + step - 1) // step
+    if width > 4096 or count > 64:
+        raise ValueError
+    if isinstance(selection, str):
+        # Same row-major thirds as project annotations. Never load a private note.
+        row, col = divmod([key for key, _ in REGIONS[1:]].index(selection), 3)
+        if min(width, height) < 3:
+            raise ValueError
+        left, right = col * width // 3, (col + 1) * width // 3
+        top, bottom = row * height // 3, (row + 1) * height // 3
+        return (left, top, right, bottom), {
+            "screenshot_region": selection,
+            "screenshot_width": width,
+            "screenshot_height": height,
+            "left": left,
+            "right": right,
+            "top": top,
+            "bottom": bottom,
+        }
+    if not 1 <= selection <= count:
+        raise ValueError
+    top = (selection - 1) * step
+    bottom = min(height, top + step)
+    return (0, top, width, bottom), {
+        "screenshot_slice": selection,
+        "slice_count": count,
+        "screenshot_height": height,
+        "top": top,
+        "bottom": bottom,
+    }
+
+
 def encode_slice(field, index):
     if not SLICE_SLOT.acquire(blocking=False):
         raise ValueError
@@ -79,21 +115,8 @@ def encode_slice(field, index):
                 or image.getexif().get(274, 1) != 1
             ):
                 raise ValueError
-            # Full-width, consecutive rows. Bound both the crop and the slice count.
-            step = min(1536, max(768, image.width))
-            count = (image.height + step - 1) // step
-            if not 1 <= index <= count <= 64 or image.width > 4096:
-                raise ValueError
-            top = (index - 1) * step
-            bottom = min(image.height, top + step)
-            layer = image.crop((0, top, image.width, bottom)).convert("RGBA")
-            region = {
-                "screenshot_slice": index,
-                "slice_count": count,
-                "screenshot_height": image.height,
-                "top": top,
-                "bottom": bottom,
-            }
+            bounds, region = crop_bounds(image, index)
+            layer = image.crop(bounds).convert("RGBA")
         return encode_preview(layer), region
     finally:
         SLICE_SLOT.release()
@@ -107,19 +130,24 @@ def preview_designs():
     )
 
 
-def design_preview(design_id, expected_version=None, screenshot_slice=None):
-    if screenshot_slice is not None and not expected_version:
-        raise ValueError("Supply reference_version from a fresh search to inspect a slice.")
+def design_preview(design_id, expected_version=None, screenshot_slice=None, screenshot_region=None):
+    if screenshot_region is not None and screenshot_slice is not None:
+        raise ValueError("Choose a slice or a region, not both.")
+    selection = screenshot_region if screenshot_region is not None else screenshot_slice
+    if selection is not None and not expected_version:
+        raise ValueError(
+            "Supply reference_version from a fresh search to inspect a slice or region."
+        )
     designs = preview_designs()
     design = get_object_or_404(designs, pk=design_id)
     version = reference_version(design)
     if expected_version is not None and expected_version != version:
         raise ValueError("Reference changed. Refresh your shortlist before inspecting it.")
     try:
-        if screenshot_slice is None:
+        if selection is None:
             preview, region = encode_thumbnail(design.thumbnail), {}
         else:
-            preview, region = encode_slice(design.screenshot, screenshot_slice)
+            preview, region = encode_slice(design.screenshot, selection)
     except Exception:
         # Storage and decoder failures can contain object names or signed URLs.
         raise ValueError("Preview unavailable. Try get_design for the full screenshot.") from None
@@ -131,11 +159,13 @@ def design_preview(design_id, expected_version=None, screenshot_slice=None):
 
 def preview_result(design, version, preview, region, *, prefix=""):
     (width, height), encoded, palette = preview
-    label = (
-        f"Screenshot slice {region['screenshot_slice']}/{region['slice_count']} only"
-        if region
-        else "Thumbnail only"
-    )
+    source, label = "thumbnail", "Thumbnail only"
+    if "screenshot_region" in region:
+        source = "screenshot_region"
+        label = f"Screenshot region {region[source]} only"
+    elif "screenshot_slice" in region:
+        source = "screenshot_slice"
+        label = f"Screenshot slice {region[source]}/{region['slice_count']} only"
     swatches = ", ".join(f"{row['hex']} {row['percent']:g}%" for row in palette)
     return ToolResult(
         content=[
@@ -152,7 +182,7 @@ def preview_result(design, version, preview, region, *, prefix=""):
         ],
         structured_content={
             "design_id": str(design.pk),
-            "source": "screenshot_slice" if region else "thumbnail",
+            "source": source,
             **region,
             "reference_version": version,
             "approximate_palette": palette,

@@ -221,6 +221,8 @@ Choose **Review saved sharing settings** to check a project before enabling MCP.
 
 After saving, choose **Annotate** to attach a note to a whole pin or a region.
 Agents see it only when you share both the note and its project.
+For a public reference, an agent can use `get_design_preview` with the
+reference version and `screenshot_region` to see the same grid cell.
 
 Use **Manage private screenshots** to add your own references.
 Choose **Compare screenshots** to check two uploads or your implementation against a pinned reference, side by side or by region. This view stays private. Uploaded images
