@@ -564,3 +564,39 @@ def test_reconcile_preflight_without_reupload_or_publication(
         design.update(viewport_width=390, site=None)
         assert ledger_check(client, admin_key, [entry]).json()[0]["status"] == "withheld"
         write.assert_not_called()
+
+
+@pytest.mark.parametrize("mode", ["RGB", "RGBA", "P"])
+def test_preflight_rejects_reencoded_pixels_but_accepts_small_changes(tmp_path, mode):
+    from PIL.PngImagePlugin import PngInfo
+
+    first = stage_screen(tmp_path / "one", state_files())
+    files = state_files(capture={**CAPTURE, "key": "other"})
+    second = stage_screen(tmp_path / "two", files)
+    metadata = PngInfo()
+    metadata.add_text("note", "private")
+    shot = Image.new("RGB", (320, 900), "white")
+    shot.save(first / "screen.png")
+    shot.convert(mode).save(second / "screen.png", pnginfo=metadata, compress_level=0)
+    output = io.StringIO()
+    with pytest.raises(CommandError, match="Screen 2: repeated screenshot"):
+        call_command("preflight_screens", str(first), str(second), stdout=output)
+    assert not output.getvalue()
+    shot.putpixel((319, 899), (1, 2, 3))
+    shot.save(second / "screen.png")
+    call_command("preflight_screens", str(first), str(second), stdout=output)
+    assert set(json.loads(output.getvalue())) == {"offline", "digests"}
+
+
+def test_preflight_pixel_identity_respects_orientation():
+    from apps.catalogue.management.commands.preflight_screens import pixel_digest
+
+    shot = Image.new("RGB", (800, 600), "white")
+    shot.putpixel((799, 599), (20, 50, 80))
+    original = io.BytesIO()
+    shot.save(original, "PNG")
+    rotated = io.BytesIO()
+    exif = Image.Exif()
+    exif[274] = 6
+    shot.transpose(Image.Transpose.ROTATE_90).save(rotated, "PNG", exif=exif)
+    assert pixel_digest(original.getvalue()) == pixel_digest(rotated.getvalue())
