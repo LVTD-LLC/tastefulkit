@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Decision receipts flag references without a reported full screenshot inspection for the current version, separately from implementation preview gaps.
+
 - Offline screen preflight now catches repeated pixels even when files differ in compression, color mode or metadata. Retry digests stay unchanged.
 - Match task variants like “team invitation” and “invite teammate” across journey search, individual screens and screen citation checks. Keep single-word names literal.
 - Account context now counts distinct winning or saved designs, surfaces two positive examples per tag when available, and limits confidence when repeated votes favor the same designs.
