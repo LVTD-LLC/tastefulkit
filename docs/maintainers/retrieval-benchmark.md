@@ -44,3 +44,29 @@ team invite or CSV mapping sequence with a real validation failure and
 recovery. Follow [incremental ingestion](product-flows.md) for permissions,
 private submission and moderation. Rerun after publication and inspect the
 actual steps before claiming coverage. Do not relax matching to fill gaps.
+
+## Compare natural prompts and citation evidence
+
+```sh
+uv run python scripts/benchmark_retrieval.py --phrases
+```
+
+This separate mode compares 13 fixed pairs across authentication, landing
+pages, heroes, footers and pricing. It makes 26 design searches and up to
+13 read-only decision reviews, bracketed by the same revision checks. Use it
+on the current service, not an older deployment missing the local text routes.
+No account preferences, projects or images are requested.
+
+- `page_changed`: totals or the ordered first page differ in ID, bundle version
+  or evidence basis. Check for catalogue changes before attributing this to code.
+- `citation_failed`: the natural prompt did not support all the canonical
+  metadata hits sampled from the first five results. We check the canonical
+  references even when the prompt finds nothing, so a ranking difference alone
+  does not explain a failed citation. Check for replaced references too.
+- `lost_control`: the canonical sample had no direct evidence. Two empty
+  pages are not a pass. Unexpected routes, incorrect kinds and unversioned
+  samples also fail the check.
+
+Exit codes are the same as above. Counts are per prompt, not distinct designs.
+Passing checks establish matching metadata, not visual inspection, design
+quality or product screen coverage.
