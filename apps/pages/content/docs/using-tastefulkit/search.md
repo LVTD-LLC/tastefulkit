@@ -39,7 +39,11 @@ Search treats `invite not sent` and `invite sent` as different states. A search 
 
 Search for `cannot cancel plan` or `unable to download invoice` to find blocked actions. These labels don’t count as evidence for the corresponding positive action, even if a tag mentions it.
 
-Try `forgot password`, `password reset` or `2FA` in auth forms. Search for
+Try `forgot password`, `password reset` or `2FA` in auth forms.
+For recovery and errors, try `incorrect password`, `invalid credentials`,
+`account locked` or `session expired`. A reset request alone won’t match
+`password changed` or `password reset failed`.
+ Search for
 `mobile navigation` in navigation or `minimalist hero` in heroes.
 
 In specific screen searches, `mobile` requires a capture narrower than 768px.
