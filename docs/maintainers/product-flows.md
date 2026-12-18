@@ -1,5 +1,7 @@
 # Incremental product flow ingestion (maintainers only)
 
+Check the [retrieval benchmark](retrieval-benchmark.md) before choosing a task.
+
 Scout: collect only an owned demo, explicitly permitted recording or licensed
 sequence with redistribution rights. Record permission evidence privately.
 Never scrape a competitor library, impersonate users, use production accounts,
