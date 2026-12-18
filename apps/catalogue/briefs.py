@@ -1,12 +1,14 @@
 """Owner-only editing and explicit, isolated MCP access to project preferences."""
 
 import hashlib
+import json
 
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.crypto import salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -158,6 +160,24 @@ def shared_pins(brief, user):
     return saves, notes
 
 
+def shared_capture_notes(brief, user, limit):
+    """Opaque citations for explicitly shared notes. Never select preview bytes."""
+    notes = list(
+        brief.captures.filter(
+            brief__owner=user,
+            brief__share_mcp=True,
+            brief__revision=brief.revision,
+            share_mcp=True,
+        ).values("id", "observation", "region", "palette", "feedback")[:limit]
+    )
+    for note in notes:
+        identity = [brief_version(brief), str(note.pop("id")), note]
+        note["note_version"] = salted_hmac(
+            "catalogue.capture-note", json.dumps(identity, sort_keys=True), algorithm="sha256"
+        ).hexdigest()
+    return notes
+
+
 def project_context(user, project, task, kind, platform, limit):
     """Project requests never silently fall back to another source of personal data."""
     brief = ProjectBrief.objects.filter(owner=user, project=project, share_mcp=True).first()
@@ -189,14 +209,7 @@ def project_context(user, project, task, kind, platform, limit):
         references.append(item)
     captures = []
     if not kind and platform == "any":
-        captures = list(
-            brief.captures.filter(
-                brief__owner=user,
-                brief__share_mcp=True,
-                brief__revision=brief.revision,
-                share_mcp=True,
-            ).values("observation", "region", "palette", "feedback")[: limit + 1]
-        )
+        captures = shared_capture_notes(brief, user, limit + 1)
     more_capture_notes = len(captures) > limit
     captures = captures[:limit]
     for capture in captures:
