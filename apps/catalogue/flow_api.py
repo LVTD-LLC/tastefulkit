@@ -6,10 +6,12 @@ from django.db import transaction
 from django.http import HttpResponse
 from ninja import Router, Schema
 from ninja.errors import HttpError
+from pydantic import ConfigDict, Field
 
 from apps.api.auth import superuser_api_auth
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.models import ProductFlow
+from apps.catalogue.moderation import can_publish, offer_review
 from apps.catalogue.schemas import FlowFields, FlowPlan, ScreenLedger, StepFields
 
 router = Router(tags=["flows"], auth=superuser_api_auth)
@@ -27,6 +29,14 @@ class FlowReceipt(Schema):
     id: UUID
     revision: int
     published: bool
+
+
+class FlowApproval(Schema):
+    model_config = ConfigDict(extra="forbid")
+    id: UUID
+    revision: int = Field(ge=1)
+    review_version: str = Field(pattern=r"^[a-f0-9]{64}$")
+    manifest: FlowIn
 
 
 def validate_receipts(payload, by_id):
@@ -146,12 +156,36 @@ def check_flow(request, payload: FlowIn, response: HttpResponse):
 
 
 @router.post(
+    "/publish",
+    include_in_schema=False,
+    response={200: FlowReceipt, 401: dict, 409: dict, 422: dict},
+)
+@transaction.atomic
+def publish_flow(request, payload: FlowApproval, response: HttpResponse):
+    """Publish only the reviewed revision with all current steps still eligible."""
+    response["Cache-Control"] = "private, no-store"
+    values = manifest(payload.manifest)
+    flow = (
+        ProductFlow.objects.select_for_update()
+        .filter(pk=payload.id, revision=payload.revision, key=payload.manifest.key)
+        .first()
+    )
+    if not can_publish(flow, request.auth.user_id, payload.review_version) or not matches_manifest(
+        flow, values
+    ):
+        raise HttpError(409, "Check the reviewed flow revision and manifest.")
+    flow.published = True
+    flow.save(update_fields=["published", "updated_at"])
+    return 200, flow
+
+
+@router.post(
     "",
     include_in_schema=False,
     response={201: FlowReceipt, 200: FlowReceipt, 401: dict, 409: dict, 422: dict},
 )
 @transaction.atomic
-def submit_flow(request, payload: FlowIn):
+def submit_flow(request, payload: FlowIn, response: HttpResponse):
     values = manifest(payload)
     flows = ProductFlow.objects.select_for_update()
     user = request.auth.user
@@ -160,6 +194,7 @@ def submit_flow(request, payload: FlowIn):
             key=payload.key, defaults={**values, "submitted_by": user}
         )
         if created:
+            offer_review(response, flow)
             return 201, flow
     else:
         flow = flows.filter(key=payload.key).first()
@@ -175,4 +210,5 @@ def submit_flow(request, payload: FlowIn):
     flow.published = False
     flow.submitted_by = user
     flow.save()
+    offer_review(response, flow)
     return 200, flow

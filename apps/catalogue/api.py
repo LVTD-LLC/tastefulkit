@@ -7,12 +7,14 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from ninja import File, Router, Schema, UploadedFile
 from ninja.errors import HttpError
+from pydantic import Field
 
 from apps.api.auth import api_key_auth, superuser_api_auth
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.ingestion import CaptureConflict, IngestionUnavailable, submit_design
 from apps.catalogue.models import CaptureReceipt, Design
-from apps.catalogue.schemas import DesignIn, ScreenIn, ScreenLedger, SiteLinkIn
+from apps.catalogue.moderation import can_publish, offer_review
+from apps.catalogue.schemas import DesignIn, LedgerEntry, ScreenIn, ScreenLedger, SiteLinkIn
 from apps.catalogue.services import design_detail, design_page, serialize_design
 from apps.catalogue.sites import prepare_site, resolve_site
 
@@ -67,15 +69,68 @@ def check_screens(request, payload: ScreenLedger, response: HttpResponse):
     ]
 
 
+class ScreenApproval(LedgerEntry):
+    id: UUID
+    review_version: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class ApprovedBatch(ScreenLedger):
+    entries: list[ScreenApproval] = Field(min_length=1, max_length=24)
+
+
+@capture_router.post(
+    "/publish",
+    include_in_schema=False,
+    response={200: list[ScreenOut], 401: dict, 409: dict, 422: dict},
+)
+@transaction.atomic
+def publish_screens(request, payload: ApprovedBatch, response: HttpResponse):
+    """First publication of an exact reviewed batch, never a replay or unhide."""
+    response["Cache-Control"] = "private, no-store"
+    designs = (
+        Design.objects.select_for_update()
+        .select_related("receipt")
+        .filter(
+            pk__in=[e.id for e in payload.entries],
+            receipt__isnull=False,
+            capture_status=Design.Status.READY,
+        )
+        .exclude(kind=Design.Kind.UI_LIBRARY)
+        .exclude(screenshot="")
+        .exclude(thumbnail="")
+        .order_by("pk")
+    )
+    by_id = {d.pk: d for d in designs}
+    for entry in payload.entries:
+        d = by_id.get(entry.id)
+        if (
+            not can_publish(d, request.auth.user_id, entry.review_version)
+            or d.receipt.key != entry.key
+            or d.receipt.digest != entry.digest
+            or (d.viewport_width >= 768) != (d.receipt.platform == "desktop_web")
+        ):
+            raise HttpError(409, "Check the reviewed draft and original receipt.")
+    for d in by_id.values():
+        d.published = True
+        d.save(update_fields=["published", "updated_at"])
+    return 200, [by_id[e.id] for e in payload.entries]
+
+
 def persist_bundle(request, payload, screenshot, thumbnail, design_md, video):
     try:
         return submit_design(
-            payload, request.auth.user, screenshot, thumbnail, design_md, video=video
+            payload,
+            request.auth.user,
+            screenshot,
+            thumbnail,
+            design_md,
+            video=video,
+            repair=request.headers.get("X-Repair-Version"),
         )
     except ValueError as exc:
         raise HttpError(422, str(exc)) from None
     except CaptureConflict:
-        raise HttpError(409, "Capture key already used for a different bundle.") from None
+        raise HttpError(409, "Capture key or repair version conflict.") from None
     except IngestionUnavailable:
         raise HttpError(
             503, "Storage or indexing unavailable. Retry the complete submission."
@@ -89,6 +144,7 @@ def persist_bundle(request, payload, screenshot, thumbnail, design_md, video):
 )
 def create_screen(
     request,
+    response: HttpResponse,
     payload: ScreenIn,
     screenshot: File[UploadedFile],
     thumbnail: File[UploadedFile],
@@ -97,6 +153,8 @@ def create_screen(
 ):
     """Submit an immutable screen state for moderation; never publish on upload."""
     design, created = persist_bundle(request, payload, screenshot, thumbnail, design_md, video)
+    if created:
+        offer_review(response, design)
     return (201 if created else 200), design
 
 
@@ -104,7 +162,7 @@ def create_screen(
     "",
     auth=superuser_api_auth,
     include_in_schema=False,
-    response={200: dict, 201: dict, 401: dict, 422: dict, 503: dict},
+    response={200: dict, 201: dict, 401: dict, 409: dict, 422: dict, 503: dict},
 )
 def create_design(
     request,
@@ -143,7 +201,7 @@ def list_designs(
 @router.get("/{design_id}", response={200: dict, 401: dict, 402: dict, 404: dict, 422: dict})
 def get_design(request, response: HttpResponse, design_id: UUID):
     response["Cache-Control"] = "private, no-store"
-    return design_detail(design_id, request.auth.user)
+    return design_detail(design_id, request.auth.user, admin_response=response)
 
 
 @router.patch(

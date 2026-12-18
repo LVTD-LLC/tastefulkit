@@ -338,3 +338,24 @@ response = httpx.post(
   precedes key lookup. Review the screens before retrying.
 - **401** or network failure: status unknown. Never switch identities or
   assume the original write failed. Keep request and response bodies private.
+
+## Delegated publication
+
+When expressly authorized to perform final review, the same active superuser can
+publish via a separate private POST instead of Django admin. Only fresh screen
+creation and new flow drafts (including a changed revision) return a private
+`X-Review-Version` header. Keep it with the private receipt. It is not returned
+on duplicate submission or reconciliation.
+
+- Inspect the held captures by ID with admin detail. Compare actual file hashes,
+  guide, site, metadata and permission evidence to the reviewed local files.
+  POST `/api/v1/screen-captures/publish` with `entries`: the original key/digest
+  pairs plus each returned `id` and `review_version`. Approval is atomic for
+  the batch. Confirm ready status and public detail for every screen.
+- Resolve, inspect, submit and check the draft as above. Verify the order,
+  actions, source and every linked screen. POST `/api/v1/flows/publish` with
+  `id`, `revision`, `review_version` and the submitted `manifest`. Confirm the
+  published flag, then verify actual public flow detail and search.
+- No implicit approval on upload or replay. Stop on missing versions, a change,
+  withdrawal or conflict. Reconcile uncertain requests by reading, not retrying.
+  Do not mint another key or edit a manifest to override moderation.

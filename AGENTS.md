@@ -208,7 +208,7 @@ Independently published captures may also appear as standalone screens; disclose
 
 Ordered manifests reference existing published visual captures at one site.
 Only the private superuser ingestion route may create or replace sequences;
-Django admin moderates each revision. Never expose a partial flow, storage keys
+Django admin or explicit submitter-bound superuser review moderates each revision. Never expose a partial flow, storage keys
 or permission records. See [flow ingestion](docs/maintainers/product-flows.md).
 The additive ProductFlow migration contains no catalogue data.
 

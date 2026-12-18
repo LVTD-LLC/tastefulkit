@@ -7,6 +7,7 @@ from django.db.models import Q, Value
 from django.shortcuts import get_object_or_404
 
 from apps.catalogue.models import Design, Tag
+from apps.catalogue.moderation import repair_version
 from apps.catalogue.providers import embed
 from apps.catalogue.retrieval import (
     diverse,
@@ -182,7 +183,7 @@ def guide_version(design_id, markdown):
     return hashlib.sha256(f"{design_id}:{markdown}".encode()).hexdigest()
 
 
-def design_detail(design_id, user, *, expected_version=None):
+def design_detail(design_id, user, *, expected_version=None, admin_response=None):
     admin = user.is_active and user.is_superuser
     designs = (
         Design.objects.select_related("site", "ui_library").defer("embedding")
@@ -192,6 +193,8 @@ def design_detail(design_id, user, *, expected_version=None):
     design = get_object_or_404(
         designs.select_related("site", "ui_library").prefetch_related("tags"), pk=design_id
     )
+    if admin and admin_response is not None and (repair := repair_version(design)):
+        admin_response["X-Repair-Version"] = repair
     version = reference_version(design)
     if expected_version is not None and version != expected_version:
         raise ValueError("Reference changed. Refresh your shortlist before inspecting it.")
