@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Compare approximate colors and their pixel shares in MCP thumbnail previews, including in text-only clients.
+
 - Distinguish password entry from recovery links and passwordless login. Require title or tag evidence for requested sign-in and signup methods.
 
 - Recognize polite requests and example counts in screen search, project context and citation review while keeping numeric requirements like six-digit codes.
