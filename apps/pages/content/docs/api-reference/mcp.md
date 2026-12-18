@@ -540,6 +540,10 @@ references, not evidence that a complete journey exists. [Browse sections](/flow
 or share a flow using its returned URL and append `#step-2` for the second screen.
 
 Try `desktop navbar` for navigation captures, not footers tagged “navigation”.
+Use `sign in with password` for password entry. A recovery link alone
+doesn’t qualify. For passwordless entry, try `sign in without a password`.
+Check the screenshot before assuming which methods are available.
+
 Try `recover password` or `forgot password` for recovery forms. A login with a
 recovery link is not the next screen. When no direct results match,
 `search_designs` and `search_page_sections` may suggest a separate

@@ -1832,3 +1832,29 @@ def test_capture_state_pin_and_task_review(http, user, design):
         assert review["needs_citation_review"] == ([] if supported else [1])
         assert review["decisions"][1]["citation"] == "current_project_pin"
         assert "internal-capture-key" not in str((context, review))
+
+
+def test_password_recovery_is_not_a_login_method(http, design):
+    from apps.catalogue.models import CaptureReceipt, Site
+
+    design.site = Site.objects.create(name="Password", url="https://example.com/")
+    design.kind = "auth_form"
+    design.title = "Login with password recovery"
+    design.save()
+    CaptureReceipt.objects.create(
+        design=design,
+        key="entry-01",
+        state="default",
+        platform="desktop_web",
+        rights_basis="owned",
+        digest="private",
+        screenshot_digest="private",
+    )
+    task = "Sign in with password"
+    for title, expected in (("Login with password recovery", 0), ("Password login", 1)):
+        design.title = title
+        design.save()
+        for tool in ("search_product_screens", "search_designs", "search_page_sections"):
+            assert data(http, tool, q=task)["total"] == expected
+        review = screen_review(http, design, task, {"state": "default"})
+        assert review["needs_citation_review"] == ([] if expected else [1])

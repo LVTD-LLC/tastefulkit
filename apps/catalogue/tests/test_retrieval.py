@@ -809,3 +809,39 @@ def test_request_framing_is_not_catalogue_evidence(user):
         embed.assert_not_called()
     assert "examples" in tokens(other.title)
     assert "examples" in task_terms("pricing examples toggle")
+
+
+@pytest.mark.parametrize(
+    ("query", "positive", "negative"),
+    [
+        ("sign in with password", "Password login", "Login with password recovery"),
+        ("email and password sign in", "Email-password login", "Email login with password reset"),
+        ("password sign up", "Password signup", "Sign up without a password"),
+        ("sign in with password", "Login with password and forgot password link", "OTP login"),
+        ("sign in with email", "Email login", "Member login"),
+        ("sign in with phone", "Phone login", "Member login"),
+        ("sign in with phone", "Phone login", "Login without phone"),
+        ("sign in with email", "Email login", "Login without email"),
+        ("sign in with passkey", "Passkey login", "Member login"),
+        ("sign in with username", "Username login", "Member login"),
+        ("sign in without a password", "Passwordless login", "Password login"),
+        ("passwordless sign in", "Sign in without password", "Login without password recovery"),
+    ],
+)
+def test_entry_method_requires_capture_evidence(user, query, positive, negative):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
+
+    good = reference(user, "auth_form", positive)
+    bad = reference(user, "auth_form", negative)
+    bad.description = query
+    bad.save()
+    bad.tags.add(Tag.objects.create(name="password-recovery"))
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([good], "text")
+        assert search_sections(query, "", 1)["total"] == 1
+        assert [r["id"] for r in design_context(user, query, "", "any", 3)["references"]] == [
+            str(good.pk)
+        ]
+        assert task_matches([bad, good], query) == [good]
+        embed.assert_not_called()

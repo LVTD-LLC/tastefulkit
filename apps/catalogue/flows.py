@@ -21,8 +21,8 @@ from apps.catalogue.retrieval import (
     intent_from_terms,
     labels,
     matches_viewport,
-    recovery_entry_only,
     requested_states,
+    supports_auth_task,
     task_terms,
     tokens,
     with_task_state,
@@ -136,7 +136,7 @@ def matches(query, platform, state, screens, *, flow_id=None):
             evidence = site | screen_evidence(local, keywords)
             if screens:
                 # A journey objective is not proof every step shows that task.
-                if keywords <= evidence and not recovery_entry_only(keywords, captured):
+                if keywords <= evidence and supports_auth_task(keywords, design, captured):
                     yield flow, i, step, design
             elif keywords <= evidence | journey:
                 score = len(keywords & evidence)
@@ -184,7 +184,7 @@ def standalone(query, platform, state, included, *, design_id=None):
         if (design.viewport_width >= 768) != (receipt.platform == "desktop_web"):
             continue
         captured = labels(design)
-        if recovery_entry_only(terms, captured):
+        if not supports_auth_task(terms, design, captured):
             continue
         metadata = tokens(design.kind) | tokens(receipt.state)
         evidence = tokens(design.site.name) | screen_evidence(
