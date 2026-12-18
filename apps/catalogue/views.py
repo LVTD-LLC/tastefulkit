@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
@@ -134,7 +135,12 @@ def save_design(request, pk):
     if request.POST.get("action") == "remove":
         SavedDesign.objects.filter(user=request.user, design=design).delete()
     else:
-        SavedDesign.objects.get_or_create(user=request.user, design=design)
+        if request.POST.get("bundle_version", "") != str(design.bundle_version or ""):
+            messages.error(request, "This design changed. Review it before saving.")
+            return redirect(design)
+        SavedDesign.objects.get_or_create(
+            user=request.user, design=design, defaults={"bundle_version": design.bundle_version}
+        )
     return redirect(design)
 
 

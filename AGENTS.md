@@ -122,6 +122,10 @@ is the contribution and merge contract.
   taste never duplicates global weight. UUID snapshots retain exact replay after
   design deletion; account deletion unlinks ballots. Rebuild under the same lock
   with `python manage.py rebuild_arena_ratings` (not a scheduled operation).
+- Catalogue 0017 treats NULL as the initial bundle. Rotate bundle_version only
+  on full replacement. Bind saves and signed comparisons to that version;
+  exclude outdated saves and entire outdated pairs from personal replay only.
+  Preserve collection membership, one-vote constraints and global history.
 - Personal rankings replay current-generation choices, then add normalized metadata
   affinity from tags/kinds/industries and saves. They use no catalogue inference,
   query embeddings, or other accounts' taste. No personal signal falls back to

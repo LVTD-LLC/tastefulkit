@@ -207,6 +207,11 @@ def test_replace_is_explicit_and_preserves_identity_and_visibility(client, admin
     design.refresh_from_db()
     assert design.title == "Replacement title" and not design.published
     assert design.review_summary == ""
+    assert design.bundle_version is not None
+    version = design.bundle_version
+    assert submit(client, admin_key).status_code == 200
+    design.refresh_from_db()
+    assert design.bundle_version == version
     assert design.screenshot.name != original_shot
     assert Design.objects.count() == 1
 
@@ -232,6 +237,7 @@ def test_failed_replacement_restores_old_content_and_vector(client, admin_key, q
     previous_title = design.title
     previous_shot = design.screenshot.name
     design.refresh_from_db()
+    assert design.bundle_version is None
     assert design.title == previous_title and design.screenshot.name == previous_shot
     assert (
         qdrant_store.retrieve("test-designs", ids=[str(design.pk)], with_vectors=True)[0].vector
