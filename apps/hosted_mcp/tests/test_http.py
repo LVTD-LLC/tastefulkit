@@ -2005,3 +2005,101 @@ def test_search_basis_separates_keyword_hits_and_neighbors(http, design, user):
         fallback = data(http, "search_designs", q="warm")
     assert fallback["search_mode"] == "text"
     assert [x["match_basis"] for x in fallback["items"]] == ["keyword"]
+
+
+def test_screenshot_slice_shows_only_requested_rows(http, design):
+    from base64 import b64decode
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+
+    image = Image.new("RGBA", (1000, 1700), "blue")
+    image.paste((255, 0, 0, 0), (0, 1000, 500, 1700))
+    image.paste("black", (500, 1000, 1000, 1700))
+    meta = Image.Exif()
+    meta[270] = "remove-location"
+    output = BytesIO()
+    image.save(output, "PNG", exif=meta)
+    design.screenshot.save("sensitive.png", ContentFile(output.getvalue()))
+    args = dict(design_id=str(design.pk))
+    version = data(http, "get_design", **args)["reference_version"]
+    tool = "get_design_preview"
+    with patch("apps.hosted_mcp.previews.encode_slice") as encode:
+        assert call(http, tool, screenshot_slice=1, **args)["isError"]
+        assert call(http, tool, screenshot_slice=1, reference_version="0" * 64, **args)["isError"]
+        encode.assert_not_called()
+    args["reference_version"] = version
+    for invalid in (0, 3, 65):
+        assert call(http, tool, screenshot_slice=invalid, **args)["isError"]
+    first = data(http, tool, screenshot_slice=1, **args)
+    assert first["approximate_palette"] == [{"hex": "#0000fe", "percent": 100}]
+    result = call(http, tool, screenshot_slice=2, **args)
+    info = result["structuredContent"]
+    assert info["source"] == "screenshot_slice" and info["reference_version"] == version
+    assert info["screenshot_slice"] == info["slice_count"] == 2
+    assert (info["top"], info["bottom"], info["screenshot_height"]) == (1000, 1700, 1700)
+    text, block = result["content"]
+    assert "2/2" in text["text"] and "sensitive.png" not in str(result)
+    with Image.open(BytesIO(b64decode(block["data"]))) as decoded:
+        assert not decoded.getexif() and decoded.size == (768, 538)
+        assert decoded.getpixel((20, 20)) == (255, 255, 255)
+        assert decoded.getpixel((700, 20)) == (0, 0, 0)
+    entry = dict(
+        **args,
+        basis="style",
+        choice="FAQ",
+        reason="Spacing",
+        reference_inspection="screenshot_slice",
+    )
+    receipt = data(http, "review_design_decisions", task="pricing", decisions=[entry])
+    assert receipt["needs_reference_inspection"] == [1]
+
+
+def test_slice_rejects_unavailable_or_changed_capture(http, design):
+    from django.core.files.base import ContentFile
+
+    design.screenshot.save("secret.png", ContentFile(b"bad"))
+    args = dict(design_id=str(design.pk))
+    args.update(
+        reference_version=data(http, "get_design", **args)["reference_version"], screenshot_slice=1
+    )
+    result = call(http, "get_design_preview", **args)
+    assert result["isError"] and "secret.png" not in str(result)
+
+    def withdraw(field, index):
+        Design.objects.filter(pk=design.pk).update(published=False)
+        return ((10, 10), "discarded-image", []), {}
+
+    with patch("apps.hosted_mcp.previews.encode_slice", side_effect=withdraw) as encode:
+        for _ in range(2):
+            result = call(http, "get_design_preview", **args)
+            assert result["isError"] and "discarded-image" not in str(result)
+        encode.assert_called_once()
+
+
+def test_screenshot_slice_limits_before_crop_and_releases_slot():
+    from io import BytesIO
+    from unittest.mock import Mock
+
+    from PIL import Image
+
+    from apps.hosted_mcp.previews import SLICE_BYTE_LIMIT, SLICE_SLOT, encode_slice
+
+    field = Mock()
+    field.open.side_effect = lambda _: BytesIO(b"x" * (SLICE_BYTE_LIMIT + 1))
+    with pytest.raises(ValueError):
+        encode_slice(field, 1)
+    with SLICE_SLOT, pytest.raises(ValueError):
+        encode_slice(field, 1)
+    field.open.assert_called_once()
+    for dimensions in ((4000, 3001), (4097, 1), (1, 50000)):
+        output = BytesIO()
+        Image.new("L", dimensions).save(output, "PNG")
+        field.open.side_effect = None
+        field.open.return_value = BytesIO(output.getvalue())
+        with patch.object(Image.Image, "crop") as crop, pytest.raises(ValueError):
+            encode_slice(field, 1)
+        crop.assert_not_called()
+    assert SLICE_SLOT.acquire(blocking=False)
+    SLICE_SLOT.release()
