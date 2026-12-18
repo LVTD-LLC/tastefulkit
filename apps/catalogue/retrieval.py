@@ -30,6 +30,7 @@ ALIASES = (
     (r"no data yet", "no data"),
     (r"import (?:a )?csv file|csv file import", "csv import"),
     (r"yearly", "annual"),
+    (r"minimalist", "minimal"),
     (r"monthly (?:vs|versus) annual|annual (?:vs|versus) monthly", "monthly annual"),
     (r"billing switch", "billing toggle"),
     (r"(?:without|no|not) (?:a )?billing toggle", "billing not_toggle"),
@@ -55,7 +56,7 @@ ALIASES = (
     (r"empty dashboards?", "emptystate dashboard"),
     (r"(?:request|send) (?:a )?password reset link", "request password reset link"),
     (r"add (?:a )?team member", "add member"),
-    (r"billing preferences", "billing settings"),
+    (r"(billing|account|notifications?) preferences", r"\1 settings"),
     (r"sign ?up|register|registration|account creation", "signup"),
     (
         r"(signin|signup) (?:using|via) (?:an? |my |your )?"
@@ -109,6 +110,8 @@ VARIANTS = {
     "teammates": "team",
     "members": "member",
     "methods": "method",
+    "notifications": "notification",
+    "result": "results",
     "deletion": "delete",
     "cancellation": "cancel",
     "manage": "settings",
@@ -198,7 +201,18 @@ WORKFLOWS = {
         {"new", "workspace"},
         {"new", "project"},
         {"profile", "settings"},
-        {"notification", "preferences"},
+        {"notification", "settings"},
+        {"account", "settings"},
+        {"workspace", "settings"},
+        {"security", "settings"},
+        {"privacy", "settings"},
+        {"user", "settings"},
+        {"email", "preferences"},
+        {"search", "results"},
+        {"search", "results", "filter"},
+        {"transaction", "history"},
+        {"payment", "history"},
+        {"order", "history"},
         {"seat", "settings"},
         {"billing", "history"},
         {"download", "invoice"},
@@ -375,12 +389,20 @@ SHARED_ENTRY = re.compile(
 PROVIDER_AUTH = re.compile(rf"\b({PROVIDER}) authentication\b")
 
 
+THEME_LABEL = re.compile(r"(dark|light)(?: mode| theme| themed)?")
+THEME_REQUEST = re.compile(r"\b(dark|light) (?:mode|theme|themed)\b")
+THEME_CONTROL = re.compile(r"\b(toggle|switch|switcher|selector|picker|control)\b")
+
+
 def task_terms(query):
     """Strip request framing only at task boundaries, never from catalogue evidence."""
     text = plain_text(query)
     core = request_subject(text)
     core = SHARED_ENTRY.sub(r"auth_entry \1", core)
     core = PROVIDER_AUTH.sub(r"auth_entry \1", core)
+    # A theme tag alone cannot prove there is a theme picker.
+    if not THEME_CONTROL.search(core):
+        core = THEME_REQUEST.sub(r"\1_theme", core)
     terms = normalized_tokens(core) - FILLER
     # A bare request or a viewport alone cannot substantiate a citation.
     if core != text and not terms - VIEWPORTS:
@@ -429,8 +451,15 @@ def labels(design):
     result = tokens(design.title)
     if state := getattr(design, "task_state", ""):
         result.update(tokens(f"{state} state"))
+    themes = set()
     for tag in design.tags.all():
-        result.update(tokens(tag.name))
+        field = plain_text(tag.name)
+        result.update(normalized_tokens(field))
+        if match := THEME_LABEL.fullmatch(field):
+            themes.add(match[1])
+    # Never infer the overall theme from "dark section", body copy or mixed tags.
+    if len(themes) == 1:
+        result.add(f"{themes.pop()}_theme")
     excluded = exclusions(result)
     for count in (result & PRICING_COUNTS) - excluded:
         unit = count.split("_")[1]

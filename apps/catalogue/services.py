@@ -10,10 +10,11 @@ from apps.catalogue.models import Design, Tag
 from apps.catalogue.providers import embed
 from apps.catalogue.retrieval import (
     diverse,
-    intent_for,
+    intent_from_terms,
     related_ids,
     requested_states,
     task_matches,
+    task_terms,
     with_task_state,
 )
 from apps.catalogue.vector_store import search_vectors
@@ -54,11 +55,12 @@ def search_designs(
     query = query.strip()[:300]
     designs = designs.defer("design_markdown")
     designs = with_task_state(designs, query, filter_mismatch=True)
-    intent = intent_for(query)
+    terms = task_terms(query)
+    intent = intent_from_terms(terms)
     if intent:
         candidates = designs.filter(kind=intent.kind)
         return intent.ranked(candidates), "text"
-    if requested_states(query, ""):
+    if requested_states(query, "") or terms & {"dark_theme", "light_theme"} or terms == {"minimal"}:
         candidates = designs.exclude(kind=Design.Kind.UI_LIBRARY).annotate(
             match_basis=Value("task_metadata")
         )

@@ -558,6 +558,15 @@ response used semantic search or text matching. For tasks like `sign in` and
 titles or tags. An empty list means no verified match under the current filters.
 Do not present a different screen as evidence for the missing task.
 
+For `account settings`, `notification preferences`, `search results` or
+`payment history`, look for dashboard evidence. A notification library is
+not an example of a settings screen.
+
+Try `dark mode landing page` or `light theme pricing` for references with
+an explicit matching theme tag. A dark section alone doesn't qualify. A
+theme tag doesn't prove that a switch exists or that the whole screen uses
+one color. Inspect the image. Use `minimalist` or `minimal` for the same style.
+
 For a nonempty query, read `match_basis` on each item, not just the page’s
 `search_mode`. Prefer `task_metadata` for the requested task. A
 `description` result needed supporting prose for a modifier, so use it for

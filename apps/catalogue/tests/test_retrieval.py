@@ -38,6 +38,20 @@ def reference(user, kind, title, source="example.org"):
         ("API key rotation", "Rotate API key", "API key list"),
         ("revoke API key", "Revoke API key", "New API key"),
         ("billing settings", "Billing preferences", "Invoice history"),
+        ("notification settings", "Notification preferences", "Notification feed"),
+        ("notifications preferences", "Notifications settings", "Account preferences"),
+        ("manage notifications", "Notification settings", "Manage team"),
+        ("account settings", "Account preferences", "Account activation"),
+        ("security settings", "Security settings", "Privacy settings"),
+        ("privacy settings", "Privacy settings", "Security settings"),
+        ("workspace settings", "Workspace settings", "Workspace switcher"),
+        ("user settings", "User settings", "User directory"),
+        ("email preferences", "Email preferences", "Verify email"),
+        ("search results page", "Search results", "Recent searches"),
+        ("search result filters", "Filter search results", "Search results"),
+        ("transaction history", "Transaction history", "Transaction details"),
+        ("payment history", "Payment history", "Payment methods"),
+        ("order history", "Order history", "Order confirmation"),
         ("add team member", "Add member", "Team directory"),
         ("invite teammate", "Team invitation", "Team list"),
         ("manage billing", "Billing settings", "Billing history"),
@@ -1108,3 +1122,49 @@ def test_shared_entry_does_not_infer_controls_or_ignore_failures(user):
         assert not search_designs(query)[0]
     assert "continue" in task_terms("continue with checkout")
     assert "authentication" in task_terms("multi tenant authentication")
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_mode_queries_require_whole_theme_tags(user, theme):
+    opposite = "light" if theme == "dark" else "dark"
+    unrelated = reference(user, "landing_page", f"{theme} mode toggle on a {opposite} page")
+    unrelated.tags.add(
+        Tag.objects.create(name=opposite), Tag.objects.create(name=f"{theme}-section")
+    )
+    incidental = reference(user, "landing_page", "Marketing page")
+    incidental.description = f"{theme} mode"
+    incidental.save()
+    correct = reference(user, "landing_page", "Product showcase")
+    correct.tags.add(Tag.objects.create(name=theme))
+    for label in ("mode", "theme", "themed"):
+        query = f"{theme}-{label} landing page"
+        assert search_designs(query) == ([correct], "text")
+        assert design_context(user, query, "", "any", 3)["references"][0]["id"] == str(correct.pk)
+    assert correct not in search_designs(f"landing page with {theme} mode toggle")[0]
+    assert correct not in search_designs(f"landing page without {theme} mode")[0]
+    assert correct not in search_designs(f"mobile {theme} theme landing page")[0]
+    correct.tags.add(Tag.objects.get(name=opposite))
+    assert not search_designs(f"{theme} mode landing page")[0]
+
+
+def test_minimalist_matches_minimal_metadata_without_dropping_task(user):
+    minimal = reference(user, "pricing_page", "Plans")
+    minimal.tags.add(Tag.objects.create(name="minimal"))
+    reference(user, "landing_page", "Minimalist")
+    assert search_designs("minimalist pricing") == ([minimal], "text")
+    assert search_designs("minimalist annual pricing") == ([], "text")
+
+
+def test_theme_without_screen_name_uses_visual_metadata_not_vector_results(user):
+    page = reference(user, "pricing_page", "Plans")
+    page.tags.add(Tag.objects.create(name="dark-mode"), Tag.objects.create(name="minimal"))
+    hero = reference(user, "hero", "Hero")
+    hero.tags.add(Tag.objects.create(name="dark"))
+    library = reference(user, "ui_library", "Dark mode library")
+    library.tags.add(Tag.objects.get(name="dark"))
+    with patch("apps.catalogue.services.embed") as embed:
+        assert set(search_designs("dark mode")[0]) == {page, hero}
+        assert search_designs("dark theme", kind="pricing_page") == ([page], "text")
+        assert search_designs("minimalist", kind="pricing_page") == ([page], "text")
+        assert search_designs("light theme") == ([], "text")
+        embed.assert_not_called()
