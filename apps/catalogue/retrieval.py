@@ -349,10 +349,25 @@ def normalized_tokens(normalized):
     return terms
 
 
+PROVIDERS = ("google", "github", "apple", "microsoft", "okta", "sso")
+PROVIDER = "|".join(PROVIDERS)
+
+# Bare "show" and "find" can describe a UI action (show password, find my
+# account). Strip them only before a recognizable design subject.
+VISUAL_PREFIX = (
+    r"(?:(?:warm|minimal(?:ist)?|mobile|desktop|(?:dark|light)(?: mode| theme| themed)?) )*"
+)
+ENTRY_SUBJECT = r"(?:sign ?in|log ?in|sign ?up|registration)"
+VISUAL_SUBJECT = (
+    rf"(?:(?:(?:{PROVIDER}) )?{ENTRY_SUBJECT}"
+    r"|landing pages?|pricing|hero(?:es)?|dashboards?"
+    r"|(?:[2-6]|two|three|four|five|six) (?:tier|plan) pricing)"
+)
 REQUEST_START = re.compile(
     r"^(?:(?:can|could|would) you )?(?:please )?"
     r"(?:(?:show|give|find) me (?:some )?|i need |i want to design |i am designing |"
-    r"redesign my |find (?=.+ (?:examples|references|designs?)$))"
+    r"redesign my |find (?=.+ (?:examples|references|designs?)$)|"
+    rf"(?:find|show) (?=(?:an? )?(?:[1-9][0-9]? )?{VISUAL_PREFIX}{VISUAL_SUBJECT}\b))"
 )
 EXAMPLES_OF = re.compile(
     r"^(?:please )?(?:show |find )?(?:[1-9][0-9]? )?"
@@ -361,8 +376,8 @@ EXAMPLES_OF = re.compile(
 # Only interpret a leading number as a result count before known screen
 # phrases. Keep numeric constraints such as "3 tier pricing" and "6 digit code".
 EXAMPLE_COUNT = re.compile(
-    r"^[1-9][0-9]? (?=(?:(?:warm|minimal|mobile|desktop) )*"
-    r"(?:sign in|sign up|landing page|pricing(?: page)?|dashboard) (?:examples|references)$)"
+    rf"^[1-9][0-9]? (?={VISUAL_PREFIX}"
+    rf"(?:{ENTRY_SUBJECT}|landing page|pricing(?: page)?|dashboard) (?:examples|references)$)"
 )
 REQUEST_END = re.compile(r" (?:examples|references|inspiration)$")
 
@@ -375,14 +390,12 @@ def request_subject(text):
     subject = REQUEST_END.sub("", core)
     if subject != text:
         subject = subject.removesuffix(" screens")
-        subject = re.sub(r"\b(sign in|sign up) forms$", r"\1", subject)
+    subject = re.sub(rf"\b({ENTRY_SUBJECT}) (?:forms|pages|screens)\b", r"\1", subject)
     return re.sub(r"\b(page|screen) designs$", r"\1", subject)
 
 
 # Query-only shorthand: a method may be offered at either entry point.
 # Never turn "continue with" in supporting copy into proof of a login.
-PROVIDERS = ("google", "github", "apple", "microsoft", "okta", "sso")
-PROVIDER = "|".join(PROVIDERS)
 SHARED_ENTRY = re.compile(
     rf"\b(?:continue|authentication) with (?:a |an )?({PROVIDER}|phone|email|passkey)\b"
 )

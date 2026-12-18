@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Match natural requests like “Find a pricing page with a billing toggle” and “Show Google login screens” to their shorter searches, preserving control actions and plan counts.
+
 - Copy reusable agent instructions without an API key from How to Use, separate from one-time installation. Follow the same workflow from the account, API and MCP guides.
 
 - Preview which staged screens and planned steps would match a public task during offline preflight, without changing submission digests.

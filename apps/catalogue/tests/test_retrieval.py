@@ -763,6 +763,22 @@ def test_result_needs_direct_evidence(user, query, title, opposite):
     ("request_text", "keywords"),
     [
         ("Show me sign-in examples", "sign in"),
+        ("Find a pricing page with a billing toggle", "pricing billing toggle"),
+        ("Show pricing pages with a billing switch", "pricing billing toggle"),
+        ("Show me 3 dark mode sign-in examples", "dark mode sign in"),
+        ("Find a dark theme login page", "dark theme sign in"),
+        ("Show me 4 dark theme login examples", "dark mode sign in"),
+        ("Dark mode login forms", "dark mode sign in"),
+        ("Show Google login screens", "Google sign in"),
+        ("Find sign-in forms with Google", "Google sign in"),
+        ("Google sign-in pages", "Google sign in"),
+        ("Find a hero with two CTAs", "hero dual CTA"),
+        ("Show minimalist landing pages", "minimal landing page"),
+        ("Find 3 tier pricing pages", "pricing 3 tiers"),
+        ("Please find 3 pricing examples", "pricing"),
+        ("Can you show mobile signup pages without Google?", "mobile signup without Google"),
+        ("Find desktop sign up forms with email", "desktop signup email"),
+        ("Show me 3 light-themed landing page references", "light theme landing page"),
         ("Can you show me some sign in examples?", "sign in"),
         ("I want to design a sign in page", "sign in"),
         ("I am designing a sign in screen", "sign in"),
@@ -1167,4 +1183,39 @@ def test_theme_without_screen_name_uses_visual_metadata_not_vector_results(user)
         assert search_designs("dark theme", kind="pricing_page") == ([page], "text")
         assert search_designs("minimalist", kind="pricing_page") == ([page], "text")
         assert search_designs("light theme") == ([], "text")
+        embed.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "show password on login page",
+        "find my account sign in",
+        "show more pricing",
+        "show password reset link",
+        "find team member",
+        "find email address",
+        "show password sign in",
+        "find my dashboard",
+        "show all plans",
+    ],
+)
+def test_control_actions_are_not_request_framing(query):
+    from apps.catalogue.retrieval import task_terms
+
+    assert query.split()[0] in task_terms(query)
+
+
+def test_discovery_prompt_matches_only_direct_toggle_evidence(user):
+    from apps.catalogue.retrieval import task_matches
+
+    query = "Find a pricing page with a billing toggle"
+    target = reference(user, "pricing_page", "Pricing with billing switch")
+    plain = reference(user, "pricing_page", "Annual pricing")
+    negative = reference(user, "pricing_page", "Pricing without a billing toggle")
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([target], "text")
+        assert task_matches([target, plain, negative], query) == [target]
+        refs = design_context(user, query, "", "any", 3)["references"]
+        assert [ref["id"] for ref in refs] == [str(target.pk)]
         embed.assert_not_called()
