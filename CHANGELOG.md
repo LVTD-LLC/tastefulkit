@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Find hero illustrations, footer social media links and annual or monthly pricing options from direct metadata. Reject contradictory labels and unrelated social proof or legal links.
+
 - Match light and dark pricing pages with billing switches without implying a theme toggle. Recognize pricing FAQ sections and reject contradictory FAQ labels.
 
 - Map pixel changes across two same-size private screenshot previews. Select any of nine areas to inspect both versions without saving or sharing the map.
