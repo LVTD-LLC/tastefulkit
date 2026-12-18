@@ -12,6 +12,35 @@ from apps.catalogue.models import ProjectBrief
 from apps.catalogue.services import reference_version
 
 
+def grouped_outcomes(items):
+    """Multiple observations per target: one issue outweighs any number of OKs."""
+    outcomes = {}
+    for item in items:
+        target = item["width"], item["state"]
+        if outcomes.get(target) != "issue":
+            outcomes[target] = item["outcome"]
+    return outcomes
+
+
+def preview_changes(rows):
+    """Compare only caller-reported outcomes within one decision, never across pins."""
+    changes = []
+    for index, row in enumerate(rows, 1):
+        previous = grouped_outcomes(row.get("previous_previews", []))
+        current = grouped_outcomes(row.get("previews", []))
+        for (width, state), outcome in previous.items():
+            changes.append(
+                {
+                    "decision": index,
+                    "width": width,
+                    "state": state,
+                    "previous": outcome,
+                    "current": current.get((width, state), "not_rechecked"),
+                }
+            )
+    return changes
+
+
 def preview_coverage(rows, targets):
     """Match exact reported states, never infer coverage from prose or reference width."""
     expected = list(dict.fromkeys((t.width, t.state) for t in targets or []))
@@ -28,6 +57,7 @@ def preview_coverage(rows, targets):
             if (width, state) not in seen
         )
     return {
+        "preview_changes": preview_changes(rows),
         "unchecked_targets": missing,
         "reported_issues": issues,
         "missing_preview_checks": [
@@ -187,8 +217,9 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
             "For needs_reference_inspection, inspect the relevant area of screenshot_url "
             "from get_design before making visual claims. Thumbnails may omit sections. "
             "Check flagged regions against project notes. Fix unsupported citations. "
-            "Resolve reported issues and inspect unchecked targets. Compare actual previews "
-            "and check focus, errors and empty states. Ask which decisions to keep or change. "
+            "Resolve reported issues and inspect unchecked targets. Recheck missing previews "
+            "and compare actual previews. "
+            "Check focus, errors and empty states. Ask which decisions to keep or change. "
             "Show owner_review questions alongside actual previews in private. "
             "Only the owner should open note links or record preferences."
         ),
