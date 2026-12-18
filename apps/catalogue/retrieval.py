@@ -13,6 +13,15 @@ ALIASES = (
     (r"set up (?:two factor|2fa)(?: authentication)?", "2fa setup"),
     (r"(?:two factor|2fa) set up", "2fa setup"),
     (r"(?:choose|set) (?:a )?new password", "new password"),
+    (r"set up (?:an? )?authenticator app", "setup authenticator app"),
+    (r"(?:6|six) digit code", "six digit code"),
+    (r"(?:generate|create|new) (?:an? )?personal access token", "new personal access token"),
+    (r"switch between workspaces", "switch workspace"),
+    (r"payment unsuccessful|unsuccessful payment", "payment failed"),
+    (r"no data yet", "no data"),
+    (r"import (?:a )?csv file|csv file import", "csv import"),
+    (r"monthly (?:vs|versus) annual", "monthly annual"),
+    (r"pricing faq section", "pricing faq"),
     (r"single sign on", "sso"),
     (r"(?:sign|log) ?out", "signout"),
     (r"multi factor authentication", "mfa"),
@@ -24,7 +33,7 @@ ALIASES = (
     (r"remove (?:a )?team member", "remove member"),
     (r"(?:sign|log) (?:in|into) (?:my |your |an )?account", "signin"),
     (r"(?:sign|log) ?in", "signin"),
-    (r"signin (?:using|via) (google|github|apple|sso)", r"signin \1"),
+    (r"signin (?:using|via) (google|github|apple|microsoft|okta|sso)", r"signin \1"),
     (r"create (?:an? |your )?account", "signup"),
     (r"(?:two factor|2fa) authentication", "2fa"),
     (r"email (?:address )?verification|verify (?:your )?email address", "verify email"),
@@ -37,6 +46,7 @@ ALIASES = (
     (r"sign ?up|register|registration|account creation", "signup"),
     (r"landing pages?", "landing"),
     (r"pricing pages?", "pricing"),
+    (r"copy (?:the )?api key to (?:the )?clipboard", "copy api key"),
     (r"api keys?", "apikey"),
     (r"(?:create|generate|new) (?:an? )?apikey|apikey (?:creation|generation)", "apikey creation"),
     (r"(?:cannot|unable to|can t|could not) apikey creation", "apikey not_creation"),
@@ -92,6 +102,9 @@ VARIANTS = {
 }
 WORKFLOWS = {
     Kind.AUTH_FORM: (
+        {"six", "digit", "code"},
+        {"authenticator", "app"},
+        {"authentication", "error"},
         {"new", "password"},
         {"email", "verified"},
         {"email", "unverified"},
@@ -116,6 +129,13 @@ WORKFLOWS = {
     ),
     Kind.PRICING: ({"compare", "subscription"},),
     Kind.DASHBOARD: (
+        {"personal", "access", "token"},
+        {"remove", "user"},
+        {"billing", "details"},
+        {"change", "credit", "card"},
+        {"invoice", "list"},
+        {"file", "upload", "error"},
+        {"no", "data"},
         {"invite", "sent"},
         {"accept", "invite"},
         {"invite", "expired"},
@@ -195,7 +215,7 @@ FILLER = set("a an and the for in to my with build design create page ui screen 
 NEGATED = re.compile(
     r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
-    r"(google|github|apple|sso|toggle|sent|expired|failed|declined|empty|errors?|"
+    r"(google|github|apple|microsoft|okta|sso|toggle|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading)\b"
 )
 OPPOSITES = {"unpaid": "paid", "unverified": "verified"}
@@ -240,6 +260,8 @@ STRICT_TERMS = {
         "google",
         "github",
         "apple",
+        "microsoft",
+        "okta",
         "expired",
         "sent",
         "verified",
@@ -254,6 +276,8 @@ STRICT_TERMS = {
         "code",
     },
     Kind.DASHBOARD: {
+        "edit",
+        "new",
         "confirm",
         "delete",
         "change",
@@ -267,7 +291,7 @@ STRICT_TERMS = {
         "success",
         "error",
     },
-    Kind.PRICING: {"toggle"},
+    Kind.PRICING: {"toggle", "faq", "monthly", "annual"},
 }
 
 VIEWPORTS = {"mobile", "desktop"}
