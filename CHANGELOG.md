@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Preview which staged screens and planned steps would match a public task during offline preflight, without changing submission digests.
+
 - Check supplied implementation color pairs in decision receipts. Flag low contrast and missing rechecks by preview without changing the original observations.
 
 - Keep settings, search results and history tasks out of unrelated library results. Match dark and light mode requests against explicit theme tags and recognize minimalist styling.

@@ -93,6 +93,10 @@ def store_images(design, shot, thumb, stored):
         stored.append(field.name)
 
 
+def submission_tags(tags):
+    return sorted({slugify(tag) for tag in tags if slugify(tag)})
+
+
 def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=False, video=None):
     if not user.is_active or not user.is_superuser:
         raise PermissionError("Only active administrators can submit designs.")
@@ -103,7 +107,7 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
     site_data = prepare_site(data.pop("site"))
     replace = data.pop("replace_existing")
     vector = data.pop("embedding")
-    tags = sorted({slugify(tag) for tag in data.pop("tags") if slugify(tag)})
+    tags = submission_tags(data.pop("tags"))
     data["source_url"] = public_url(data["source_url"])
     fingerprint = design_fingerprint(data, library, capture)
     data["design_markdown"] = read_design_markdown(design_md)

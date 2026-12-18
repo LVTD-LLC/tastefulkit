@@ -448,12 +448,21 @@ def required_state_terms(modifiers):
 
 
 def labels(design):
-    result = tokens(design.title)
-    if state := getattr(design, "task_state", ""):
+    return label_terms(
+        design.title,
+        design.kind,
+        (tag.name for tag in design.tags.all()),
+        getattr(design, "task_state", ""),
+    )
+
+
+def label_terms(title, kind, tags, state=""):
+    result = tokens(title)
+    if state:
         result.update(tokens(f"{state} state"))
     themes = set()
-    for tag in design.tags.all():
-        field = plain_text(tag.name)
+    for tag in tags:
+        field = plain_text(tag)
         result.update(normalized_tokens(field))
         if match := THEME_LABEL.fullmatch(field):
             themes.add(match[1])
@@ -465,7 +474,7 @@ def labels(design):
         unit = count.split("_")[1]
         result.update({unit, unit + "s"})
     direct = {t for t in result if VARIANTS.get(t, t) not in excluded}
-    if design.kind == Kind.AUTH_FORM and direct & {"signin", "signup"}:
+    if kind == Kind.AUTH_FORM and direct & {"signin", "signup"}:
         direct.add("auth_entry")
     return direct
 
@@ -549,6 +558,12 @@ def supports_cta_count(modifiers, fields):
 
 
 def supports_auth_task(task, design, captured):
+    return supports_auth_fields(
+        task, captured, design.title, (tag.name for tag in design.tags.all())
+    )
+
+
+def supports_auth_fields(task, captured, title, tags):
     """Recovery links and incidental prose do not demonstrate credential entry."""
     if "auth_entry" in task and not (task & SHARED_METHODS) <= captured:
         return False
@@ -559,7 +574,7 @@ def supports_auth_task(task, design, captured):
         return False
     if "password" not in methods or task & {"reset", "recovery", "new", "changed"}:
         return True
-    for field in (design.title, *(tag.name for tag in design.tags.all())):
+    for field in (title, *tags):
         normalized = " ".join(re.findall(r"[^\W_]+", field.casefold()))
         if "password" in normalized_tokens(PASSWORD_SUPPORT.sub(" ", normalized)):
             return True

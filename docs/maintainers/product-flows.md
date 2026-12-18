@@ -189,11 +189,35 @@ before the directories. Use a regular UTF-8 JSON file (≤128 KiB). For example:
 Use the flow submission fields (including optional `expected_revision`), but
 replace each `design_id` with the exact `capture_key` from that folder's
 `payload.json` → `capture.key`. Order, state, platform and rights must agree.
-Output stays digest-only; the plan is not part of a capture's fingerprint.
+By default output stays digest-only; the plan is not part of a capture's fingerprint.
 Review the plan text separately and rerun after changes. Only after moderation,
 use the resolver below to replace each `capture_key` with a verified `design_id`.
 Never submit the plan to the draft endpoint. Current revision, visibility
 and the actual site links are checked server-side, not inferred locally.
+
+### Predict screen matches locally
+
+Before submission, check a **public** benchmark phrase of up to 300 characters.
+Don't put secrets or private text in command arguments.
+
+```sh
+DJANGO_SETTINGS_MODULE=tastefulkit.local_settings uv run --offline --no-sync python manage.py preflight_screens --task "team invite" --plan /private/plan.json /private/01 /private/02
+```
+
+This adds `screen_matches` to the normal digest report without changing any
+digest. For example, `{"standalone": [], "steps": [1]}` means only the first
+planned step has enough metadata for this screen query. Positions start at
+1 in directory order. Without a plan only `standalone` is returned. Both
+lists can include the same position; public search prefers a matching step.
+
+The prediction uses the supplied site name, capture metadata, normalized tags,
+viewport, state and, for steps, the pattern and action. The overall objective
+and optional alternatives do not count as evidence for individual screens.
+An empty list is a valid result. Check whether the task is actually visible,
+not whether you can add keywords. Never invent labels or steps to get a hit.
+This is not a content review or a guarantee of placement. Existing site names,
+publication, revisions and filters can change results. Verify the moderated
+screens with `search_product_screens` after publication.
 
 ## Incremental collection checklist
 

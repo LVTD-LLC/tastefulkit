@@ -114,6 +114,14 @@ def screen_evidence(terms, query):
     return direct | task_markers(shared)
 
 
+def local_evidence(captured, kind, state, keywords, step=None):
+    """Match one screen without borrowing journey objectives or alternatives."""
+    local = captured | tokens(kind) | tokens(state) | tokens(f"{state} state")
+    if step:
+        local |= tokens(step["pattern"]) | tokens(step["action"])
+    return screen_evidence(local, keywords)
+
+
 def matches(query, platform, state, screens, *, flow_id=None):
     terms = screen_terms(task_terms(query))
     keywords = terms - VIEWPORTS
@@ -129,11 +137,7 @@ def matches(query, platform, state, screens, *, flow_id=None):
             if not matches_viewport(terms, design):
                 continue
             captured = labels(design)
-            local = captured | tokens(design.kind) | tokens(step["pattern"])
-            local |= (
-                tokens(step["action"]) | tokens(step["state"]) | tokens(f"{step['state']} state")
-            )
-            evidence = site | screen_evidence(local, keywords)
+            evidence = site | local_evidence(captured, design.kind, step["state"], keywords, step)
             if screens:
                 # A journey objective is not proof every step shows that task.
                 if keywords <= evidence and supports_auth_task(keywords, design, captured):
@@ -186,9 +190,8 @@ def standalone(query, platform, state, included, *, design_id=None):
         captured = labels(design)
         if not supports_auth_task(terms, design, captured):
             continue
-        metadata = tokens(design.kind) | tokens(receipt.state)
-        evidence = tokens(design.site.name) | screen_evidence(
-            metadata | captured | tokens(f"{receipt.state} state"), terms
+        evidence = tokens(design.site.name) | local_evidence(
+            captured, design.kind, receipt.state, terms
         )
         if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
             yield design
