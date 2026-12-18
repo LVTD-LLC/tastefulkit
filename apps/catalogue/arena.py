@@ -46,8 +46,17 @@ def comparison_group(design):
     return design.kind, design.viewport_width < 768
 
 
-def personal_ballots(user, generation):
-    return ArenaBallot.objects.filter(user=user, generation=generation)
+def personal_ballots(user, generation, by_id):
+    for ballot in ArenaBallot.objects.filter(user=user, generation=generation):
+        if ballot.design_a not in by_id or ballot.design_b not in by_id:
+            continue
+        a, b = ballot.design_a, ballot.design_b
+        if (ballot.version_a, ballot.version_b) != (
+            by_id[a].bundle_version,
+            by_id[b].bundle_version,
+        ):
+            continue
+        yield ballot
 
 
 def voter_filter(user):
@@ -88,11 +97,16 @@ def choose_pair(user, generation, kind="", skipped=()):
     return []
 
 
+def pair_versions(pair):
+    return {str(d.pk): str(d.bundle_version or "") for d in pair}
+
+
 def pair_token(user, generation, pair):
     return signing.dumps(
         {
             "user": str(user.pk) if isinstance(user, ArenaGuest) else user.pk,
             "generation": generation,
+            "versions": pair_versions(pair),
             "pair": [str(d.pk) for d in pair],
         },
         salt=TOKEN_SALT,
@@ -106,7 +120,7 @@ def parse_token(user, token):
         identity = str(user.pk) if isinstance(user, ArenaGuest) else user.pk
         if data["user"] != identity or len(ids) != 2 or ids[0] == ids[1]:
             raise ValueError
-        return data["generation"], ids
+        return data["generation"], ids, data["versions"]
     except (signing.BadSignature, ValueError, KeyError, TypeError) as exc:
         raise ArenaError("This comparison expired. Refresh the arena and try again.") from exc
 
@@ -133,9 +147,18 @@ def update_global(ballot):
         rating.save()
 
 
+def lock_pair(ids, versions):
+    designs = list(eligible_designs().select_for_update().filter(pk__in=ids).order_by("id"))
+    if len(designs) != 2 or comparison_group(designs[0]) != comparison_group(designs[1]):
+        raise ArenaError("These designs are no longer available to compare. Try the next pair.")
+    if versions != pair_versions(designs):
+        raise ArenaError("A design changed. Refresh the arena and try again.")
+    return designs
+
+
 @transaction.atomic
 def submit_comparison(user, token, choice):
-    generation, ids = parse_token(user, token)
+    generation, ids, versions = parse_token(user, token)
     # This row lock is held until commit, including profile rate checks/increments.
     # All vote/reset writers use it, so concurrent requests cannot read a stale counter.
     lock_arena()
@@ -147,9 +170,7 @@ def submit_comparison(user, token, choice):
         current_generation = profile.generation
     if generation != current_generation:
         raise ArenaError("Your taste profile changed. Refresh the arena and try again.")
-    designs = list(eligible_designs().select_for_update().filter(pk__in=ids).order_by("id"))
-    if len(designs) != 2 or comparison_group(designs[0]) != comparison_group(designs[1]):
-        raise ArenaError("These designs are no longer available to compare. Try the next pair.")
+    designs = lock_pair(ids, versions)
     if choice not in [str(pk) for pk in ids] + ["skip"]:
         raise ArenaError("Choose one of the two designs, or skip this comparison.")
     existing = comparison_ballots(user, generation).filter(design_a=ids[0], design_b=ids[1])
@@ -172,6 +193,8 @@ def submit_comparison(user, token, choice):
         generation=generation,
         design_a=ids[0],
         design_b=ids[1],
+        version_a=designs[0].bundle_version,
+        version_b=designs[1].bundle_version,
         winner=UUID(choice),
         global_counted=counted,
     )
@@ -207,7 +230,11 @@ def current_save_ids(user, profile, by_id):
     saves = SavedDesign.objects.filter(user=user, design_id__in=by_id)
     if profile and profile.reset_at:
         saves = saves.filter(created_at__gt=profile.reset_at)
-    return set(saves.values_list("design_id", flat=True))
+    return {
+        pk
+        for pk, version in saves.values_list("design_id", "bundle_version")
+        if by_id[pk].bundle_version == version
+    }
 
 
 @dataclass
@@ -260,9 +287,7 @@ def taste_scores(user, designs, *, evidence=None):
     by_id = {d.pk: d for d in designs}
     ratings, counts, affinity = defaultdict(lambda: 1000.0), defaultdict(int), defaultdict(float)
     used = 0
-    for ballot in personal_ballots(user, generation):
-        if ballot.design_a not in by_id or ballot.design_b not in by_id:
-            continue
+    for ballot in personal_ballots(user, generation, by_id):
         a, b = ballot.design_a, ballot.design_b
         if evidence is not None:
             evidence.comparison(by_id[ballot.winner], by_id[b if ballot.winner == a else a])

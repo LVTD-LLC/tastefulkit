@@ -149,6 +149,9 @@ def submit_design(payload, user, screenshot, thumbnail, design_md, *, library=Fa
             design.processing_at = None
             if created:
                 design.published = not capture
+            else:
+                # NULL identifies the original or pre-tracking bundle. Never trust captured_at.
+                design.bundle_version = uuid4()
             design.review_summary = ""
             design.save()
             _save_library(design, library_data)

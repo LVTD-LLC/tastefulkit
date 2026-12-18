@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Stop using earlier saves and Arena votes as personal evidence after a reference is replaced. Keep saved collections and global voting history intact.
+
 - Match natural requests like “show me sign in examples” across design, section and flow search, private context and citations without dropping task constraints.
 
 - Explain account reference rankings in MCP with separate Arena, save and metadata contributions. Keep project context isolated.

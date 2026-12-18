@@ -509,3 +509,58 @@ def test_context_explains_direct_votes_and_indirect_matches(user, designs):
 
     arena.reset_taste(user)
     assert all(value is None for value in reasons().values())
+
+
+@pytest.mark.parametrize("changed", [0, 1])
+def test_replacement_drops_both_sides_of_personal_comparison(user, designs, changed):
+    from apps.catalogue.context import design_context, saved_page
+
+    def context():
+        return design_context(user, "", "", "any", 3)
+
+    design = designs[changed]
+    SavedDesign.objects.create(user=user, design=design)
+    assert vote(user, designs)[0] == "saved"
+    before = ratings_snapshot()
+    assert context()["evidence"]["votes"] == 1
+    design.bundle_version = uuid4()
+    design.save()
+    result = context()
+    assert result["confidence"] == "none"
+    assert not result["tag_signals"]
+    assert all(ref["ranking_evidence"] is None for ref in result["references"])
+    assert saved_page(user, "", "any", 1)["total"] == 1
+    assert not arena.ranked_designs(user, mode="personal")[1]["has_taste"]
+    assert vote(user, designs)[0] == "duplicate"
+    arena.reset_taste(user)
+    assert vote(user, designs)[0] == "saved"
+    assert context()["evidence"]["votes"] == 1
+    call_command("rebuild_arena_ratings")
+    assert ratings_snapshot() == before
+
+
+def test_replacement_rejects_stale_comparison_and_save(client, user, designs):
+    from django.urls import reverse
+
+    design = designs[0]
+    client.force_login(user)
+    signed = token(user, designs)
+    url = reverse("save_design", args=[design.pk])
+    design.bundle_version = uuid4()
+    design.save()
+    with pytest.raises(arena.ArenaError):
+        arena.submit_comparison(user, signed, str(design.pk))
+    assert not ArenaBallot.objects.exists()
+    assert client.post(url).status_code == 302
+    assert not SavedDesign.objects.exists()
+    page = client.get(design.get_absolute_url())
+    assert str(design.bundle_version).encode() in page.content
+    assert client.post(url, {"bundle_version": str(design.bundle_version)}).status_code == 302
+    assert arena.taste_scores(user, designs)["saves"] == 1
+    assert vote(user, designs)[0] == "saved"
+    assert arena.taste_scores(user, designs)["votes"] == 1
+    design.bundle_version = uuid4()
+    design.save()
+    assert not arena.taste_scores(user, designs)["has_taste"]
+    assert client.post(url, {"action": "remove"}).status_code == 302
+    assert not SavedDesign.objects.exists()

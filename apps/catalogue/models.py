@@ -64,6 +64,7 @@ class Design(models.Model):
     industry = models.CharField(max_length=60, blank=True, db_index=True)
     selector = models.CharField(max_length=200, blank=True)
     viewport_width = models.PositiveIntegerField(default=1440)
+    bundle_version = models.UUIDField(null=True, editable=False)
     screenshot = models.ImageField(upload_to="designs/screenshots/", blank=True)
     thumbnail = models.ImageField(upload_to="designs/thumbnails/", blank=True)
     video = models.FileField(upload_to="designs/videos/", blank=True)
@@ -99,6 +100,7 @@ class Design(models.Model):
 
 
 class SavedDesign(models.Model):
+    bundle_version = models.UUIDField(null=True, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     design = models.ForeignKey(Design, on_delete=models.CASCADE, related_name="saves")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -148,7 +150,9 @@ class ArenaBallot(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     guest = models.ForeignKey(ArenaGuest, null=True, on_delete=models.SET_NULL)
     generation = models.PositiveIntegerField(default=0)
+    version_a = models.UUIDField(null=True, editable=False)
     design_a = models.UUIDField()
+    version_b = models.UUIDField(null=True, editable=False)
     design_b = models.UUIDField()
     winner = models.UUIDField()
     global_counted = models.BooleanField(default=True)
