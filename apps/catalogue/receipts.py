@@ -103,7 +103,27 @@ def owner_question(row):
     return f"Does the preview preserve what you liked about {trait} in the {area}?"
 
 
-def owner_handoff(brief, pins, decisions, rows):
+def preview_follow_up(indices, rows, coverage):
+    """One action per choice and exact target, without repeating observations."""
+    actions = {}
+    for index in indices:
+        current = grouped_outcomes(rows[index - 1].get("previews", []))
+        for (width, state), outcome in current.items():
+            if outcome == "issue":
+                actions[index, width, state] = "issue"
+    for change in coverage["preview_changes"]:
+        if change["decision"] in indices and change["current"] == "not_rechecked":
+            actions[change["decision"], change["width"], change["state"]] = "recheck"
+    for target in coverage["unchecked_targets"]:
+        if target["decision"] in indices:
+            actions.setdefault((target["decision"], target["width"], target["state"]), "check")
+    return [
+        {"decision": index, "width": width, "state": state, "action": action}
+        for (index, width, state), action in actions.items()
+    ]
+
+
+def owner_handoff(brief, pins, decisions, rows, coverage):
     """One private editor link per explicitly cited, inspected, versioned project pin."""
     groups = {}
     for index, (decision, row) in enumerate(zip(decisions, rows, strict=True), 1):
@@ -122,6 +142,12 @@ def owner_handoff(brief, pins, decisions, rows):
                 "owner_note_url": settings.SITE_URL.rstrip("/") + path,
             }
         groups[pin]["decisions"].append(index)
+    for group in groups.values():
+        indices = group["decisions"]
+        group["preview_follow_up"] = preview_follow_up(indices, rows, coverage)
+        group["missing_preview_checks"] = [
+            i for i in indices if i in coverage["missing_preview_checks"]
+        ]
     return list(groups.values())
 
 
@@ -167,13 +193,14 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
             row.update(check_citation(decision, design, task, matched, pins))
         rows.append(row)
 
+    coverage = preview_coverage(rows, preview_targets)
     return {
         "available": True,
         "checked_at": timezone.now().isoformat(),
         "task": task,
         "platform": platform,
         "decisions": rows,
-        "owner_review": owner_handoff(brief, pins, decisions, rows) if project else [],
+        "owner_review": owner_handoff(brief, pins, decisions, rows, coverage) if project else [],
         "needs_citation_review": [
             i
             for i, row in enumerate(rows, 1)
@@ -203,7 +230,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
             for i, row in enumerate(rows, 1)
             if row.get("owner_feedback", {}).get("feedback", "").startswith("change:")
         ],
-        **preview_coverage(rows, preview_targets),
+        **coverage,
         "interpretation": (
             "Private receipt. Checks visibility, metadata, pins and supplied versions. "
             "Choices, reasons, inspections and preview checks are caller reports, "

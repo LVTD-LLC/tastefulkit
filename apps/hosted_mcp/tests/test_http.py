@@ -1602,6 +1602,30 @@ def test_pin_review_handoff(http, user, client, design, django_user_model):
     assert "Private prose" not in str(result) and "spacing" not in str(result)
     (group,) = result["owner_review"]
     assert group["decisions"] == [1, 3]
+    assert group["missing_preview_checks"] == [1, 3]
+    assert not group["preview_follow_up"]
+
+    error = dict(width=390, state="error")
+    focus = dict(width=390, state="focus")
+    issue = dict(error, outcome="issue", observation="Covered button")
+    ok = dict(issue, outcome="ok")
+    compared = review(
+        dict(current, previews=[ok, issue, issue]),
+        dict(current, basis="style", previews=[issue]),
+        dict(current, previous_previews=[ok], previews=[dict(ok, **focus)]),
+        dict(current, reference_inspection="thumbnail", previews=[issue]),
+        preview_targets=[error, focus],
+        **scope,
+    )
+    (handoff,) = compared["owner_review"]
+    assert handoff["missing_preview_checks"] == []
+    assert handoff["preview_follow_up"] == [
+        dict(decision=1, **error, action="issue"),
+        dict(decision=3, **error, action="recheck"),
+        dict(decision=1, **focus, action="check"),
+    ]
+    assert len(compared["reported_issues"]) == 4
+    assert "Covered button" not in str(handoff)
     assert "keep or change" in group["question"]
     url = urlsplit(group["owner_note_url"])
     assert not url.query and not url.fragment

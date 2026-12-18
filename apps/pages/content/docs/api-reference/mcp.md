@@ -116,6 +116,16 @@ a reported `full_screenshot` inspection, the receipt groups decision numbers
 under `owner_review`. Each pin gets one question. For example, if you marked
 the top-left spacing for change, compare that area before answering.
 
+Start with each pin’s `preview_follow_up`. For each choice, width and state:
+
+- `issue`: inspect the reported problem, even if another check said `ok`.
+- `recheck`: repeat a previous check missing from the current preview.
+- `check`: inspect a requested target for the first time in this comparison.
+
+A missing retest appears only once, even if it’s also a requested target.
+Check `missing_preview_checks` for choices with no current preview report.
+An empty checklist doesn’t establish coverage or approval.
+
 Keep `owner_note_url` private. Only you should open it, signed in to the
 account that owns the brief. It opens the current note editor, not a saved
 copy of the receipt. Check the reference before editing. Save a note only
