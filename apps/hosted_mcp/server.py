@@ -14,6 +14,7 @@ from apps.catalogue.context import design_context, saved_page
 from apps.catalogue.directories import library_page, skill_page
 from apps.catalogue.flows import flow_detail, search_flows, search_sections
 from apps.catalogue.receipts import review
+from apps.catalogue.retrieval import adjacent_search
 from apps.catalogue.schemas import State
 from apps.catalogue.services import (
     design_detail,
@@ -76,10 +77,12 @@ def search_designs(
     """Search by text and semantic similarity with combined filters and 24-item pages.
 
     Screen tasks like sign in use strict type and text evidence. Empty means no match.
+    Optional adjacent_search suggests a different task, never citation evidence.
     General search falls back to text when offline. Read search_mode in the result.
     """
     with authenticated_profile():
-        return design_page(q, kind, tag, industry, page, site=site, has_motion=has_motion)
+        result = design_page(q, kind, tag, industry, page, site=site, has_motion=has_motion)
+        return {**result, **adjacent_search(q, kind, result["total"])}
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -246,11 +249,12 @@ def search_page_sections(
 
     Twelve previews per page. Match titles, tags, industry, site and section type.
     Name the section to restrict its type: navbar excludes footers tagged navigation.
-    Auth tasks like recover password require evidence in auth form titles or tags.
+    Recovery searches exclude login screens. Use adjacent_search only for entry links.
     Use the design ID with get_design for full media.
     """
     with authenticated_profile():
-        return search_sections(q, kind, page)
+        result = search_sections(q, kind, page)
+        return {**result, **adjacent_search(q, kind, result["total"])}
 
 
 class PreviewTarget(BaseModel):

@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Separate login links from password recovery screens in search and citations. Suggest an explicit entry-point search on empty MCP results.
+
 - Flag changed journeys and missing flow versions in MCP decision receipts, separately from screenshot replacements.
 
 - Match section labels consistently in search, context and task citations, including navigation sections and login forms.

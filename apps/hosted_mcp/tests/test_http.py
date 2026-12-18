@@ -1633,3 +1633,31 @@ def test_pin_review_handoff(http, user, client, design, django_user_model):
     assert not review(current, **scope)["owner_review"]
     pin.delete()
     assert client.get(url.path).status_code == 404
+
+
+def test_recovery_entry_is_a_separate_search(http, design):
+    from apps.catalogue.models import CaptureReceipt, Site
+
+    design.site = Site.objects.create(name="Example", url="https://example.com/")
+    design.kind = "auth_form"
+    design.title = "Login with forgot password link"
+    design.save()
+    CaptureReceipt.objects.create(
+        design=design,
+        key="internal-01",
+        state="default",
+        platform="desktop_web",
+        rights_basis="owned",
+        digest="private",
+        screenshot_digest="private",
+    )
+    for tool in ("search_designs", "search_page_sections"):
+        miss = data(http, tool, q="desktop forgot password")
+        assert miss["total"] == 0 and not miss["items"]
+        entry = data(http, tool, q=miss["adjacent_search"]["q"])
+        assert "adjacent_search" not in entry
+        assert [x["id"] for x in entry["items"]] == [str(design.pk)]
+    assert data(http, "search_product_screens", q="recover password")["total"] == 0
+    for task, flagged in (("password recovery", [1]), ("sign in with password recovery", [])):
+        result = screen_review(http, design, task, dict(state="default"))
+        assert result["needs_citation_review"] == flagged

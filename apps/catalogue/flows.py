@@ -22,6 +22,7 @@ from apps.catalogue.retrieval import (
     intent_from_terms,
     labels,
     matches_viewport,
+    recovery_entry_only,
     tokens,
 )
 
@@ -124,14 +125,15 @@ def matches(query, platform, state, screens, *, flow_id=None):
             design = designs[step["design_id"]]
             if not matches_viewport(terms, design):
                 continue
-            local = labels(design) | tokens(design.kind) | tokens(step["pattern"])
+            captured = labels(design)
+            local = captured | tokens(design.kind) | tokens(step["pattern"])
             local |= (
                 tokens(step["action"]) | tokens(step["state"]) | tokens(f"{step['state']} state")
             )
             evidence = site | screen_evidence(local, keywords)
             if screens:
                 # A journey objective is not proof every step shows that task.
-                if keywords <= evidence:
+                if keywords <= evidence and not recovery_entry_only(keywords, captured):
                     yield flow, i, step, design
             elif keywords <= evidence | journey:
                 score = len(keywords & evidence)
@@ -174,9 +176,12 @@ def standalone(query, platform, state, included, *, design_id=None):
         receipt = design.receipt
         if (design.viewport_width >= 768) != (receipt.platform == "desktop_web"):
             continue
+        captured = labels(design)
+        if recovery_entry_only(terms, captured):
+            continue
         metadata = tokens(design.kind) | tokens(receipt.state)
         evidence = tokens(design.site.name) | screen_evidence(
-            metadata | labels(design) | tokens(f"{receipt.state} state"), terms
+            metadata | captured | tokens(f"{receipt.state} state"), terms
         )
         if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
             yield design
