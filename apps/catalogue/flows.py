@@ -24,6 +24,7 @@ from apps.catalogue.retrieval import (
     requested_states,
     supports_auth_task,
     task_terms,
+    testimonial_capture,
     tokens,
     with_task_state,
 )
@@ -273,6 +274,11 @@ def related_flows(design):
 
 
 SECTIONS = {k.value: k.label for k in SECTION_KINDS}
+SECTIONS["testimonial"] = "Testimonials"
+
+
+def section_label(design):
+    return SECTIONS["testimonial" if design.kind == Design.Kind.OTHER else design.kind]
 
 
 def search_sections(query, kind, page):
@@ -281,13 +287,14 @@ def search_sections(query, kind, page):
     intent = intent_from_terms(terms - {"auth"})
     candidates = (
         eligible_designs()
-        .filter(kind__in=SECTIONS)
+        .filter(kind__in=(*SECTION_KINDS, Design.Kind.OTHER))
         .only(
             "id",
             "title",
             "kind",
             "industry",
             "site__name",
+            "selector",
             "source_url",
             "screenshot",
             "viewport_width",
@@ -297,14 +304,14 @@ def search_sections(query, kind, page):
         .prefetch_related("tags")
     )
     if kind:
-        candidates = candidates.filter(kind=kind)
+        candidates = candidates.filter(kind=Design.Kind.OTHER if kind == "testimonial" else kind)
 
     if "auth" in terms:
         candidates = candidates.filter(kind=Design.Kind.AUTH_FORM)
 
     # A footer tagged "navigation" is not a navbar. Keep the explicit kind
     # filter as an intersection, never silently switch it to the inferred kind.
-    if intent and intent.kind in SECTIONS:
+    if intent and intent.kind in (*SECTION_KINDS, Design.Kind.OTHER):
         candidates = candidates.filter(kind=intent.kind)
     else:
         intent = None
@@ -313,14 +320,17 @@ def search_sections(query, kind, page):
         site = d.site.name if d.site else ""
         if intent:
             return bool(intent.strength(d, site_name=site))
-        metadata = f"{d.kind} {SECTIONS[d.kind]} {d.industry} {site}"
-        return matches_viewport(terms, d) and terms - VIEWPORTS <= labels(d) | tokens(metadata)
+        fields = labels(d)
+        if d.kind == Design.Kind.OTHER and not testimonial_capture(d, fields):
+            return False
+        metadata = f"{d.kind} {section_label(d)} {d.industry} {site}"
+        return matches_viewport(terms, d) and terms - VIEWPORTS <= fields | tokens(metadata)
 
     candidates = with_task_state(candidates, query, filter_mismatch=True)
     pager = Paginator(diverse(d for d in candidates if matches_section(d)), 12)
     current_page = pager.get_page(page)
     return {
-        "items": [{**preview(d), "section": SECTIONS[d.kind]} for d in current_page],
+        "items": [{**preview(d), "section": section_label(d)} for d in current_page],
         "total": pager.count,
         "page": current_page.number,
         "pages": pager.num_pages,

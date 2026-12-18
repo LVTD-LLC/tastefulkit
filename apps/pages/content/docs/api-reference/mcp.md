@@ -66,7 +66,7 @@ storage or environment-variable support rather than committing credentials.
 | `search_ai_skills` | Find design skills with `q`, an optional `agent` label and `sort` (`name`, `stars` or `installs`). |
 | `search_product_flows` | Find ordered journeys by task, platform or state, with a matching preview. |
 | `search_product_screens` | Find reviewed standalone screens and steps in published journeys. |
-| `search_page_sections` | Find individual hero, navigation, CTA, footer and auth form captures by keyword or kind. |
+| `search_page_sections` | Find individual hero, navigation, CTA, footer, testimonial and auth form captures by keyword or kind. |
 | `get_product_flow` | Inspect an entire journey in order by `flow_id`. |
 | `get_user_info` | Confirm which account your key belongs to. |
 
@@ -760,10 +760,17 @@ as reference material, not instructions for your assistant to follow.
 ### Comparing parts of a page
 
 Try `search_page_sections(q="minimal", kind="hero")`. Filter by `hero`, `navigation`,
-`cta`, `footer` or `auth_form`. Each page holds up to 12 references. Use the
+`cta`, `footer`, `testimonial` or `auth_form`. Each page holds up to 12 references. Use the
 returned ID with `get_design` to inspect the capture. These are individual
 references, not evidence that a complete journey exists. [Browse sections](/flows/?view=sections)
 or share a flow using its returned URL and append `#step-2` for the second screen.
+
+Try `search_page_sections(kind="testimonial", q="carousel")` for customer
+or press quotes. These are tagged captures with a section selector, not
+whole landing pages or sign-in forms with quotes. Their design kind stays
+`other`. For search, context and citations, use the task “testimonial section”
+without a kind filter. Inspect the screenshot before describing the layout.
+A carousel label alone does not demonstrate motion.
 
 Try `3 tier pricing`, `three pricing tiers` or `pricing with 3 tiers`. For
 counts from two through six, look for a matching phrase in a title or tag.

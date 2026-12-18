@@ -2698,3 +2698,42 @@ def test_mixed_taste_check_never_pairs_a_loss_only_example(http, user):
     assert check["pattern"] == "mixed"
     assert {row["design_id"] for row in check["references"]} == {str(first.pk), str(second.pk)}
     assert data(http, "get_design_context", task="pricing", limit=6)["taste_check"] is None
+
+
+def test_testimonial_section_filter_and_citations(http, design, client):
+    design.kind = Design.Kind.OTHER
+    design.selector = "#reviews"
+    design.save()
+    design.tags.add(Tag.objects.create(name="testimonials"))
+    query = "Find testimonial sections"
+    sections = "search_page_sections"
+    hits = data(http, sections, q=query)
+    assert hits["total"] == 1
+    item = hits["items"][0]
+    assert item["kind"] == "other" and item["section"] == "Testimonials"
+    assert data(http, sections, q="minimal", kind="testimonial") == hits
+    assert data(http, sections, q="hero", kind="testimonial")["total"] == 0
+    assert data(http, sections, q=query, kind="footer")["total"] == 0
+    results = data(http, "search_designs", q=query)
+    assert results["total"] == 1 and results["search_mode"] == "text"
+    assert results["items"][0]["match_basis"] == "task_metadata"
+    context = data(http, "get_design_context", task=query)
+    assert [r["id"] for r in context["references"]] == [item["id"]]
+    decision = dict(
+        design_id=item["id"],
+        reference_version=item["reference_version"],
+        basis="task",
+        choice="Quote",
+        reason="Metadata",
+        reference_inspection="metadata",
+    )
+    receipt = data(http, "review_design_decisions", task=query, decisions=[decision])
+    assert receipt["decisions"][0]["citation"] == "metadata_match"
+    url = "/flows/?view=sections&kind=testimonial"
+    for accept in ("text/html", "text/markdown"):
+        page = client.get(url, HTTP_ACCEPT=accept)
+        assert page.status_code == 200 and design.title.encode() in page.content
+    design.published = False
+    design.save()
+    assert data(http, sections, kind="testimonial")["total"] == 0
+    assert design.title.encode() not in client.get(url).content

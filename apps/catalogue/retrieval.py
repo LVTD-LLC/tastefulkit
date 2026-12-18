@@ -53,6 +53,7 @@ ALIASES = (
     (r"(?:two factor|2fa) authentication", "2fa"),
     (r"email (?:address )?verification|verify (?:your )?email address", "verify email"),
     (r"navbar|nav bar|navigation bar", "navigation"),
+    (r"testimonials", "testimonial"),
     (r"footers", "footer"),
     (r"illustrations", "illustration"),
     (r"social (?:media )?links", "social_links"),
@@ -277,7 +278,7 @@ NEGATED = re.compile(
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
     r"([2-6]_(?:tier|plan)|cta|dual_cta|single_cta|google|github|apple|microsoft|okta|"
     r"sso|email|phone|passkey|"
-    r"illustration|social_links|username|annual|monthly|toggle|faq|sent|expired|failed|declined|empty|errors?|"
+    r"testimonial|illustration|social_links|username|annual|monthly|toggle|faq|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
     r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
@@ -364,7 +365,7 @@ VISUAL_PREFIX = (
 ENTRY_SUBJECT = r"(?:sign ?in|log ?in|sign ?up|registration)"
 VISUAL_SUBJECT = (
     rf"(?:(?:(?:{PROVIDER}) )?{ENTRY_SUBJECT}"
-    r"|landing pages?|pricing|hero(?:es)?|footers?|dashboards?"
+    r"|landing pages?|pricing|hero(?:es)?|footers?|testimonials? sections?|dashboards?"
     r"|(?:[2-6]|two|three|four|five|six) (?:tier|plan) pricing)"
 )
 REQUEST_START = re.compile(
@@ -416,6 +417,7 @@ def task_terms(query):
     """Strip request framing only at task boundaries, never from catalogue evidence."""
     text = plain_text(query)
     core = request_subject(text)
+    core = re.sub(r"\btestimonials? sections?\b", "testimonial_section", core)
     core = SHARED_ENTRY.sub(r"auth_entry \1", core)
     core = PROVIDER_AUTH.sub(r"auth_entry \1", core)
     if "pricing" in core.split():
@@ -656,6 +658,17 @@ def adjacent_search(query, kind, total, *, sections=False):
     }
 
 
+def testimonial_capture(design, fields):
+    # A tag on a full page or login form is not a standalone section.
+    return (
+        design.kind == Kind.OTHER
+        and design.selector.strip().casefold()
+        not in {"", "*", "body", "html", "html body", ":root"}
+        and any(tag.name in {"testimonial", "testimonials"} for tag in design.tags.all())
+        and "testimonial" in fields
+    )
+
+
 @dataclass(frozen=True)
 class Intent:
     kind: str
@@ -681,11 +694,7 @@ class Intent:
         if design.kind != self.kind:
             return 0
         fields = labels(design)
-        required = self.markers | required_state_terms(modifiers)
-        supported = required <= fields | workflow_terms(fields) and supports_cta_count(
-            modifiers, fields
-        )
-        if not supported or not supports_auth_task(self.markers | modifiers, design, fields):
+        if not self.supports_evidence(design, fields, modifiers):
             return 0
         fields.update(tokens(design.industry))
         if site_name:
@@ -695,6 +704,16 @@ class Intent:
         if description and modifiers <= fields | tokens(design.description):
             return 1
         return 0
+
+    def supports_evidence(self, design, fields, modifiers):
+        if self.kind == Kind.OTHER and not testimonial_capture(design, fields):
+            return False
+        required = self.markers | required_state_terms(modifiers)
+        return (
+            required <= fields | workflow_terms(fields)
+            and supports_cta_count(modifiers, fields)
+            and supports_auth_task(self.markers | modifiers, design, fields)
+        )
 
     def ranked(self, candidates):
         direct, incidental = [], []
@@ -711,6 +730,8 @@ def intent_for(query):
 
 
 def intent_from_terms(terms):
+    if "testimonial_section" in terms:
+        return Intent(Kind.OTHER, {"testimonial"}, terms - {"testimonial_section"})
     # Keep the workflow route even when one of its markers is negative.
     negative = {t for t in terms if t.startswith("not_")}
     normalized = workflow_terms(terms | exclusions(negative))

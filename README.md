@@ -213,7 +213,7 @@ In [Product flows](https://tastefulkit.com/flows/), search by task, platform or
 screen state. Switch to Screens to jump to a specific step and see the action
 and any alternative alongside the preview. Only complete reviewed journeys are
 shown. [Page sections](https://tastefulkit.com/flows/?view=sections) lets you compare
-individual heroes, navigation, calls to action, footers and auth forms independently.
+individual heroes, navigation, calls to action, footers, testimonials and auth forms independently.
 Try “hero with illustrations” or “footer with social media links”. These searches
 require title or tag evidence, not just a mention in the description.
 

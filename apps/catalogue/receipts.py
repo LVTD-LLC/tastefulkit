@@ -251,7 +251,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
     elif version:
         raise ValueError("A brief version requires a project key.")
 
-    fields = ["title", "kind", "screenshot", "viewport_width", "industry"]
+    fields = ["title", "selector", "kind", "screenshot", "viewport_width", "industry"]
     if any(d.basis != "capture_note" and d.guide_version for d in decisions):
         fields.append("design_markdown")
     designs = (

@@ -1322,3 +1322,43 @@ def test_feature_shorthand_preserves_unrelated_constraints(user):
     assert "option" in task_terms("change annual billing option")
     assert "option" in task_terms("pricing with a custom option")
     assert task_terms("pricing yearly billing option") == task_terms("pricing annual billing")
+
+
+def test_testimonial_sections_need_section_capture_and_tag(user):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
+
+    tag = Tag.objects.create(name="testimonial")
+    examples = []
+    for kind, selector, tagged in [
+        ("other", ".stories", True),
+        ("other", "", True),
+        ("other", "body", True),
+        ("other", "#quotes", False),
+        ("pricing_page", "#plans", True),
+        ("auth_form", "#form", True),
+    ]:
+        example = reference(user, kind, "Testimonial carousel")
+        example.selector = selector
+        example.save()
+        if tagged:
+            example.tags.add(tag)
+        examples.append(example)
+    negative = reference(user, "other", "Carousel without testimonials")
+    negative.selector = "#cards"
+    negative.save()
+    negative.tags.add(tag)
+    examples.append(negative)
+    with patch("apps.catalogue.services.embed") as embed:
+        for query in (
+            "testimonial section",
+            "show testimonial sections",
+            "testimonials section with carousel",
+        ):
+            assert search_designs(query) == ([examples[0]], "text")
+            assert task_matches(examples, query) == examples[:1]
+            assert search_sections(query, "", 1)["total"] == 1
+        assert search_sections("", "testimonial", 1)["total"] == 1
+        assert search_sections("mobile testimonial section", "", 1)["total"] == 0
+        assert search_sections("testimonial section with video", "", 1)["total"] == 0
+        embed.assert_not_called()
