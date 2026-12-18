@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Offer one foreground color to retest when a current preview fails contrast in a decision receipt. Keep the issue open until the caller checks the revised preview.
+
 - Add a read-only benchmark for 13 natural prompts. Check first-page ranking, evidence and versioned citations against short search terms.
 
 - Find hero illustrations, footer social media links and annual or monthly pricing options from direct metadata. Reject contradictory labels and unrelated social proof or legal links.

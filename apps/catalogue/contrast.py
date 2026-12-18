@@ -24,6 +24,31 @@ def contrast_result(pair):
     }
 
 
+def retest_candidate(pair):
+    """For a failed pair, find the first passing 1/255 sRGB mix toward black or white."""
+    channels = bytes.fromhex(pair["foreground"][1:])
+
+    def passing_mix(step):
+        for end in (0, 255):
+            mixed = bytes(round(c + (end - c) * step / 255) for c in channels)
+            color = "#" + mixed.hex()
+            result = contrast_result({**pair, "foreground": color})
+            if result["meets_minimum"]:
+                return {"foreground": color, "ratio": result["ratio"]}
+        return None
+
+    # Starting inside the failing luminance interval, each path can exit it
+    # only once. At least one endpoint passes: max contrast >= sqrt(21).
+    low, high = 0, 255
+    while high - low > 1:
+        middle = (low + high) // 2
+        if passing_mix(middle):
+            high = middle
+        else:
+            low = middle
+    return passing_mix(high)
+
+
 def pair_identity(item):
     pair = item["contrast"]
     return item["width"], item["state"], pair["element"], pair["usage"]
@@ -39,4 +64,6 @@ def contrast_checks(rows):
                 check = contrast_result(pair)
                 if source == "previous_previews":
                     check["rechecked"] = pair_identity(item) in fresh
+                elif not check["meets_minimum"]:
+                    check["try_foreground"] = retest_candidate(pair)
                 yield {"decision": index, "source": source, "preview": position, **check}

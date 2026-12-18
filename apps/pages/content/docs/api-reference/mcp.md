@@ -401,6 +401,15 @@ or more, or 14 pt bold or more, and `ui` (3:1) for required visual cues
 against adjacent colors. This checks your pair, not the rendered page, font
 size, applicability or accessibility compliance.
 
+For a failed current pair, `try_foreground` gives you one color to test on
+the same background. Here, try `#767676` instead of `#777777` on white
+(4.5422:1). The tool mixes the foreground toward black or white in 1/255
+steps until the pair meets the minimum. This is not a new theme token
+or a guarantee that the color works on other surfaces.
+
+The issue stays open. Check your palette first, then test the actual change
+in each theme and state. Report the colors you used, not the suggestion.
+
 ### Compare a revised preview
 
 For the **same choice** in the same private project, copy its prior `previews`

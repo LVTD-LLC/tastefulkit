@@ -466,6 +466,8 @@ def review_design_decisions(
     Optionally include contrast per observation: element, usage (text, large_text or ui)
     and opaque foreground/background #RRGGBB from the implementation, not guide samples.
     Failed contrast checks override ok in the plan. Recheck the same element and usage.
+    For a failed current pair, try_foreground is an optional color to retest on
+    that background. It never clears the issue. Verify the actual rendered states.
     To compare iterations, copy the same choice's earlier previews into previous_previews.
     Follow preview_plan by exact width and state. Check each listed decision separately.
     Compare preview_changes before claiming a fix. An empty plan is not a pass.
