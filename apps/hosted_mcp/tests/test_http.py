@@ -2210,3 +2210,31 @@ def test_comparison_storage_error_does_not_leak_first_image(http, pair):
         assert not any(
             token in str(result) for token in ("discarded-image", "private-path", "#abcdef")
         )
+
+
+def test_preview_plan_groups_exact_targets_across_choices(http, design):
+    entry = dict(design_id=str(design.pk), basis="style", choice="CTA", reason="Emphasis")
+    narrow = dict(width=390, state="error")
+    wide = dict(width=1440, state="error")
+    focus = dict(width=390, state="focus")
+    ok = dict(**narrow, outcome="ok", observation="Visible")
+    issue = dict(ok, outcome="issue", observation="Overlap")
+    decisions = [
+        dict(entry, previews=[dict(issue, **wide), dict(issue, **wide), ok]),
+        dict(entry, previous_previews=[ok], previews=[issue, ok]),
+        dict(entry, previous_previews=[ok, issue]),
+        dict(entry, previous_previews=[ok], previews=[dict(ok, width=391)]),
+        dict(entry, preview_check="Checked manually"),
+    ]
+    args = dict(task="landing", decisions=decisions, preview_targets=[focus, narrow, narrow])
+    tool = "review_design_decisions"
+    result = data(http, tool, **args)
+    assert result["preview_plan"] == [
+        dict(**narrow, possible_regression=[2], recheck_prior_issue=[3], recheck=[4], check=[5]),
+        dict(**wide, issue=[1]),
+        dict(**focus, check=[1, 2, 3, 4, 5]),
+    ]
+    assert "preview_plan" not in data(http, tool, project="absent", **args)
+    assert data(http, tool, task="landing", decisions=[entry])["preview_plan"] == []
+    clean = dict(entry, previous_previews=[issue], previews=[ok])
+    assert data(http, tool, task="landing", decisions=[clean])["preview_plan"] == []

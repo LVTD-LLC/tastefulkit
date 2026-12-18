@@ -388,7 +388,8 @@ def review_design_decisions(
     Report actual previews per choice with matching width, state, outcome (ok/issue) and
     observation. Unchecked targets and reported issues are separate. No image analysis.
     To compare iterations, copy the same choice's earlier previews into previous_previews.
-    Check preview_changes for regressions and missing retests. Never infer a fix from a status.
+    Follow preview_plan by exact width and state. Check each listed decision separately.
+    Compare preview_changes before claiming a fix. An empty plan is not a pass.
     For project work pass the exact project and brief_version from get_design_context.
     Revisit flagged changes with the owner; a pin does not imply approval of every trait.
     For inspected, versioned project_pin choices, show owner_review questions privately
