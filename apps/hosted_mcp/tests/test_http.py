@@ -1266,6 +1266,41 @@ def test_preview_coverage(http, design):
         ]
 
 
+def test_reference_inspection_is_per_choice_and_version(http, design):
+    tool = "review_design_decisions"
+    entry = dict(design_id=str(design.pk), basis="style", choice="FAQ", reason="Spacing")
+    full = dict(entry, reference_inspection="full_screenshot")
+    version = data(http, "get_design", design_id=str(design.pk))["reference_version"]
+    current = dict(full, reference_version=version)
+    choices = [
+        dict(entry, reference_version=version, reference_inspection="thumbnail"),
+        current,
+        full,
+        dict(entry, reference_inspection="metadata", reference_version=version),
+        dict(entry, reference_version=version, preview_check="Tested mobile"),
+    ]
+
+    def review():
+        return data(http, tool, task="pricing", decisions=choices)
+
+    receipt = review()
+    assert receipt["needs_reference_inspection"] == [1, 3, 4, 5]
+    assert receipt["decisions"][1]["reference_inspection"] == "full_screenshot"
+    assert receipt["unversioned_citations"] == [3]
+    assert not receipt["needs_citation_review"]
+    assert "needs_reference_inspection" not in data(
+        http, tool, task="pricing", decisions=choices, project="absent"
+    )
+    invalid = dict(entry, reference_inspection="https://invalid.example/")
+    assert call(http, tool, task="pricing", decisions=[invalid])["isError"]
+    design.screenshot = "new/screenshot.jpg"
+    design.save(update_fields=["screenshot"])
+    assert review()["needs_reference_inspection"] == [1, 2, 3, 4, 5]
+    design.published = False
+    design.save(update_fields=["published"])
+    assert not review()["needs_reference_inspection"]
+
+
 def test_citation_detects_replaced_reference(http, design):
     tool = "review_design_decisions"
     entry = dict(design_id=str(design.pk), basis="style", choice="CTA", reason="Emphasis")

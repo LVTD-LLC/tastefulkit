@@ -282,6 +282,7 @@ class Decision(BaseModel):
 
     design_id: UUID
     reference_version: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    reference_inspection: Literal["metadata", "thumbnail", "full_screenshot"] | None = None
     basis: Literal["task", "style", "project_pin", "screen"]
     screen: ScreenCitation | None = None
     choice: Annotated[str, Field(min_length=1, max_length=240)]
@@ -315,6 +316,9 @@ def review_design_decisions(
     For basis=screen pass screen with state from search_product_screens. For flow steps
     also include flow_id and position inside screen. Only step-local keywords count.
     Include reference_version from the get_design response you inspected for each ID.
+    Report reference_inspection per choice: metadata, thumbnail or full_screenshot.
+    For details below the fold inspect get_design's screenshot_url, not just the thumbnail.
+    Never submit signed URLs. Only report full_screenshot if you inspected the relevant area.
     Reinspect changed references; unversioned citations cannot detect replacements.
     Set preview_targets (CSS width and state) for the implementation, not the references.
     Report actual previews per choice with matching width, state, outcome (ok/issue) and
