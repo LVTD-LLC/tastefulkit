@@ -909,3 +909,49 @@ def test_query_match_basis_on_state_and_later_pages(user):
     assert first["total"] == 25
     assert {x["match_basis"] for x in first["items"]} == {"task_metadata"}
     assert [x["match_basis"] for x in second["items"]] == ["description"]
+
+
+@pytest.mark.parametrize(
+    ("query", "tag", "contrary"),
+    [
+        ("hero with two CTAs", "dual-cta", "single CTA"),
+        ("show me examples of heroes with two CTAs", "dual-cta", "single CTA"),
+        ("hero with 2 calls to action", "two-ctas", "one CTA"),
+        ("hero with dual CTA", "2-calls-to-action", "single CTA"),
+        ("hero with one CTA", "single-cta", "two CTAs"),
+        ("hero with 1 call to action", "one-cta", "dual CTA"),
+    ],
+)
+def test_cta_count_requires_one_affirmative_phrase(user, query, tag, contrary):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
+
+    good = reference(user, "hero", "Download hero")
+    ambiguous = reference(user, "hero", f"Download hero with {contrary}")
+    negated = reference(user, "hero", "Hero without a CTA")
+    negated.description = "Alternative with CTA"
+    negated.save()
+    unrelated = reference(user, "hero", "One product, two columns, blue CTA")
+    unrelated.description = query
+    unrelated.save()
+    label = Tag.objects.create(name=tag)
+    for item in (good, ambiguous, negated):
+        item.tags.add(label)
+    reference(user, "cta", query)
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([good], "text")
+        assert search_sections(query, "", 1)["total"] == 1
+        assert task_matches([ambiguous, negated, unrelated, good], query) == [good]
+        assert [x["id"] for x in design_context(user, query, "", "any", 3)["references"]] == [
+            str(good.pk)
+        ]
+        general = search_designs("hero with CTA")[0]
+        assert good in general and negated not in general
+        embed.assert_not_called()
+
+
+def test_no_cta_count_from_negated_phrase(user):
+    reference(user, "hero", "Hero without a dual CTA")
+    reference(user, "hero", "Hero with no single call to action")
+    assert search_designs("dual CTA hero")[0] == []
+    assert search_designs("single CTA hero")[0] == []

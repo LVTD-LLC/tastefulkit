@@ -575,6 +575,11 @@ returned ID with `get_design` to inspect the capture. These are individual
 references, not evidence that a complete journey exists. [Browse sections](/flows/?view=sections)
 or share a flow using its returned URL and append `#step-2` for the second screen.
 
+Try `hero with two CTAs` or `hero with 2 calls to action` to find dual-CTA
+heroes. For one action, use `hero with a single CTA`. Counts need an
+explicit title or tag. Use `hero with CTA` to browse without a count.
+Inspect the image before claiming that one action is more prominent.
+
 Try `desktop navbar` for navigation captures, not footers tagged “navigation”.
 Use `sign in with password` for password entry. A recovery link alone
 doesn’t qualify. For passwordless entry, try `sign in without a password`.

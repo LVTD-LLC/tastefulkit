@@ -39,7 +39,9 @@ ALIASES = (
     (r"multi factor authentication", "mfa"),
     (r"one time password", "otp"),
     (r"phone (?:number )?verification", "verify phone"),
-    (r"(?:call to action|cta)(?: sections?)?", "cta"),
+    (r"(?:calls? to action|ctas?)(?: sections?)?", "cta"),
+    (r"(?:dual|two|2) cta", "dual_cta"),
+    (r"(?:single|one|1) cta", "single_cta"),
     (r"(?:create (?:an? )?|new )(workspace|project)", r"new \1"),
     (r"(?:generate|create|new) (?:an? )?access token", "new access token"),
     (r"remove (?:a )?team member", "remove member"),
@@ -50,7 +52,7 @@ ALIASES = (
     (r"(?:two factor|2fa) authentication", "2fa"),
     (r"email (?:address )?verification|verify (?:your )?email address", "verify email"),
     (r"navbar|nav bar|navigation bar", "navigation"),
-    (r"hero sections?", "hero"),
+    (r"hero sections?|heroes", "hero"),
     (r"empty dashboards?", "emptystate dashboard"),
     (r"(?:request|send) (?:a )?password reset link", "request password reset link"),
     (r"add (?:a )?team member", "add member"),
@@ -249,10 +251,12 @@ BLOCKED_ACTION = re.compile(
 NEGATED = re.compile(
     r"\b(?:(?:has |have |is |was |could |can |did )?not|no|without|cannot|unable to|"
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
-    r"(google|github|apple|microsoft|okta|sso|email|phone|passkey|username|annual|monthly|toggle|sent|expired|failed|declined|empty|errors?|"
+    r"(cta|dual_cta|single_cta|google|github|apple|microsoft|okta|sso|email|phone|passkey|"
+    r"username|annual|monthly|toggle|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
     r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
+CTA_COUNTS = {"single_cta", "dual_cta"}
 OPPOSITES = {"unpaid": "paid", "unverified": "verified"}
 
 
@@ -264,6 +268,8 @@ def exclusions(terms):
     }
     if excluded & {"success", "successful"}:
         excluded.update({"success", "successful"})
+    if "cta" in excluded or CTA_COUNTS <= terms:
+        excluded.update(CTA_COUNTS)
     return excluded
 
 
@@ -283,7 +289,10 @@ def normalized_tokens(normalized):
         normalized,
     )
     normalized = NEGATED.sub(lambda m: "not_" + VARIANTS.get(m[1], m[1]), normalized)
-    return set(normalized.split())
+    terms = set(normalized.split())
+    if terms & CTA_COUNTS:
+        terms.add("cta")
+    return terms
 
 
 REQUEST_START = re.compile(
@@ -443,6 +452,13 @@ PASSWORD_SUPPORT = re.compile(
 )
 
 
+def supports_cta_count(modifiers, fields):
+    """Keep count evidence local to a CTA phrase, not unrelated numbers or prose."""
+    if "cta" in modifiers and "not_cta" in fields:
+        return False
+    return (modifiers & CTA_COUNTS) <= fields
+
+
 def supports_auth_task(task, design, captured):
     """Recovery links and incidental prose do not demonstrate credential entry."""
     if not task & {"signin", "signup"}:
@@ -531,7 +547,9 @@ class Intent:
             return 0
         fields = labels(design)
         required = self.markers | required_state_terms(modifiers)
-        supported = required <= fields | workflow_terms(fields)
+        supported = required <= fields | workflow_terms(fields) and supports_cta_count(
+            modifiers, fields
+        )
         if not supported or not supports_auth_task(self.markers | modifiers, design, fields):
             return 0
         fields.update(tokens(design.industry))
