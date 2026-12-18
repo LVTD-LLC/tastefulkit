@@ -53,6 +53,9 @@ ALIASES = (
     (r"(?:two factor|2fa) authentication", "2fa"),
     (r"email (?:address )?verification|verify (?:your )?email address", "verify email"),
     (r"navbar|nav bar|navigation bar", "navigation"),
+    (r"footers", "footer"),
+    (r"illustrations", "illustration"),
+    (r"social (?:media )?links", "social_links"),
     (r"hero sections?|heroes", "hero"),
     (r"empty dashboards?", "emptystate dashboard"),
     (r"(?:request|send) (?:a )?password reset link", "request password reset link"),
@@ -274,7 +277,7 @@ NEGATED = re.compile(
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
     r"([2-6]_(?:tier|plan)|cta|dual_cta|single_cta|google|github|apple|microsoft|okta|"
     r"sso|email|phone|passkey|"
-    r"username|annual|monthly|toggle|faq|sent|expired|failed|declined|empty|errors?|"
+    r"illustration|social_links|username|annual|monthly|toggle|faq|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
     r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
@@ -361,7 +364,7 @@ VISUAL_PREFIX = (
 ENTRY_SUBJECT = r"(?:sign ?in|log ?in|sign ?up|registration)"
 VISUAL_SUBJECT = (
     rf"(?:(?:(?:{PROVIDER}) )?{ENTRY_SUBJECT}"
-    r"|landing pages?|pricing|hero(?:es)?|dashboards?"
+    r"|landing pages?|pricing|hero(?:es)?|footers?|dashboards?"
     r"|(?:[2-6]|two|three|four|five|six) (?:tier|plan) pricing)"
 )
 REQUEST_START = re.compile(
@@ -415,6 +418,8 @@ def task_terms(query):
     core = request_subject(text)
     core = SHARED_ENTRY.sub(r"auth_entry \1", core)
     core = PROVIDER_AUTH.sub(r"auth_entry \1", core)
+    if "pricing" in core.split():
+        core = re.sub(r"\b(annual|yearly|monthly) billing option\b", r"\1 billing", core)
     # A theme tag alone cannot prove there is a theme picker.
     # A billing switch on a dark pricing page is not a theme switch.
     # Mask just that phrase for this guard, not for evidence matching.
@@ -492,6 +497,10 @@ def label_terms(title, kind, tags, state=""):
         unit = count.split("_")[1]
         result.update({unit, unit + "s"})
     direct = {t for t in result if VARIANTS.get(t, t) not in excluded}
+    # Preserve individual keywords, but never assemble the phrase from
+    # unrelated tags such as social-proof and legal-links.
+    if "social_links" in direct:
+        direct.update({"social", "links"})
     if kind == Kind.AUTH_FORM and direct & {"signin", "signup"}:
         direct.add("auth_entry")
     return direct
@@ -546,6 +555,8 @@ STRICT_TERMS = {
         "success",
         "error",
     },
+    Kind.HERO: {"illustration"},
+    Kind.FOOTER: {"social_links"},
     Kind.PRICING: PRICING_COUNTS | {"billing", "toggle", "faq", "monthly", "annual"},
 }
 

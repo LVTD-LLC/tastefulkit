@@ -1254,3 +1254,71 @@ def test_pricing_theme_and_billing_control_are_independent(user, theme, other):
             good not in search_designs(f"{theme} mode pricing with billing toggle and {extra}")[0]
         )
     assert good not in search_designs(f"{theme} mode pricing without a billing toggle")[0]
+
+
+@pytest.mark.parametrize(
+    ("kind", "query", "label", "negative", "other"),
+    [
+        (
+            "hero",
+            "Find a hero section with illustrations",
+            "illustration",
+            "Hero without illustrations",
+            "Plain headline",
+        ),
+        (
+            "footer",
+            "Show footers with social media links",
+            "social-links",
+            "No social media links",
+            "Social proof and legal links",
+        ),
+        (
+            "pricing_page",
+            "pricing with an annual billing option",
+            "annual-billing",
+            "No annual billing",
+            "Monthly billing",
+        ),
+        (
+            "pricing_page",
+            "pricing with a monthly billing option",
+            "monthly-billing",
+            "Without monthly billing",
+            "Annual billing",
+        ),
+    ],
+)
+def test_feature_phrases_need_direct_evidence(user, kind, query, label, negative, other):
+    from apps.catalogue.flows import search_sections
+    from apps.catalogue.retrieval import task_matches
+
+    target = reference(user, kind, "Sample")
+    conflict = reference(user, kind, negative)
+    tag = Tag.objects.create(name=label)
+    target.tags.add(tag)
+    conflict.tags.add(tag)
+    unsupported = reference(user, kind, other)
+    unsupported.description = label
+    unsupported.save()
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([target], "text")
+        assert task_matches([target, unsupported, conflict], query) == [target]
+        refs = design_context(user, query, "", "any", 3)["references"]
+        assert [ref["id"] for ref in refs] == [str(target.pk)]
+        if kind != "pricing_page":
+            assert search_sections(query, "", 1)["total"] == 1
+        embed.assert_not_called()
+
+
+def test_feature_shorthand_preserves_unrelated_constraints(user):
+    from apps.catalogue.retrieval import task_matches, task_terms
+
+    footer = reference(user, "footer", "Social media links")
+    assert task_matches([footer], "footer social links") == [footer]
+    assert task_matches([footer], "footer with links") == [footer]
+    assert not task_matches([footer], "footer without social links")
+    assert not task_matches([footer], "footer with social media icons")
+    assert "option" in task_terms("change annual billing option")
+    assert "option" in task_terms("pricing with a custom option")
+    assert task_terms("pricing yearly billing option") == task_terms("pricing annual billing")
