@@ -10,7 +10,17 @@ from django.urls import reverse
 from apps.catalogue.arena import eligible_designs
 from apps.catalogue.context import preview
 from apps.catalogue.models import Design, ProductFlow
-from apps.catalogue.retrieval import FILLER, VIEWPORTS, diverse, labels, matches_viewport, tokens
+from apps.catalogue.retrieval import (
+    FILLER,
+    VARIANTS,
+    VIEWPORTS,
+    WORKFLOWS,
+    diverse,
+    exclusions,
+    labels,
+    matches_viewport,
+    tokens,
+)
 
 
 def published_flows(platform="", flow_id=None, *, containing=None):
@@ -72,10 +82,24 @@ def flow_detail(flow_id):
 
 
 def screen_terms(terms):
-    """Keep general names literal; normalize only the paired mapping action."""
-    if terms & {"map", "mapping"} and terms & {"column", "columns"}:
-        return (terms - {"map", "columns"}) | {"mapping", "column"}
-    return terms
+    """Normalize variants only inside complete tasks, never isolated names like Map."""
+    normalized = {VARIANTS.get(word, word) for word in terms}
+    markers = task_markers(normalized)
+    return markers | {word for word in terms if VARIANTS.get(word, word) not in markers}
+
+
+def task_markers(normalized):
+    return set().union(
+        *(group for groups in WORKFLOWS.values() for group in groups if group <= normalized)
+    )
+
+
+def screen_evidence(terms, query):
+    # A tag or step action must not restore a state explicitly negated in another field.
+    excluded = exclusions(terms)
+    direct = {word for word in terms if VARIANTS.get(word, word) not in excluded}
+    shared = query & {VARIANTS.get(word, word) for word in direct}
+    return direct | task_markers(shared)
 
 
 def matches(query, platform, state, screens, *, flow_id=None):
@@ -83,7 +107,7 @@ def matches(query, platform, state, screens, *, flow_id=None):
     keywords = terms - VIEWPORTS
     for flow, designs in published_flows(platform, flow_id=flow_id):
         site = tokens(flow.site.name)
-        journey = screen_terms(tokens(f"{flow.title} {flow.objective}"))
+        journey = screen_evidence(tokens(flow.title) | tokens(flow.objective), keywords)
         best, best_score = None, -1
         for i, step in enumerate(flow.steps, 1):
             if state and step["state"] != state:
@@ -95,7 +119,7 @@ def matches(query, platform, state, screens, *, flow_id=None):
             local |= (
                 tokens(step["action"]) | tokens(step["state"]) | tokens(f"{step['state']} state")
             )
-            evidence = site | screen_terms(local)
+            evidence = site | screen_evidence(local, keywords)
             if screens:
                 # A journey objective is not proof every step shows that task.
                 if keywords <= evidence:
@@ -141,8 +165,10 @@ def standalone(query, platform, state, included, *, design_id=None):
         receipt = design.receipt
         if (design.viewport_width >= 768) != (receipt.platform == "desktop_web"):
             continue
-        metadata = tokens(f"{design.site.name} {design.kind} {receipt.state}")
-        evidence = screen_terms(metadata | labels(design) | tokens(f"{receipt.state} state"))
+        metadata = tokens(design.kind) | tokens(receipt.state)
+        evidence = tokens(design.site.name) | screen_evidence(
+            metadata | labels(design) | tokens(f"{receipt.state} state"), terms
+        )
         if matches_viewport(terms, design) and terms - VIEWPORTS <= evidence:
             yield design
 
