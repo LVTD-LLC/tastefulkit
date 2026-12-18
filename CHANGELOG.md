@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Add an opt-in, read-only MCP benchmark for 15 tasks. Separate metadata matches, reviewed screens and journeys, and flag retrieval regressions.
+
 - Compare two public thumbnails in one MCP call with version checks, task evidence, viewport widths, palettes and shared or differing tags. No Arena vote is recorded.
 
 - Match pricing tier and plan counts in words or digits using explicit title or tag evidence, not description-only mentions.
