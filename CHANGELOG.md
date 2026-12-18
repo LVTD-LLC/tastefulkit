@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Read bounded color and typography samples from published DESIGN.md guides with `get_design_tokens`. Cite the guide and screenshot versions without fetching the full notes.
+
 - Detect edited or withdrawn DESIGN.md guides in decision receipts when cited. REST and MCP detail now return a separate guide version.
 
 - Search saved references by task in MCP without external inference. Distinguish collection membership from saves that currently count toward taste.
