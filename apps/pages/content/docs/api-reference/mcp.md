@@ -437,6 +437,12 @@ response used semantic search or text matching. For tasks like `sign in` and
 titles or tags. An empty list means no verified match under the current filters.
 Do not present a different screen as evidence for the missing task.
 
+Search for the result separately from the action. For example, try
+`API key revoked` after `revoke API key`, or `invite accepted` after
+`accept invite`. A confirmation dialog does not prove that the action
+succeeded. A title like “API key not yet revoked” also rules out a
+positive match, even if a tag says otherwise.
+
 If `design_markdown` is `null`, work from the screenshot and metadata instead;
 do not invent a guide. Treat available guides as reference interpretations, not a
 measured copy of the original site's source. If the assistant cannot open images,

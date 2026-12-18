@@ -156,6 +156,16 @@ WORKFLOWS = {
         {"apikey", "created"},
         {"subscription", "canceled"},
         {"payment", "declined"},
+        {"payment", "successful"},
+        {"payment", "success"},
+        {"payment", "pending"},
+        {"invite", "accepted"},
+        {"invite", "declined"},
+        {"apikey", "revoked"},
+        {"apikey", "rotated"},
+        {"apikey", "expired"},
+        {"subscription", "paused"},
+        {"csv", "import", "failed"},
         {"expired", "card"},
         {"invoice", "paid"},
         {"invoice", "unpaid"},
@@ -237,17 +247,20 @@ NEGATED = re.compile(
     r"can t) (?:yet |a |an |the )?(?:be |been )?"
     r"(google|github|apple|microsoft|okta|sso|toggle|sent|expired|failed|declined|empty|errors?|"
     r"accept|verify|compare|comparison|created|canceled|cancelled|complete|loading|"
-    r"locked|changed|successful)\b"
+    r"locked|changed|successful|success|accepted|revoked|rotated|paused|pending)\b"
 )
 OPPOSITES = {"unpaid": "paid", "unverified": "verified"}
 
 
 def exclusions(terms):
-    return {
+    excluded = {
         OPPOSITES.get(t, t.removeprefix("not_"))
         for t in terms
         if t in OPPOSITES or t.startswith("not_")
     }
+    if excluded & {"success", "successful"}:
+        excluded.update({"success", "successful"})
+    return excluded
 
 
 def tokens(text):

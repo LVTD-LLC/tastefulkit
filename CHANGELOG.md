@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Require direct evidence for payment, invitation, API key, subscription and CSV import outcomes. Reject negated results even when a tag or description claims the opposite.
+
 - Match explicit state requests against reviewed captures in design and section search, private context and task citations. Keep style pins separate.
 
 - Group preview issues, missing retests and unchecked targets by inspected project pin for private owner review.
