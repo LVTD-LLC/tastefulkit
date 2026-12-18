@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Group preview issues, missing retests and unchecked targets by inspected project pin for private owner review.
+
 - Compare reported preview outcomes across iterations in private decision receipts. Surface missing retests without storing history or counting old checks as current.
 
 - Require reviewed state evidence for explicit state phrases in product screen search and step citations, even when actions mention a different state.
