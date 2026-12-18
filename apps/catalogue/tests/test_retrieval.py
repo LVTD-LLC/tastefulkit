@@ -955,3 +955,43 @@ def test_no_cta_count_from_negated_phrase(user):
     reference(user, "hero", "Hero with no single call to action")
     assert search_designs("dual CTA hero")[0] == []
     assert search_designs("single CTA hero")[0] == []
+
+
+@pytest.mark.parametrize(
+    ("query", "label", "other"),
+    [
+        ("3 tier pricing", "three-tiers", "three plans"),
+        ("pricing with 3 tiers", "three-tier", "three cards"),
+        ("Show me 3 pricing tiers examples", "3 tiers", "three columns"),
+        ("three tier pricing", "3-pricing-tiers", "three years"),
+        ("pricing with four plans", "4-plan", "four tiers"),
+        ("two pricing plans", "two-plans", "two tiers"),
+        ("5 plan pricing", "five plans", "five cards"),
+    ],
+)
+def test_pricing_count_requires_adjacent_metadata(user, query, label, other):
+    from apps.catalogue.retrieval import task_matches
+
+    good = reference(user, "pricing_page", "Subscription pricing")
+    conflict = reference(user, "pricing_page", "Six-tier pricing")
+    negated = reference(user, "pricing_page", f"Pricing without {label}")
+    unrelated = reference(user, "pricing_page", f"Annual tiers and plans with {other}")
+    unrelated.description = query
+    unrelated.save()
+    tag = Tag.objects.create(name=label)
+    for item in (good, conflict, negated):
+        item.tags.add(tag)
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([good], "text")
+        assert task_matches([conflict, negated, unrelated, good], query) == [good]
+        assert [x["id"] for x in design_context(user, query, "", "any", 3)["references"]] == [
+            str(good.pk)
+        ]
+        embed.assert_not_called()
+
+
+def test_plan_price_and_result_limit_are_not_plan_counts(user):
+    price = reference(user, "pricing_page", "Get the $3 plan")
+    three = reference(user, "pricing_page", "Three-plan pricing")
+    assert search_designs("3 plan pricing")[0] == [three]
+    assert set(search_designs("show me 3 pricing examples")[0]) == {price, three}

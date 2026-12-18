@@ -575,6 +575,11 @@ returned ID with `get_design` to inspect the capture. These are individual
 references, not evidence that a complete journey exists. [Browse sections](/flows/?view=sections)
 or share a flow using its returned URL and append `#step-2` for the second screen.
 
+Try `3 tier pricing`, `three pricing tiers` or `pricing with 3 tiers`. For
+counts from two through six, look for a matching phrase in a title or tag.
+Use `pricing with 3 plans` for plans instead. A count of tiers does not
+establish how many cards appear side by side. Inspect the screenshot first.
+
 Try `hero with two CTAs` or `hero with 2 calls to action` to find dual-CTA
 heroes. For one action, use `hero with a single CTA`. Counts need an
 explicit title or tag. Use `hero with CTA` to browse without a count.
