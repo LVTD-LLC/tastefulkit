@@ -310,3 +310,46 @@ def test_screen_terms_preserve_names_outside_column_mapping():
     assert screen_terms(tokens("Map columns")) == screen_terms(tokens("Column mapping"))
     assert screen_terms(tokens("Map")) == {"map"}
     assert screen_terms(tokens("two columns")) == {"two", "columns"}
+
+
+@pytest.mark.parametrize(
+    ("query", "kind", "title", "wrong"),
+    [
+        ("invoice paid", "dashboard", "Paid invoice", "Invoice has not been paid"),
+        ("unpaid invoice", "dashboard", "Invoice hasn't been paid", "Paid invoice"),
+        ("invite sent", "dashboard", "Invitation sent", "Invite not sent"),
+        ("invite not sent", "dashboard", "Invitation was not sent", "Invite sent"),
+        ("invite expired", "dashboard", "Invitation expired", "Invite hasn't expired"),
+        ("API key creation", "dashboard", "New API key", "Unable to generate an API key"),
+        ("payment failed", "dashboard", "Failed payment", "Payment has not failed"),
+        ("loading table", "dashboard", "Loading table", "Table finished loading"),
+        ("empty table", "dashboard", "Empty table", "Table is not empty"),
+        (
+            "CSV validation errors",
+            "dashboard",
+            "CSV validation errors",
+            "CSV validation with no errors",
+        ),
+        ("no results", "dashboard", "No results", "Results"),
+        ("magic link sent", "auth_form", "Magic link sent", "Magic link could not be sent"),
+        ("email verified", "auth_form", "Email verified", "Email has not been verified"),
+        ("verify email", "auth_form", "Verify email", "Cannot verify email"),
+        ("sign in with Google", "auth_form", "Google login", "Sign in without Google"),
+        ("login without Google", "auth_form", "Sign in without Google", "Google login"),
+        ("compare plans", "pricing_page", "Compare plans", "No plan comparison available"),
+        ("pricing toggle", "pricing_page", "Pricing toggle", "Pricing without a toggle"),
+    ],
+)
+def test_explicit_negation_needs_local_evidence(user, query, kind, title, wrong):
+    correct = reference(user, kind, title)
+    decoy = reference(user, kind, wrong)
+    decoy.description = title
+    decoy.save()
+    if query in {"invoice paid", "invite sent", "sign in with Google", "pricing toggle"}:
+        decoy.tags.add(Tag.objects.create(name=query))
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([correct], "text")
+        assert [r["id"] for r in design_context(user, query, "", "any", 3)["references"]] == [
+            str(correct.pk)
+        ]
+        embed.assert_not_called()

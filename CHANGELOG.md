@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- Screen search and agent context now distinguish explicit negatives like “invite not sent” from “invite sent”, even when a tag suggests otherwise.
 - Image-capable MCP clients can shortlist public visual references with an inline JPEG thumbnail via get_design_preview.
 - Review the guidance, selected notes and whole-image colors agents can read for one project. Clear sharing without deleting your notes or screenshots.
 - Compare two private screenshots from the same project, including saved regions and their approximate colors, without sharing the comparison.

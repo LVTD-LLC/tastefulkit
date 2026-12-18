@@ -33,6 +33,8 @@ Search for `CTA section` or `call to action` to see individual calls to action.
 For account access, try `magic link`, `single sign-on` or `one-time password`.
 Use `enter verification code` and `resend code` for different steps.
 
+Search treats `invite not sent` and `invite sent` as different states. A search for `sign in without Google` needs an explicit label like “without Google”. A missing tag alone does not count. This works for common short phrases, not arbitrary exclusions.
+
 Try `forgot password`, `password reset` or `2FA` in auth forms. Search for
 `mobile navigation` in navigation or `minimalist hero` in heroes.
 
