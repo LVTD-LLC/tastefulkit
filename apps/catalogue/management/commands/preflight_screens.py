@@ -17,9 +17,19 @@ from apps.catalogue.schemas import ScreenIn
 from apps.catalogue.sites import site_origin
 
 
-def pixel_digest(shot):
+def has_embedded_metadata(image):
+    # PNG text can follow the image data. Load before consulting Pillow's text map.
+    image.load()
+    return bool(
+        getattr(image, "text", None)
+        or {"exif", "xmp", "comment", "photoshop", "iptc"} & image.info.keys()
+    )
+
+
+def inspect_screen(shot):
     """Compare decoded screens locally, not the byte-sensitive API retry identity."""
     with Image.open(BytesIO(shot)) as image:
+        flagged = has_embedded_metadata(image)
         ImageOps.exif_transpose(image, in_place=True)
         digest = hashlib.sha256(f"{image.width}x{image.height}:".encode())
         # Bound conversion buffers even for tall pages and very wide section crops.
@@ -27,7 +37,7 @@ def pixel_digest(shot):
             for left in range(0, image.width, 512):
                 box = (left, top, min(left + 512, image.width), min(top + 512, image.height))
                 digest.update(image.crop(box).convert("RGBA").tobytes())
-        return digest.digest()
+        return digest.digest(), flagged
 
 
 def check_bundle(folder, position):
@@ -55,8 +65,12 @@ def check_bundle(folder, position):
                 asset("screen.png"),
                 viewport_width=None if payload.selector else payload.viewport_width,
             )
-            pixels = pixel_digest(shot)
+            pixels, flagged = inspect_screen(shot)
             thumb, _ = read_image(asset("thumb.png"), thumbnail=True)
+            with Image.open(BytesIO(thumb)) as image:
+                metadata = (
+                    "screen.png" if flagged else "thumb.png" if has_embedded_metadata(image) else ""
+                )
             stage = "motion.mp4 or motion_notes"
             video = folder / "motion.mp4"
             clip, _ = prepare_motion(
@@ -74,7 +88,12 @@ def check_bundle(folder, position):
         raise CommandError(f"Screen {position}: invalid {stage}.") from None
     except (OSError, ValueError, RecursionError, OverflowError):
         raise CommandError(f"Screen {position}: check {stage}.") from None
-    return (origin, payload.capture.platform, payload.capture.rights_basis), receipt, pixels
+    return (
+        (origin, payload.capture.platform, payload.capture.rights_basis),
+        receipt,
+        pixels,
+        metadata,
+    )
 
 
 class Command(BaseCommand):
@@ -91,7 +110,7 @@ class Command(BaseCommand):
         scope = None
         keys, images, digests = set(), set(), []
         for position, folder in enumerate(folders, 1):
-            current, receipt, pixels = check_bundle(Path(folder), position)
+            current, receipt, pixels, metadata = check_bundle(Path(folder), position)
             if scope is not None and current != scope:
                 raise CommandError(f"Screen {position}: inconsistent site, platform or rights.")
             scope = current
@@ -99,6 +118,8 @@ class Command(BaseCommand):
                 raise CommandError(f"Screen {position}: repeated capture key.")
             if pixels in images:
                 raise CommandError(f"Screen {position}: repeated screenshot.")
+            if metadata:
+                raise CommandError(f"Screen {position}: remove embedded metadata from {metadata}.")
             keys.add(receipt["key"])
             images.add(pixels)
             digests.append(receipt["digest"])

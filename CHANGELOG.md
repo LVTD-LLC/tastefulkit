@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Offline screen preflight flags embedded image metadata before upload without printing its contents or modifying files.
+
 - Decision receipts flag references without a reported full screenshot inspection for the current version, separately from implementation preview gaps.
 
 - Offline screen preflight now catches repeated pixels even when files differ in compression, color mode or metadata. Retry digests stay unchanged.
