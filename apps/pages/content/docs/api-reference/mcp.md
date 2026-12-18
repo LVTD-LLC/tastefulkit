@@ -334,6 +334,10 @@ Reading tokens alone counts as `metadata`, not image inspection.
 
 ### Check what the reference actually shows
 
+Try `search_designs(q="dark mode pricing with billing toggle")` for a dark
+pricing page with a billing control. This does not imply a theme picker.
+“Pricing with frequently asked questions” also matches a pricing FAQ label.
+
 Try `search_designs(q="yearly pricing")` for annual plans. To find a control
 instead, use `pricing with billing switch` or `billing toggle pricing`.
 If `monthly vs annual pricing` has no matches, follow `adjacent_search.q`

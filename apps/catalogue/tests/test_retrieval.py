@@ -881,6 +881,10 @@ def test_entry_method_requires_capture_evidence(user, query, positive, negative)
     ("query", "tag", "contradiction"),
     [
         ("yearly pricing", "annual-billing", "No yearly billing"),
+        ("pricing with frequently asked questions", "faq", "No FAQ"),
+        ("FAQ section on pricing page", "frequently-asked-questions", "No FAQ section"),
+        ("pricing with a FAQ section", "faq", "Without frequently asked questions"),
+        ("pricing FAQs", "faq", "No FAQs"),
         ("annual pricing", "yearly-billing", "Without annual billing"),
         ("pricing with billing switch", "billing-toggle", "No billing switch"),
         ("billing toggle pricing", "billing-switch", "Without a billing toggle"),
@@ -1219,3 +1223,34 @@ def test_discovery_prompt_matches_only_direct_toggle_evidence(user):
         refs = design_context(user, query, "", "any", 3)["references"]
         assert [ref["id"] for ref in refs] == [str(target.pk)]
         embed.assert_not_called()
+
+
+@pytest.mark.parametrize(("theme", "other"), [("light", "dark"), ("dark", "light")])
+def test_pricing_theme_and_billing_control_are_independent(user, theme, other):
+    from apps.catalogue.retrieval import task_matches
+
+    good = reference(user, "pricing_page", "Plans")
+    plain = reference(user, "pricing_page", "Plans")
+    opposite = reference(user, "pricing_page", "Plans")
+    mixed = reference(user, "pricing_page", "Plans")
+    toggle = Tag.objects.create(name="billing-toggle")
+    wanted = Tag.objects.create(name=theme)
+    wrong = Tag.objects.create(name=other)
+    good.tags.add(wanted, toggle)
+    plain.tags.add(wanted)
+    opposite.tags.add(wrong, toggle)
+    mixed.tags.add(wanted, wrong, toggle)
+    for query in (
+        f"{theme} mode pricing with billing toggle",
+        f"{theme} theme pricing with billing switch",
+    ):
+        assert search_designs(query) == ([good], "text")
+        assert task_matches([plain, opposite, mixed, good], query) == [good]
+        assert [ref["id"] for ref in design_context(user, query, "", "any", 3)["references"]] == [
+            str(good.pk)
+        ]
+    for extra in ("theme switch", "mode toggle", "theme picker", "switch theme"):
+        assert (
+            good not in search_designs(f"{theme} mode pricing with billing toggle and {extra}")[0]
+        )
+    assert good not in search_designs(f"{theme} mode pricing without a billing toggle")[0]
