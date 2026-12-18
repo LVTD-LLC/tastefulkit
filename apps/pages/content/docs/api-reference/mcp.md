@@ -469,7 +469,9 @@ titles or tags. An empty list means no verified match under the current filters.
 Do not present a different screen as evidence for the missing task.
 
 For recognized screen tasks, “show me sign in examples” and “examples of
-sign in screens” use the same evidence as `sign in`. Details still count:
+sign in screens” use the same evidence as `sign in`. “Give me 3 examples of
+sign in forms” searches for sign-in forms, not the number 3. Counts in the
+request do not set the result limit. Details still count:
 “show me mobile sign in with Google examples” requires both a mobile screen
 and Google sign-in evidence. Use short keywords for other searches.
 

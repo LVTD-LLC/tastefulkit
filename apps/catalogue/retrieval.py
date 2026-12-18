@@ -283,19 +283,39 @@ def normalized_tokens(normalized):
 
 
 REQUEST_START = re.compile(
-    r"^(?:please )?(?:show me |i need |redesign my |find (?=.+ (?:examples|references)$)|"
-    r"(?:show |find )?(?:examples|references|inspiration|screens) (?:of|for) )"
+    r"^(?:(?:can|could|would) you )?(?:please )?"
+    r"(?:(?:show|give|find) me (?:some )?|i need |i want to design |i am designing |"
+    r"redesign my |find (?=.+ (?:examples|references|designs?)$))"
+)
+EXAMPLES_OF = re.compile(
+    r"^(?:please )?(?:show |find )?(?:[1-9][0-9]? )?"
+    r"(?:examples|references|inspiration|screens) (?:of|for) "
+)
+# Only interpret a leading number as a result count before known screen
+# phrases. Keep numeric constraints such as "3 tier pricing" and "6 digit code".
+EXAMPLE_COUNT = re.compile(
+    r"^[1-9][0-9]? (?=(?:(?:warm|minimal|mobile|desktop) )*"
+    r"(?:sign in|sign up|landing page|pricing(?: page)?|dashboard) (?:examples|references)$)"
 )
 REQUEST_END = re.compile(r" (?:examples|references|inspiration)$")
+
+
+def request_subject(text):
+    core = REQUEST_START.sub("", text)
+    if core != text:
+        core = EXAMPLE_COUNT.sub("", core)
+    core = EXAMPLES_OF.sub("", core)
+    subject = REQUEST_END.sub("", core)
+    if subject != text:
+        subject = subject.removesuffix(" screens")
+        subject = re.sub(r"\b(sign in|sign up) forms$", r"\1", subject)
+    return re.sub(r"\b(page|screen) designs$", r"\1", subject)
 
 
 def task_terms(query):
     """Strip request framing only at task boundaries, never from catalogue evidence."""
     text = " ".join(re.findall(r"[^\W_]+", query.casefold()))
-    core = REQUEST_START.sub("", text)
-    if core != text:
-        core = REQUEST_START.sub("", core).removesuffix(" screens")
-    core = REQUEST_END.sub("", core)
+    core = request_subject(text)
     terms = normalized_tokens(core) - FILLER
     # A bare request or a viewport alone cannot substantiate a citation.
     if core != text and not terms - VIEWPORTS:
