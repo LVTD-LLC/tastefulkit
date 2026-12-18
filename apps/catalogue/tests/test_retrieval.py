@@ -582,3 +582,47 @@ def test_named_section_task_consistency(user, query, kind, title):
     assert search_sections(query, "", 1)["total"] == 1
     assert search_designs(query)[0] == [target]
     assert task_matches([target], query) == [target]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "forgot my password",
+        "password help",
+        "recover password",
+        "forgotten password",
+        "reset password",
+        "new password",
+    ],
+)
+def test_login_is_not_the_next_screen(user, query):
+    from apps.catalogue.context import task_matches
+    from apps.catalogue.flows import search_sections
+
+    login = reference(user, "auth_form", "Login with password recovery")
+    login.tags.add(
+        Tag.objects.create(name="new-password"), Tag.objects.create(name="password-reset")
+    )
+    target = reference(
+        user,
+        "auth_form",
+        query if query in ("new password", "reset password") else "Password recovery",
+    )
+    with patch("apps.catalogue.services.embed") as embed:
+        assert search_designs(query) == ([target], "text")
+        assert task_matches([login, target], query) == [target]
+        assert [x["id"] for x in search_sections(query, "", 1)["items"]] == [str(target.pk)]
+        assert search_designs("sign in with password recovery") == ([login], "text")
+        embed.assert_not_called()
+
+
+def test_adjacent_search_is_scoped_and_only_on_miss():
+    from apps.catalogue.retrieval import adjacent_search
+
+    hint = adjacent_search("mobile forgot password", "auth_form", 0)["adjacent_search"]
+    assert hint["q"] == "mobile sign in with password recovery"
+    assert "Do not cite" in hint["scope"]
+    assert not adjacent_search("password recovery", "", 1)
+    assert not adjacent_search("reset password", "footer", 0)
+    for task in ("desktop mobile reset password", "reset password failed", "Acme forgot password"):
+        assert not adjacent_search(task, "", 0)

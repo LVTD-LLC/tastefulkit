@@ -447,7 +447,12 @@ references, not evidence that a complete journey exists. [Browse sections](/flow
 or share a flow using its returned URL and append `#step-2` for the second screen.
 
 Try `desktop navbar` for navigation captures, not footers tagged “navigation”.
-Use `recover password` to find password recovery forms by title or tag.
+Try `recover password` or `forgot password` for recovery forms. A login with a
+recovery link is not the next screen. When no direct results match,
+`search_designs` and `search_page_sections` may suggest a separate
+`adjacent_search.q` such as `sign in with password recovery`. Keep your
+filters and inspect those results only for entry links. Do not cite them as
+recovery or reset screens.
 The kind filter still applies: asking for a navbar with `kind="footer"`
 returns no matches. To browse all footers instead, clear the keywords.
 When citing a result, you can keep the section label in a task like

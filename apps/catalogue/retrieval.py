@@ -12,7 +12,7 @@ ALIASES = (
     (r"(has|have|is|was|could|did)n t", r"\1 not"),
     (r"(?:has |have |is |was )?not (?:yet )?(?:been )?(paid|verified)", r"un\1"),
     (r"(?:wrong|incorrect) (password|credentials)", r"invalid \1"),
-    (r"forgotten password", "forgot password"),
+    (r"(?:forgotten|forgot|lost) (?:my |your )?password|password help", "password recovery"),
     (r"confirm (?:your )?email(?: address)?|email confirmation", "verify email"),
     (r"set up (?:two factor|2fa)(?: authentication)?", "2fa setup"),
     (r"(?:two factor|2fa) set up", "2fa setup"),
@@ -128,7 +128,6 @@ WORKFLOWS = {
         {"resend", "code"},
         {"account", "recovery"},
         {"verify", "phone"},
-        {"forgot", "password"},
         {"reset", "password"},
         {"reset", "password", "link"},
         {"request", "reset", "password", "link"},
@@ -332,6 +331,36 @@ def matches_viewport(terms, design):
     return terms & VIEWPORTS == {captured}
 
 
+def recovery_entry_only(task, evidence):
+    """A login offering a recovery link isn't a capture of the next screen."""
+    entries = {"signin", "signup"}
+    return (
+        "password" in task
+        and bool(task & {"recovery", "reset", "new"})
+        and not task & entries
+        and bool(evidence & entries)
+    )
+
+
+def adjacent_search(query, kind, total):
+    """Suggest a separate query, never additional results or a coverage claim."""
+    if total or kind not in ("", Kind.AUTH_FORM):
+        return {}
+    terms = tokens(query) - FILLER - {"auth", "section", "sections"}
+    widths = terms & VIEWPORTS
+    if len(widths) > 1 or workflow_terms(terms - widths) not in (
+        {"password", "recovery"},
+        {"password", "reset"},
+    ):
+        return {}
+    return {
+        "adjacent_search": {
+            "q": " ".join([*widths, "sign in with password recovery"]),
+            "scope": "Entry links only. Do not cite as a recovery or reset screen.",
+        }
+    }
+
+
 @dataclass(frozen=True)
 class Intent:
     kind: str
@@ -357,7 +386,8 @@ class Intent:
         if design.kind != self.kind:
             return 0
         fields = labels(design)
-        if not self.markers <= fields | workflow_terms(fields):
+        supported = self.markers <= fields | workflow_terms(fields)
+        if not supported or recovery_entry_only(self.markers, fields):
             return 0
         fields.update(tokens(design.industry))
         if site_name:
