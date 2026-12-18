@@ -2,6 +2,10 @@
 
 ## 2026-12-18
 
+- Match section labels consistently in search, context and task citations, including navigation sections and login forms.
+
+- Check capture width for general project and account task matches. Require more than a viewport or filler words to support a screen citation.
+
 - Keep footers out of navbar results and match password recovery forms consistently in page section search.
 
 - Group inspected project pin decisions into one review question per reference with a private link to the owner’s note editor.

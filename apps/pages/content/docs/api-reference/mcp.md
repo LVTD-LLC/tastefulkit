@@ -211,7 +211,11 @@ For example, replace the placeholder with a real design ID from your results:
 ```
 
 - `task` checks the same local metadata as account context. A pricing page
-  is not evidence for billing settings.
+  is not evidence for billing settings. Even for a style keyword like
+  `mobile minimal`, mobile means a capture narrower than 768px. A desktop
+  reference tagged “mobile” does not qualify.
+  For both task and screen citations, give at least one keyword beyond
+  the viewport and filler words. Try `desktop team invite`, not `desktop screen`.
 - `screen` checks the exact state and task keywords from `search_product_screens`.
   Use `match.design.id` as `design_id`. Add a `screen` object to the choice:
   for a standalone result, use just its state, for example `{"state":"empty"}`.
@@ -442,3 +446,6 @@ Try `desktop navbar` for navigation captures, not footers tagged “navigation�
 Use `recover password` to find password recovery forms by title or tag.
 The kind filter still applies: asking for a navbar with `kind="footer"`
 returns no matches. To browse all footers instead, clear the keywords.
+When citing a result, you can keep the section label in a task like
+`navigation section` or `login section`. The label describes the capture
+type; it need not appear in the title or tags.
