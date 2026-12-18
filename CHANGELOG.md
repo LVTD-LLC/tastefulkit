@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Group outstanding implementation checks by width and state in MCP decision receipts. Prioritize possible regressions without treating a missing retest as a fix.
+
 - Add an opt-in, read-only MCP benchmark for 15 tasks. Separate metadata matches, reviewed screens and journeys, and flag retrieval regressions.
 
 - Compare two public thumbnails in one MCP call with version checks, task evidence, viewport widths, palettes and shared or differing tags. No Arena vote is recorded.

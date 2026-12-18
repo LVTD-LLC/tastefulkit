@@ -124,6 +124,30 @@ def preview_follow_up(indices, rows, coverage):
     ]
 
 
+def preview_plan(rows, coverage):
+    """Group follow-ups by exact preview, preserving separate checks per choice."""
+    changes = {
+        (item["decision"], item["width"], item["state"]): item["previous"]
+        for item in coverage["preview_changes"]
+    }
+    groups = {}
+    for item in preview_follow_up(range(1, len(rows) + 1), rows, coverage):
+        index, width, state = item["decision"], item["width"], item["state"]
+        previous = changes.get((index, width, state))
+        action = item["action"]
+        if action == "issue" and previous == "ok":
+            action = "possible_regression"
+        elif action == "recheck" and previous == "issue":
+            action = "recheck_prior_issue"
+        group = groups.setdefault((width, state), {"width": width, "state": state})
+        group.setdefault(action, []).append(index)
+
+    priority = ("possible_regression", "issue", "recheck_prior_issue", "recheck", "check")
+    return sorted(
+        groups.values(), key=lambda group: next(i for i, key in enumerate(priority) if key in group)
+    )
+
+
 def owner_handoff(brief, pins, decisions, rows, coverage):
     """One private editor link per explicitly cited, inspected, versioned project pin."""
     groups = {}
@@ -231,6 +255,7 @@ def review(user, task, decisions, platform, project, version, preview_targets=No
             for i, row in enumerate(rows, 1)
             if row.get("owner_feedback", {}).get("feedback", "").startswith("change:")
         ],
+        "preview_plan": preview_plan(rows, coverage),
         **coverage,
         "interpretation": (
             "Private receipt. Checks visibility, metadata, pins and supplied versions. "

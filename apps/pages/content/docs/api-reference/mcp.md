@@ -309,6 +309,21 @@ An issue outweighs an `ok` at the same width and state. Old observations
 never count as current checks. Compare the actual previews before claiming
 a fix: the tool compares your reports, not the images, and stores no history.
 
+Use `preview_plan` to decide which implementation preview to open next.
+Each row groups all outstanding decisions at one width and state, in
+priority order across previews. For example:
+
+```json
+{"width": 390, "state": "error", "possible_regression": [2], "recheck_prior_issue": [3], "check": [1]}
+```
+
+Open the error state at 390 CSS pixels once. Check decision 2 first: it went
+from OK to an issue. Retest the previous problem for decision 3 and inspect
+decision 1 for the first time. Record an observation for each decision.
+`issue` lists other current problems and `recheck` lists previously OK
+targets without a fresh result. An empty plan does not mean the design passed:
+check `missing_preview_checks` and supply explicit targets for untested states.
+
 The receipt links visible references and lists positions needing citation
 review or preview checks, starting at 1. It cannot verify pixels, your reasoning
 or an actual test run. Keep receipts private: TastefulKit doesn't save them,
