@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Require reviewed state evidence for explicit state phrases in product screen search and step citations, even when actions mention a different state.
+
 - Separate login links from password recovery screens in search and citations. Suggest an explicit entry-point search on empty MCP results.
 
 - Flag changed journeys and missing flow versions in MCP decision receipts, separately from screenshot replacements.

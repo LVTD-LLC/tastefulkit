@@ -222,6 +222,7 @@ def search_product_screens(
     """Find reviewed standalone screens and flow steps by keyword, platform and state.
 
     Keywords must match the step or site, not just the journey objective.
+    Phrases like "error state" must match the reviewed state, not just action text.
     Eight per page. Use match.design.id for get_design. Only source=flow has an outer ID
     for get_product_flow. Never infer a sequence or actions from standalone results.
     """

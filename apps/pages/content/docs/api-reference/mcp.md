@@ -320,6 +320,10 @@ for `upload` won't return the receipt just because the flow mentions uploads.
 
 Screen search and screen citation checks recognize short task variants such as
 `invite teammate` and `team invitation`, or `cancel plan` and `cancel subscription`.
+An explicit phrase such as `loading state` in a screen query must match the
+reviewed state. An action that opens a loading state is not enough. Any
+separate state filter must agree. For whole journeys, use the state filter
+to restrict the preview step.
 Single words remain literal: `Map` is not a request for column mapping.
 
 Screens from published journeys appear first. Standalone results are individually

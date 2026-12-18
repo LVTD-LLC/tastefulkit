@@ -543,7 +543,7 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
                 "design_id": str(design.pk),
                 "pattern": "Team invite",
                 "state": "empty",
-                "action": "Open invitation",
+                "action": "Open invitation success state",
             },
             {
                 "design_id": str(end.pk),
@@ -605,6 +605,9 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert data(http, find, platform="ios")["total"] == 0
     screens = "search_product_screens"
     assert data(http, screens)["total"] == 2
+    assert data(http, screens, q="success state")["total"] == 1
+    assert data(http, screens, q="success state", state="empty")["total"] == 0
+    assert data(http, screens, q="team invite success state")["total"] == 0
     assert data(http, screens, q="grow")["total"] == 0
     assert data(http, find, q="grow")["total"] == 1
     assert data(http, find, q="receipt")["items"][0]["match"]["position"] == 2
@@ -636,6 +639,7 @@ def test_flow_submission_and_read_boundary(http, user, design, client, key):
     assert data(http, screens, q="invite teammate")["total"] == 1
     assert cite("invite teammate")["needs_citation_review"] == []
     assert cite("desktop screen")["needs_citation_review"] == [1]
+    assert cite("team invite success state")["needs_citation_review"] == [1]
     assert cite("grow")["needs_citation_review"] == [1]
     assert cite(state="success")["needs_citation_review"] == [1]
     assert cite(position=2)["needs_citation_review"] == [1]
@@ -1102,6 +1106,11 @@ def test_standalone_screen_visibility(http, client, design):
         assert design.title in text and design.get_absolute_url() in text
         assert "internal-01" not in text and "rights_basis" not in text
     assert "Standalone" in html
+    design.title = "Retry after error state"
+    design.save()
+    assert data(http, tool, q="error state")["total"] == 0
+    assert data(http, tool, q="empty state")["total"] == 1
+    assert cite("error state")["needs_citation_review"] == [1]
     design.title = "Workspace switcher"
     design.save()
     assert data(http, tool, q="switch between workspaces")["total"] == 1

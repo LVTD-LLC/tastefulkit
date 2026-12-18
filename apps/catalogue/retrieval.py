@@ -55,6 +55,7 @@ ALIASES = (
     (r"(?:create|generate|new) (?:an? )?apikey|apikey (?:creation|generation)", "apikey creation"),
     (r"(?:no|without) (?:a )?plan comparison", "plan not_compare"),
     (r"finished loading", "not_loading"),
+    (r"(loading|disabled|success|confirmation|default) states", r"\1 state"),
     (r"empty states?", "emptystate"),
     (r"error states?", "errorstate"),
     (r"inviting|invitations?|invites?", "invite"),
