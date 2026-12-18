@@ -22,6 +22,7 @@ EXPECTED_TOOLS = {
     "search_designs",
     "list_designs",
     "get_design",
+    "get_design_preview",
     "get_design_filters",
     "get_user_info",
     "get_design_context",
@@ -229,6 +230,15 @@ def test_signed_screenshot_links_are_refreshed(http, design):
 
 
 def test_real_mcp_client_over_http(key, design):
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+
+    output = BytesIO()
+    Image.new("RGB", (240, 160), "blue").save(output, "PNG")
+    design.thumbnail.save("client.png", ContentFile(output.getvalue()))
+
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         server = uvicorn.Server(uvicorn.Config(application, log_level="critical"))
@@ -247,6 +257,11 @@ def test_real_mcp_client_over_http(key, design):
                     result = await client.call_tool("get_design", {"design_id": str(design.pk)})
                     assert result.data["id"] == str(design.pk)
                     assert result.data["screenshot_url"]
+                    inline = await client.call_tool(
+                        "get_design_preview", {"design_id": str(design.pk)}
+                    )
+                    assert inline.content[1].type == "image"
+                    assert inline.structured_content["width"] == 240
 
             asyncio.run(check())
         finally:
@@ -1345,3 +1360,71 @@ def test_review_and_clear_project_sharing(http, user, client, design, django_use
     assert other.captures.get().share_mcp
     other.refresh_from_db()
     assert other.share_mcp
+
+
+def test_inline_thumbnail(http, design):
+    from base64 import b64decode
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+
+    output = BytesIO()
+    meta = Image.Exif()
+    meta[270] = "remove-location"
+    image = Image.new("RGBA", (1440, 720), (255, 0, 0, 0))
+    image.paste("black", (720, 0, 1440, 720))
+    image.save(output, "PNG", exif=meta)
+    design.thumbnail.save("inline.png", ContentFile(output.getvalue()))
+    result = call(http, "get_design_preview", design_id=str(design.pk))
+    assert result["structuredContent"] == {
+        "design_id": str(design.pk),
+        "source": "thumbnail",
+        "width": 768,
+        "height": 384,
+    }
+    text, block = result["content"]
+    assert "Thumbnail only" in text["text"] and "inline.png" not in str(result)
+    assert block["type"] == "image" and block["mimeType"] == "image/jpeg"
+    decoded = b64decode(block["data"], validate=True)
+    assert len(decoded) <= 512 * 1024
+    with Image.open(BytesIO(decoded)) as preview:
+        assert preview.format == "JPEG" and preview.size == (768, 384)
+        assert not preview.getexif()
+        assert preview.getpixel((20, 20)) == (255, 255, 255)
+        assert preview.getpixel((700, 20)) == (0, 0, 0)
+
+
+def test_preview_never_serves_hidden_or_private_images(http, design, user):
+    from apps.catalogue.models import ProjectBrief
+
+    brief = ProjectBrief.objects.create(owner=user, project="atlas", share_mcp=True)
+    capture = brief.captures.create(observation="Private", preview=b"private", share_mcp=True)
+    user.is_superuser = True
+    user.save()
+    with patch("apps.hosted_mcp.previews.encode_thumbnail") as encode:
+        for value in (capture.pk, uuid4()):
+            assert call(http, "get_design_preview", design_id=str(value))["isError"]
+        design.published = False
+        design.save()
+        assert call(http, "get_design_preview", design_id=str(design.pk))["isError"]
+        design.published = True
+        design.capture_status = "pending"
+        design.save()
+        assert call(http, "get_design_preview", design_id=str(design.pk))["isError"]
+        encode.assert_not_called()
+
+
+def test_preview_rechecks_moderation_and_sanitizes_errors(http, design):
+    from django.core.files.base import ContentFile
+
+    def withdraw(field):
+        Design.objects.filter(pk=design.pk).update(published=False)
+        return (10, 10), "private"
+
+    design.thumbnail.save("untrusted.png", ContentFile(b"bad"))
+    result = call(http, "get_design_preview", design_id=str(design.pk))
+    assert result["isError"] and "untrusted" not in str(result)
+    with patch("apps.hosted_mcp.previews.encode_thumbnail", side_effect=withdraw):
+        result = call(http, "get_design_preview", design_id=str(design.pk))
+    assert result["isError"] and "private" not in str(result)

@@ -214,6 +214,8 @@ Connect a Streamable HTTP client to `https://tastefulkit.com/mcp/` with
 by REST; there is no separate OAuth flow. See the [connection guide](https://tastefulkit.com/docs/api-reference/mcp/)
 for setup, tool arguments, and troubleshooting.
 
+Keep get_design_preview restricted to re-encoded stored thumbnails of published, ready visual references, including for administrators. Never accept URLs, load private uploads or treat thumbnails as full screenshot inspection.
+
 The `apps/hosted_mcp/` Django app exposes list/search/detail, filter discovery, account
 info, private get_design_context, list_saved_designs and review_design_decisions, all read-only. Receipts check metadata and current pins, never infer visual verification or persist caller claims. Context reuses scope-filtered current Arena replay without external inference. Reset does not remove collection access. Catalogue services and API-key
 verification are shared with REST. Key rotation and account deactivation take
