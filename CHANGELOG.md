@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18
+
+- Search distinguishes more account and dashboard states, including expired links, invitation actions, paid and unpaid invoices, and CSV validation errors.
+
 ## 2026-12-17
 
 - MCP decision receipts can check an exact screen state or journey step and link directly to the supporting evidence.
