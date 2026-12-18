@@ -11,8 +11,18 @@ from PIL import Image, ImageOps
 from pydantic import ValidationError
 
 from apps.catalogue.artifacts import read_design_markdown, read_image
-from apps.catalogue.ingestion import capture_defaults, prepare_motion
+from apps.catalogue.flows import local_evidence, screen_terms
+from apps.catalogue.ingestion import capture_defaults, prepare_motion, submission_tags
 from apps.catalogue.providers import source_parts
+from apps.catalogue.retrieval import (
+    VIEWPORTS,
+    label_terms,
+    matches_viewport,
+    requested_states,
+    supports_auth_fields,
+    task_terms,
+    tokens,
+)
 from apps.catalogue.schemas import FlowPlan, PlannedStep, ScreenIn
 from apps.catalogue.sites import site_origin
 
@@ -130,7 +140,35 @@ def check_bundle(folder, position):
         receipt,
         pixels,
         metadata,
+        payload,
     )
+
+
+def screen_fit(terms, states, payload, step):
+    state = payload.capture.state
+    if not matches_viewport(terms, payload) or (states and states != {state}):
+        return False
+    tags = submission_tags(payload.tags)
+    captured = label_terms(payload.title, payload.kind, tags)
+    keywords = terms - VIEWPORTS
+    evidence = local_evidence(captured, payload.kind, state, keywords, step)
+    return keywords <= tokens(payload.site.name) | evidence and supports_auth_fields(
+        keywords, captured, payload.title, tags
+    )
+
+
+def predict_matches(query, payloads, plan):
+    terms = screen_terms(task_terms(query))
+    states = requested_states(query, "")
+    result = {"standalone": []}
+    if plan:
+        result["steps"] = []
+    for position, payload in enumerate(payloads, 1):
+        if screen_fit(terms, states, payload, None):
+            result["standalone"].append(position)
+        if plan and screen_fit(terms, states, payload, plan.steps[position - 1].model_dump()):
+            result["steps"].append(position)
+    return result
 
 
 class Command(BaseCommand):
@@ -143,6 +181,7 @@ class Command(BaseCommand):
             type=Path,
             help="Local ordered flow JSON using capture_key instead of design_id.",
         )
+        parser.add_argument("--task", help="Predict screen matches for a public search phrase.")
         parser.add_argument("folders", nargs="+", type=Path)
 
     def handle(self, *args, **options):
@@ -152,10 +191,14 @@ class Command(BaseCommand):
         plan = (
             read_plan(Path(options["plan"]), len(folders)) if options["plan"] is not None else None
         )
+        task = options["task"]
+        if task is not None and (len(task) > 300 or not task_terms(task) - VIEWPORTS):
+            raise CommandError("Supply a meaningful public task of up to 300 characters.")
+        payloads = []
         scope = None
         keys, images, digests = set(), set(), []
         for position, folder in enumerate(folders, 1):
-            current, receipt, pixels, metadata = check_bundle(Path(folder), position)
+            current, receipt, pixels, metadata, payload = check_bundle(Path(folder), position)
             if scope is not None and current != scope:
                 raise CommandError(f"Screen {position}: inconsistent site, platform or rights.")
             scope = current
@@ -167,7 +210,11 @@ class Command(BaseCommand):
                 raise CommandError(f"Screen {position}: remove embedded metadata from {metadata}.")
             if plan:
                 check_step(plan, position, receipt)
+            payloads.append(payload)
             keys.add(receipt["key"])
             images.add(pixels)
             digests.append(receipt["digest"])
-        self.stdout.write(json.dumps({"offline": True, "digests": digests}))
+        result = {"offline": True, "digests": digests}
+        if task:
+            result["screen_matches"] = predict_matches(task, payloads, plan)
+        self.stdout.write(json.dumps(result))

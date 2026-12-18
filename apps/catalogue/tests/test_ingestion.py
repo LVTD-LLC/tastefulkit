@@ -864,3 +864,67 @@ def test_flow_check_private(client, admin_key, user):
         )
         assert response.status_code == 401
     assert "/v1/flows" not in client.get("/api/openapi.json").text
+
+
+def test_preflight_predicts_screen_evidence_without_disclosure(
+    client, admin_key, qdrant_store, tmp_path, django_assert_num_queries
+):
+    from apps.catalogue.flows import search_flows
+    from apps.catalogue.models import ProductFlow
+
+    payload, ids = staged_resolution(client, admin_key, tmp_path)
+    folders = [str(tmp_path / str(i)) for i in range(2)]
+    path = tmp_path / "plan.json"
+
+    def probe(task, **options):
+        output = io.StringIO()
+        with django_assert_num_queries(0), patch("socket.getaddrinfo", side_effect=AssertionError):
+            call_command("preflight_screens", *folders, task=task, stdout=output, **options)
+        result = json.loads(output.getvalue())
+        assert result["digests"] == [entry["digest"] for entry in payload["entries"]]
+        return result["screen_matches"]
+
+    assert probe("team invite") == {"standalone": []}
+    assert probe("team invite", plan=path) == {"standalone": [], "steps": [1]}
+    assert probe("mobile minimal", plan=path) == {"standalone": [1, 2], "steps": [1, 2]}
+    assert probe("desktop minimal", plan=path) == {"standalone": [], "steps": []}
+    assert probe("empty state", plan=path) == {"standalone": [1], "steps": [1]}
+    assert probe("success state", plan=path) == {"standalone": [2], "steps": [2]}
+    assert probe("Invite again", plan=path) == {"standalone": [], "steps": []}
+    for task in (" ", "mobile", "private" * 50):
+        with pytest.raises(CommandError, match="task") as exc:
+            probe(task)
+        assert "private" not in str(exc.value)
+
+    Design.objects.update(published=True)
+    resolved = resolve(client, admin_key, payload)
+    response = client.post(
+        "/api/v1/flows", resolved.json(), content_type="application/json", HTTP_X_API_KEY=admin_key
+    )
+    assert response.status_code == 201
+    ProductFlow.objects.update(published=True)
+    for task in ("team invite", "minimal", "desktop minimal", "empty state", "success state"):
+        hits = search_flows(task, "", "", 1, screens=True)["items"]
+        assert {item["match"]["design"]["id"] for item in hits} == {
+            ids[i - 1] for i in probe(task, plan=path)["steps"]
+        }
+
+
+def test_offline_screen_prediction_uses_submission_tags_and_not_recovery_links(tmp_path):
+    folder = stage_screen(
+        tmp_path / "auth",
+        state_files(
+            kind="auth_form", title="Sign in or reset password", tags=["Dark Theme", "Email"]
+        ),
+    )
+    for task, expected in (
+        ("dark mode email login", [1]),
+        ("password login", []),
+        ("reset password", []),
+        ("Google login", []),
+    ):
+        out = io.StringIO()
+        call_command("preflight_screens", "--task", task, str(folder), stdout=out)
+        result = json.loads(out.getvalue())
+        assert set(result) == {"offline", "digests", "screen_matches"}
+        assert result["screen_matches"] == {"standalone": expected}
