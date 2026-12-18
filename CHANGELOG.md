@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+- Keep settings, search results and history tasks out of unrelated library results. Match dark and light mode requests against explicit theme tags and recognize minimalist styling.
+
 - Read bounded color and typography samples from published DESIGN.md guides with `get_design_tokens`. Cite the guide and screenshot versions without fetching the full notes.
 
 - Detect edited or withdrawn DESIGN.md guides in decision receipts when cited. REST and MCP detail now return a separate guide version.
