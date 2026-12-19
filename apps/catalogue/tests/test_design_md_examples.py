@@ -66,3 +66,20 @@ def test_collection_is_in_sitemap_and_linked_from_guides(client, user):
     assert url in client.get("/sitemap.xml").content.decode()
     assert url in client.get(guided.get_absolute_url()).content.decode()
     assert url in client.get(reverse("library")).content.decode()
+
+
+def test_collection_puts_full_landing_pages_first(client, user):
+    section = make_design(user, "Newest footer", kind=Design.Kind.FOOTER, design_markdown=GUIDE)
+    landing = make_design(user, "Landing", design_markdown=GUIDE)
+    reviewed = make_design(user, "Reviewed landing", design_markdown=GUIDE)
+    Design.objects.filter(pk=reviewed.pk).update(review_summary="Checked in a browser.")
+    Design.objects.filter(pk=section.pk).update(created_at=landing.created_at.replace(year=2030))
+
+    response = client.get(reverse("design_md_examples"))
+
+    assert [design.pk for design in response.context["page"]] == [
+        reviewed.pk,
+        landing.pk,
+        section.pk,
+    ]
+    assert not any(item["active"] for item in response.context["discovery_types"])

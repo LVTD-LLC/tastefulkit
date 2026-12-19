@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -110,7 +111,12 @@ DESIGN_MD_PAGE_SIZE = 48
 
 
 def design_md_examples_queryset():
-    """Public references that carry a DESIGN.md guide, newest first."""
+    """Public references with a DESIGN.md guide.
+
+    Reviewed full landing pages come first, then other landing pages, then
+    page sections and screens; newest first within each group.
+    """
+    full_page = Q(kind=Design.Kind.LANDING)
     return (
         visible_designs()
         .exclude(kind=Design.Kind.UI_LIBRARY)
@@ -118,12 +124,24 @@ def design_md_examples_queryset():
         .defer("design_markdown")
         .select_related("site")
         .prefetch_related("tags")
-        .order_by("-created_at", "-id")
+        .annotate(
+            guide_group=Case(
+                When(full_page & ~Q(review_summary=""), then=Value(0)),
+                When(full_page, then=Value(1)),
+                default=Value(2),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by("guide_group", "-created_at", "-id")
     )
 
 
 @never_cache
 def design_md_examples(request):
+    navigation = discovery_navigation(Design.Kind.LANDING, "explore")
+    # This collection spans every page type, so no single type tab is current.
+    for item in navigation["discovery_types"]:
+        item["active"] = False
     return render(
         request,
         "catalogue/design_md_examples.html",
@@ -131,7 +149,7 @@ def design_md_examples(request):
             "page": Paginator(design_md_examples_queryset(), DESIGN_MD_PAGE_SIZE).get_page(
                 request.GET.get("page")
             ),
-            **discovery_navigation(Design.Kind.LANDING, "explore"),
+            **navigation,
             "canonical_url": settings.SITE_URL.rstrip("/") + "/design-md/",
         },
     )
