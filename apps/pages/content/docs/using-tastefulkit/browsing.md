@@ -36,6 +36,7 @@ Reload the detail page to request a fresh image link. If you copied an image URL
 ## Reuse a design guide
 
 When an example includes DESIGN.md, anyone can view, copy, or download the file.
+To see only examples with a guide, open [DESIGN.md examples](/design-md/).
 Retrieving its text through API/MCP requires your free account API key. Use the
 guide and screenshot to decide what belongs in your own project's brief rather
 than handing the guide to a coding agent as a specification. Some older

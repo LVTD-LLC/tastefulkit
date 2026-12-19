@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
@@ -101,6 +102,37 @@ def library(request):
             .order_by("industry")
             .distinct(),
             "query_params": params.urlencode(),
+        },
+    )
+
+
+DESIGN_MD_PAGE_SIZE = 48
+
+
+def design_md_examples_queryset():
+    """Public references that carry a DESIGN.md guide, newest first."""
+    return (
+        visible_designs()
+        .exclude(kind=Design.Kind.UI_LIBRARY)
+        .exclude(design_markdown="")
+        .defer("design_markdown")
+        .select_related("site")
+        .prefetch_related("tags")
+        .order_by("-created_at", "-id")
+    )
+
+
+@never_cache
+def design_md_examples(request):
+    return render(
+        request,
+        "catalogue/design_md_examples.html",
+        {
+            "page": Paginator(design_md_examples_queryset(), DESIGN_MD_PAGE_SIZE).get_page(
+                request.GET.get("page")
+            ),
+            **discovery_navigation(Design.Kind.LANDING, "explore"),
+            "canonical_url": settings.SITE_URL.rstrip("/") + "/design-md/",
         },
     )
 

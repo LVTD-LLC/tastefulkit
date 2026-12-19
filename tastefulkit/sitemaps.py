@@ -56,6 +56,7 @@ class StaticViewSitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
             "reference_brief",
             "ui_libraries",
             "ai_skills",
+            "design_md_examples",
             "uses",
             "privacy_policy",
             "terms_of_service",
