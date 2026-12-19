@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- Add a public DESIGN.md examples page at /design-md/ listing every published reference that has a guide, with its screenshot, a link to read the guide and a download link. Add it to the sitemap and link it from Explore, design detail guides, the DESIGN.md format guide and the browsing docs.
+
 ## 2026-12-18
 
 - Record reviewed screenshots and flows with no prohibition found separately from explicit permission. This review does not cover video.

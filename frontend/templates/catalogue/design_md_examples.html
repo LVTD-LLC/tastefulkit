@@ -1,0 +1,62 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>DESIGN.md examples from real websites, with screenshots · TastefulKit</title>
+    <meta name="description"
+          content="Browse DESIGN.md files written for real landing pages and sections. Each one sits next to a full screenshot of the page it describes, so you can check the tokens before you use them.">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if request.GET.page %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page">
+        <div class="tk-detail-heading">
+            <div>
+                <h1>DESIGN.md examples</h1>
+                <p class="tk-description">
+                    DESIGN.md files for real landing pages and page sections. Each one describes a single captured page, next to a full screenshot of it.
+                </p>
+            </div>
+        </div>
+        {% include "catalogue/arena_nav.html" %}
+        <section class="tk-muted" aria-label="About these DESIGN.md files">
+            <p>
+                A DESIGN.md gives a coding agent design tokens (colors, type, spacing, radii) and the reasoning behind them.
+                Most collections give you the file alone. Here each guide is attached to the screenshot of the page it was written from, so you can compare a value with the page before it goes into your project.
+                Some values are estimates from the screenshot. Treat a guide as a description of someone else's design, not a specification or a licence to reuse the original site's assets.
+            </p>
+            <p>
+                Open a reference to read its guide in the page, or download the file. No account is needed.
+                New to the format? Read <a class="underline underline-offset-4"
+    href="{% url 'blog_post' slug='design-md' %}">what DESIGN.md is and how to lint it</a>, which also reports what the 0.5.0 linter found in 72 of these guides.
+                To pull guides into an agent, use <code>get_design</code> or <code>get_design_tokens</code> over <a class="underline underline-offset-4" href="/docs/api-reference/mcp/">MCP</a> with a free account's API key.
+            </p>
+        </section>
+        <div class="tk-results">
+            <span>{{ page.paginator.count }} reference{{ page.paginator.count|pluralize }} with a DESIGN.md</span><span>Newest first</span>
+        </div>
+        <div class="design-grid">
+            {% for design in page %}
+                <div>
+                    {% include "catalogue/card.html" %}
+                    <p class="tk-muted">
+                        <a href="{{ design.get_absolute_url }}#design-guide-title">Read DESIGN.md</a> ·
+                        <a href="{% url 'design_markdown' design.pk %}"
+                           aria-label="Download DESIGN.md for {{ design.title }}">Download ↓</a>
+                    </p>
+                </div>
+            {% empty %}
+                <div class="tk-empty">
+                    <h2>No DESIGN.md guides are published yet.</h2>
+                    <p>Browse screenshots in the library while guides are added.</p>
+                    <a href="{% url 'library' %}">Explore designs →</a>
+                </div>
+            {% endfor %}
+        </div>
+        {% if page.has_other_pages %}
+            <nav class="tk-pagination" aria-label="DESIGN.md example pages">
+                {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+                <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

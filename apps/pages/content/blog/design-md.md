@@ -218,7 +218,7 @@ We also exported the Dovetail guide to Tailwind v4 CSS. The output was a valid `
 - **Write one by hand.** Start with the example above, fill in your real values and run lint.
 - **Generate one from your codebase.** The [Impeccable skill](/blog/impeccable-skill/) has a `document` command that writes `DESIGN.md` from an existing visual system.
 - **Start from a collection.** VoltAgent's awesome-design-md repository (its homepage is getdesign.md) collects DESIGN.md files based on popular brands' design systems. Treat any such file as a description of someone else's brand, not a licence to use it.
-- **Start from a reference.** On TastefulKit, the DESIGN.md sits next to a full screenshot of the page it describes, so you can check the values against the source. Anyone can view, copy or download available guides without an account. Over the API or MCP, `get_design` returns the full text and `get_design_tokens` returns a compact palette and type sample. Both need a free account's API key ([MCP docs](/docs/api-reference/mcp/)).
+- **Start from a reference.** On TastefulKit, the DESIGN.md sits next to a full screenshot of the page it describes, so you can check the values against the source. [Browse every reference with a DESIGN.md](/design-md/). Anyone can view, copy or download available guides without an account. Over the API or MCP, `get_design` returns the full text and `get_design_tokens` returns a compact palette and type sample. Both need a free account's API key ([MCP docs](/docs/api-reference/mcp/)).
 
 ## How to use a DESIGN.md with a coding agent
 
