@@ -35,6 +35,7 @@ urlpatterns = [
     path("rankings/reset/", arena_views.reset_taste, name="reset_taste"),
     path("explore/", views.library, name="library"),
     path("design-md/", views.design_md_examples, name="design_md_examples"),
+    path("login-page-examples/", views.login_page_examples, name="login_page_examples"),
     path("designs/<uuid:pk>/social.png", social.design_social_image, name="design_social_image"),
     path("designs/<uuid:pk>/", views.detail, name="design_detail"),
     path("designs/<uuid:pk>/DESIGN.md", views.design_markdown, name="design_markdown"),

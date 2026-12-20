@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- Add a public login and sign-up page examples page at /login-page-examples/ listing every published auth form reference with its screenshot, newest first, and a short guide to comparing entry methods and layouts. Add it to the sitemap and link it from Explore's auth form view, every auth form detail page, the DESIGN.md examples page and the browsing docs.
+
 ## 2026-12-19
 
 - Add a public DESIGN.md examples page at /design-md/ listing every published reference that has a guide, with its screenshot, a link to read the guide and a download link. Add it to the sitemap and link it from Explore, design detail guides, the DESIGN.md format guide and the browsing docs.
