@@ -1,0 +1,78 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Login and sign-up page examples from real products · TastefulKit</title>
+    <meta name="description"
+          content="Browse {{ page.paginator.count }} sign-in, sign-up and account-entry screens captured from real products, each with a full screenshot. Compare entry methods, layouts and copy before you design your own.">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if request.GET.page %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page">
+        <div class="tk-detail-heading">
+            <div>
+                <h1>Login and sign-up page examples</h1>
+                <p class="tk-description">
+                    Sign-in, sign-up and account-entry screens captured from real, shipping products. Each one is a full screenshot of the screen as it was on the day we captured it, not a concept shot.
+                </p>
+            </div>
+        </div>
+        {% include "catalogue/arena_nav.html" %}
+        <section class="tk-muted space-y-3" aria-label="How to compare these screens">
+            <p>
+                Login screens look alike until you compare them for one decision at a time. Open a few that match your product and check:
+            </p>
+            <ul class="list-disc space-y-1 pl-6">
+                <li>
+                    <strong>Entry method.</strong> Email and password, a one-time email code, a passkey, single sign-on or a social provider. Note which one gets the primary button and how the others are offered.
+                </li>
+                <li>
+                    <strong>Layout.</strong> A centered card, or a split panel that gives half the screen to an illustration, product shot or testimonial.
+                </li>
+                <li>
+                    <strong>Sign-in and sign-up parity.</strong> Whether both screens share one layout, and how a visitor switches between them.
+                </li>
+                <li>
+                    <strong>Context.</strong> Trial terms, plan names, team or workspace selection, and what the screen says to a first-time visitor.
+                </li>
+            </ul>
+            <p>
+                Titles describe what each screenshot shows. A screenshot does not show error states, password rules or what happens after you submit, so test those in your own product.
+                These designs belong to their creators: use them to decide what your screen needs, not as templates or a licence to reuse their assets.
+            </p>
+            <p>
+                Where a screen has a <a class="underline underline-offset-4"
+    href="{% url 'design_md_examples' %}">DESIGN.md guide</a>, you can read or download it from the screen's page. No account is needed to browse.
+                To pull these references into a coding agent, use <code>search_page_sections</code> or <code>list_designs</code> with <code>kind="auth_form"</code> over <a class="underline underline-offset-4"
+    href="{% url 'docs_page' category='api-reference' page='mcp' %}">MCP</a> with a free account's API key.
+            </p>
+        </section>
+        <div class="tk-results">
+            <span>{{ page.paginator.count }} login and sign-up screen{{ page.paginator.count|pluralize }}</span><span>Newest first</span>
+        </div>
+        <div class="design-grid">
+            {% for design in page %}
+                <div>
+                    {% include "catalogue/card.html" %}
+                    {% if design.has_guide %}
+                        <p class="tk-muted">
+                            <a href="{{ design.get_absolute_url }}#design-guide-title">Read DESIGN.md</a>
+                        </p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="tk-empty">
+                    <h2>No login or sign-up screens are published yet.</h2>
+                    <p>Browse other references in the library while screens are added.</p>
+                    <a href="{% url 'library' %}">Explore designs →</a>
+                </div>
+            {% endfor %}
+        </div>
+        {% if page.has_other_pages %}
+            <nav class="tk-pagination" aria-label="Login and sign-up example pages">
+                {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+                <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}
