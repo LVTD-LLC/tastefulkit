@@ -6,7 +6,7 @@
     <div class="tk-container library-page tk-arena-page">
         {% for message in messages %}<p class="tk-arena-feedback" role="status">{{ message }}</p>{% endfor %}
         <div class="tk-arena-heading"><div><h1>{% if mode == "personal" %}Good, according to you.{% else %}The community's favorites.{% endif %}</h1><p class="tk-arena-intro">{% if mode == "personal" %}Your choices shape a ranking that is yours alone.{% else %}Real comparisons. Shared favorites. A ranking that grows with every vote.{% endif %}</p></div><a class="tk-button" href="{% url 'voting_arena' %}?kind={{ kind }}">Compare designs →</a></div>
-        {% include "catalogue/arena_nav.html" %}
+        {% include "catalogue/scope_picker.html" %}
         {% if mode == "personal" %}
             <a href="{% url 'project_briefs' %}">Manage project briefs and MCP sharing →</a>
             <div class="tk-taste-summary">

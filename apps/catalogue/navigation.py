@@ -37,9 +37,7 @@ def discovery_navigation(kind, section):
         return reverse(route) + ("?" + urlencode(params) if params else "")
 
     types = dict(visible_kinds())
-    types.update({Design.Kind.UI_LIBRARY: "UI libraries", Design.Kind.LANDING: "Landing pages"})
-    types["ai_skill"] = "AI skills"
-    types["flows"] = "Product flows"
+    types[Design.Kind.LANDING] = "Landing pages"
     if kind not in DIRECTORY_ROUTES:
         types.setdefault(kind, Design.Kind(kind).label)
     return {
@@ -54,7 +52,7 @@ def discovery_navigation(kind, section):
         ],
         "discovery_types": [
             {"label": types[value], "url": destination(section, value), "active": kind == value}
-            for value in [*Design.Kind.values, "flows", "ai_skill"]
-            if value in types and (section == "explore" or value not in DIRECTORY_ROUTES)
+            for value in Design.Kind.values
+            if value in types and value not in DIRECTORY_ROUTES
         ],
     }

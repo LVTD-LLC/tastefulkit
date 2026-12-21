@@ -5,20 +5,39 @@
            class="app-focus tk-header-brand"
            aria-label="TastefulKit homepage">{% include "components/brand_mark.html" %}</a>
         <nav class="tk-header-nav" aria-label="Main navigation">
-            <a class="app-focus tk-header-link" href="{% url 'library' %}">Library</a>
-            <a class="app-focus tk-header-link" href="{% url 'product_flows' %}">Flows</a>
+            <a class="app-focus tk-header-link"
+               href="{% if request.resolver_match.url_name == 'voting_arena' or request.resolver_match.url_name == 'design_rankings' %}{{ discovery_sections.0.url }}{% else %}{% url 'library' %}{% endif %}"
+               {% if request.resolver_match.url_name == "library" or request.resolver_match.url_name == "design_detail" %}aria-current="page"{% endif %}>Library</a>
+            <a class="app-focus tk-header-link"
+               href="{% url 'product_flows' %}"
+               {% if request.resolver_match.url_name == "product_flows" or request.resolver_match.url_name == "product_flow" %}aria-current="page"{% endif %}>Flows</a>
+            <a class="app-focus tk-header-link"
+               href="{% url 'ai_skills' %}"
+               {% if request.resolver_match.url_name == "ai_skills" or request.resolver_match.url_name == "ai_skill_detail" %}aria-current="page"{% endif %}>AI skills</a>
             <details class="tk-header-dropdown"
                      x-data
                      @click.outside="$el.open = false"
                      @keydown.escape.stop="if ($el.open) { $el.open = false; $el.querySelector('summary').focus() }">
                 <summary class="app-focus tk-header-link">More</summary>
                 <div class="tk-header-menu">
-                    <a class="app-focus" href="{% url 'home' %}?kind=landing_page">Designs</a>
-                    <a class="app-focus" href="{% url 'design_md_examples' %}">DESIGN.md</a>
-                    <a class="app-focus" href="{% url 'voting_arena' %}">Arena</a>
                     <a class="app-focus" href="{% url 'ui_libraries' %}">UI libraries</a>
-                    <a class="app-focus" href="{% url 'ai_skills' %}">AI skills</a>
+                    <a class="app-focus" href="{% url 'design_md_examples' %}">DESIGN.md</a>
                     <hr>
+                    {% if discovery_sections %}
+                        {% for item in discovery_sections %}
+                            {% if not forloop.first %}
+                                <a class="app-focus"
+                                   href="{{ item.url }}"
+                                   {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <a class="app-focus" href="{% url 'voting_arena' %}">Arena</a>
+                        <a class="app-focus" href="{% url 'design_rankings' %}">Global ranking</a>
+                        <a class="app-focus" href="{% url 'design_rankings' %}?mode=personal">For you</a>
+                    {% endif %}
+                    <hr>
+                    <a class="app-focus compact-setup" href="{% url 'how_to_use' %}">Agent setup</a>
                     <a class="app-focus" href="{% url 'docs_home' %}">Docs</a>
                     <a class="app-focus" href="{% url 'blog_index' %}">Blog</a>
                 </div>

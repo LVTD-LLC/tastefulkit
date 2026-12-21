@@ -134,7 +134,7 @@ researched pricing. Unknown pricing is labeled as unconfirmed. Library detail
 pages are public; no account is needed. UI libraries are browse-only; Arena and rankings compare visual design references.
 Read-only REST and MCP access continues to use an active account's API key.
 
-Discovery pages share two navigation rows: Explore, Arena, Global ranking and For you, followed by content types. Visual reference types carry across sections. UI libraries and AI skills are Explore-only; entering Arena or rankings from these directories selects landing pages. UI libraries, AI skills and landing pages are always available in Explore; other types appear as published references are added. Explore defaults to landing pages and keeps saved references accessible below the tabs.
+Library, Flows and AI skills are independent destinations. The picker beside search changes the design type or flow format. Filters are local to the current collection. Library defaults to landing pages; published types appear automatically.
 
 ### Install skills into your agent
 
@@ -168,7 +168,7 @@ read-only REST list/detail endpoints at `/api/v1/ai-skills` require a free accou
 API key. Skills are not installed or executed by TastefulKit and do not participate
 in Arena or rankings. UI libraries also remain browse-only in Explore.
 
-Use the header’s **More** menu for Designs (landing pages), UI libraries, AI skills, Docs and Blog. **Arena** opens design voting; rankings remain in discovery tabs. Open your username menu for Settings and Log out.
+Use **More** for UI libraries, DESIGN.md, Arena, Global ranking, For you, Docs and Blog. Voting and rankings retain the selected visual type. Agent setup moves under More on small screens.
 
 AI skill details include source-linked GitHub repository stars and skills.sh
 installs when checked. The web directory defaults to most installs; sort by either popularity count or by name; unknown counts

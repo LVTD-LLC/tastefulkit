@@ -1,0 +1,27 @@
+<details class="scope-picker"
+         x-data
+         @click.outside="$el.open = false"
+         @keydown.escape.stop="if ($el.open) { $el.open = false; $el.querySelector('summary').focus() }">
+    <summary class="app-focus">
+        {% if modes %}
+            {% for value, label in modes.items %}{% if value == view %}{{ label }}{% endif %}{% endfor %}
+        {% else %}
+            {% for item in discovery_types %}{% if item.active %}{{ item.label }}{% endif %}{% endfor %}
+        {% endif %}
+    </summary>
+    {% if modes %}
+        <nav aria-label="Reference format">
+            {% for value, label in modes.items %}
+                <a href="?view={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if value != 'sections' and view != 'sections' %}&amp;state={{ state }}&amp;platform={{ platform }}{% endif %}"
+                   {% if value == view %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+    {% else %}
+        <nav aria-label="Design type">
+            {% for item in discovery_types %}
+                <a href="{{ item.url }}{% if saved %}&amp;saved=1{% endif %}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"
+                   {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+</details>

@@ -378,9 +378,9 @@ preview. Keep framework labels and editorial notes readable; show pricing plans
 as border-separated rows, with billing cadence, source and verification date.
 Do not imply an unknown price is free. Library voting has its own collection tab.
 
-Discovery navigation uses two separate underlined tab rows: section first, content type second. Each row scrolls horizontally on narrow screens without widening the page; active states and keyboard focus remain visible in both themes.
+Library and Flows share a scope picker, search and collapsible filters. Do not mix destinations into the picker. Keep horizontal space for previews instead of a persistent sidebar.
 
-The shared header places Arena, Explore and How to Use beside the brand, with account and theme controls on the right. Explore groups Designs, UI libraries and AI skills above a separator, then Docs and Blog. Account disclosure contains Settings and CSRF-protected logout. On narrow screens the brand sits above the controls; long usernames truncate. Native disclosures preserve no-JS access; Escape and outside clicks dismiss enhanced menus.
+The header highlights Library, Flows and AI skills. More groups resources, Arena and rankings, and help. Agent setup moves inside More on small screens. Preserve native links and keyboard access.
 
 The How to Use guide uses one readable column and three border-separated sections. On mobile, brand/account controls occupy the first row and main navigation the second.
 
@@ -424,7 +424,7 @@ compatibility or endorsements. Cards group the task, supported agents and
 metrics; source links and observation dates live on the detail page. Keep
 installation text inert. Allow explicit copy but never run it.
 
-Gallery screenshots set their own height. Short navigation strips use a
+Gallery screenshots keep their proportions up to a 44svh window (240–380px). Crop tall previews from the top edge down, never the source image. Short navigation strips use a
 single wide column; mixed-format collections use independently flowing
 columns without gray padding. The preview dialog retains the current page
 and brief selections. Preserve the underlying reference links for no-JS use.

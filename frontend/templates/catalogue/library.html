@@ -2,13 +2,14 @@
       content="noindex">{% endblock %}
 {% block content %}
     <div class="tk-container library-page">
-        <h1>{% if saved %}Saved designs{% elif kind == "navigation" %}Navigation examples{% else %}Design library{% endif %}</h1>{% include "catalogue/arena_nav.html" %}{% if user.is_authenticated %}
+        <h1>{% if saved %}Saved designs{% elif kind == "navigation" %}Navigation examples{% else %}Design library{% endif %}</h1>{% if user.is_authenticated %}
         <p class="tk-library-tools">
             <a href="{% url 'library' %}?kind={{ kind }}{% if not saved %}&amp;saved=1{% endif %}">{% if saved %}All references{% else %}Saved references{% endif %}</a> · <a href="{% url 'settings' %}">Account</a></p>{% endif %}
-        <form class="tk-search" role="search" method="get">
+        <form data-browse class="tk-search" role="search" method="get">
             {% if saved %}<input type="hidden" name="saved" value="1">{% endif %}
-            <label for="query">Search this collection</label>
+            <label class="sr-only" for="query">Search this collection</label>
             <div class="tk-search-row">
+                {% include "catalogue/scope_picker.html" %}
                 <input id="query"
                        name="q"
                        type="search"
@@ -19,7 +20,7 @@
             </div>
             <details class="filter-drawer"
                      {% if tag or industry or has_motion or site %}open{% endif %}>
-                <summary>Filters{% if tag %} · {{ tag }}{% endif %}{% if industry %} · {{ industry }}{% endif %}{% if has_motion %} · Motion{% endif %}</summary>
+                <summary>Filters</summary>
                 <div class="tk-filters">
                     {% if site %}<input type="hidden" name="site" value="{{ site }}">{% endif %}
                     <input type="hidden" name="kind" value="{{ kind }}">

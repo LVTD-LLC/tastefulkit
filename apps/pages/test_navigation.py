@@ -33,17 +33,18 @@ def test_shared_header_destinations_and_account_actions(base, member):
         "how_to_use",
     ]:
         assert f'href="{reverse(route)}"' in header
-    assert f'href="{reverse("home")}?kind=landing_page"' in header
+    assert f'href="{reverse("library")}"' in header
     assert header.index(">AI skills</a>") < header.index("<hr") < header.index(">Docs</a>")
     assert (
         header.index(">Library</a>")
         < header.index(">Flows</a>")
+        < header.index(">AI skills</a>")
         < header.index(">More</summary>")
         < header.index(">Arena</a>")
         < header.index(">Agent setup</a>")
     )
     assert "data-theme-toggle" in header
-    assert f'href="{reverse("design_rankings")}"' not in header
+    assert f'href="{reverse("design_rankings")}"' in header
     if member:
         assert username not in header
         assert "&lt;script&gt;" in header

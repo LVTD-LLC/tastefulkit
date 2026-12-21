@@ -2,6 +2,8 @@
 
 ## 2026-12-21
 
+- Replace stacked discovery tabs with a shared Library and Flows toolbar. Move Arena and rankings to More and cap tall gallery previews without trimming detail views.
+
 - Redesign AI Skills with agent and topic filters, installation-focused detail pages and a most-installed default. Fit gallery frames to real thumbnails, show wide navigation strips and add keyboard-accessible preview browsing and zoom.
 
 - Rebuild TastefulKit around agent handoff: a live capture stack, intent-aware search, a three-reference brief builder, responsive design inspector, flow navigation and MCP-first setup. Add canonical metadata and structured data, and include complete visual references and validated flows in the sitemap without changing ingestion.

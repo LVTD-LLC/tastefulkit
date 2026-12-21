@@ -124,12 +124,8 @@ input::placeholder { color: var(--tk-muted); }
 .tk-tags a:hover { color: var(--tk-accent); text-decoration: underline; }
 .library-page { padding-top: 42px; }
 .library-page h1, .tk-how-to h1, .tk-blog-heading h1 { font-weight: 550; letter-spacing: -.055em; }
-.tk-discovery-nav .tk-tabs { margin: 22px 0; }
 .tk-tabs a { font-weight: 550; font-size: 15px; }
 .tk-tabs a:hover { color: var(--tk-accent); }
-.tk-discovery-nav .tk-tabs + .tk-tabs { border: 0; gap: 6px; padding: 6px 4px; }
-.tk-discovery-nav .tk-tabs + .tk-tabs a { border: 0; border-radius: 6px; padding: 10px 14px; font-size: 14px; background: var(--tk-soft); }
-.tk-discovery-nav .tk-tabs + .tk-tabs a[aria-current] { background: var(--tk-ink); color: var(--tk-bg); }
 .tk-search { margin: 22px 0; }
 .tk-search input, .tk-search select { background-color: var(--paper); font-size: 16px; }
 .tk-search select { max-width: 100%; padding-right: 36px; text-overflow: ellipsis; font-size: 14px; }
