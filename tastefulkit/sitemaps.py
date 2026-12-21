@@ -105,17 +105,23 @@ class UILibrarySitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
         return item.updated_at
 
 
-class ReviewedLandingSitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
+class FlowSitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
     def items(self):
-        from apps.catalogue.models import Design
+        from apps.catalogue.flows import published_flows
+
+        paths = [reverse("product_flow", args=[flow.pk]) for flow, _ in published_flows()]
+        return [reverse("product_flows"), *paths] if paths else []
+
+    def location(self, item):
+        return item
+
+
+class ReferenceSitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
+    def items(self):
+        from apps.catalogue.discovery import INDEXABLE
         from apps.catalogue.services import visible_designs
 
-        return (
-            visible_designs()
-            .filter(kind=Design.Kind.LANDING)
-            .exclude(review_summary="")
-            .only("id", "kind", "updated_at")
-        )
+        return visible_designs().filter(INDEXABLE).order_by("id").only("id", "kind", "updated_at")
 
     def lastmod(self, item):
         return item.updated_at
@@ -132,7 +138,8 @@ class AISkillSitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
 
 
 sitemaps = {
-    "reviewed_landings": ReviewedLandingSitemap,
+    "references": ReferenceSitemap,
+    "flows": FlowSitemap,
     "ai_skills": AISkillSitemap,
     "ui_libraries": UILibrarySitemap,
     "static": StaticViewSitemap,

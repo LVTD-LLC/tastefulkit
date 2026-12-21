@@ -39,6 +39,7 @@
     });
         </script>
         <script defer src="{% static 'vendors/js/htmx.min.js' %}"></script>
+        <script type="module" src="{% static 'js/selection-init.js' %}"></script>
         <script defer src="{% static 'vendors/js/alpine.min.js' %}"></script>
         <script type="module" src="{% static 'js/app.js' %}"></script>
     </head>
@@ -50,9 +51,10 @@
         {% block site_shell %}
             <div class="min-h-dvh bg-white text-gray-950 dark:bg-gray-950 dark:text-gray-100">
                 {% include "components/site_header.html" %}
-                <main class="isolate min-w-0">
+                <main class="isolate min-w-0" x-data="referenceSelection">
                     {% block content %}
                     {% endblock content %}
+                    {% include "catalogue/selection.html" %}
                 </main>
                 <footer class="border-t border-gray-950/10 bg-white dark:border-white/10 dark:bg-gray-950">
                     <div class="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-12 font-mono text-base sm:flex-row sm:items-end sm:justify-between sm:text-sm lg:px-8">
@@ -60,11 +62,14 @@
                             <a href="{% url 'landing' %}"
                                class="app-focus inline-flex shrink-0"
                                aria-label="TastefulKit homepage">{% include "components/brand_mark.html" %}</a>
-                            <p class="mt-4 max-w-[34ch] text-gray-600 dark:text-gray-300">Discover design references tuned to your taste.</p>
+                            <p class="mt-4 max-w-[34ch] text-gray-600 dark:text-gray-300">Design references for people and coding agents.</p>
                             <p class="mt-2 text-gray-500 dark:text-gray-400">© {% now "Y" %} TastefulKit</p>
                         </div>
                         <nav class="grid grid-cols-2 gap-x-8 gap-y-4 text-gray-600 dark:text-gray-300 sm:flex sm:flex-wrap sm:justify-end"
                              aria-label="Footer navigation">
+                            <a href="{% url 'design_md_examples' %}">DESIGN.md</a>
+                            <a href="{% url 'product_flows' %}">Product flows</a>
+                            <a href="/docs/api-reference/mcp/">MCP</a>
                             <a class="app-focus hover:text-gray-950 dark:hover:text-white"
                                href="{% url 'tools_index' %}">tools</a>
                             <a class="app-focus hover:text-gray-950 dark:hover:text-white"
@@ -81,6 +86,9 @@
                 </footer>
             </div>
         {% endblock site_shell %}
+        {% if schema %}
+            {% structured_data schema %}
+        {% endif %}
         {% block schema %}
         {% endblock schema %}
     </body>

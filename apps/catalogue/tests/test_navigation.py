@@ -66,7 +66,8 @@ def test_directory_navigation_and_default_explore(client, user, components):
     assert b"/ai-skills/" in response.content
     assert b'href="/flows/"' in response.content
     assert b"/arena/?kind=landing_page" in client.get("/flows/").content
-    assert b"/flows/" not in client.get("/arena/").content
+    arena = client.get("/arena/")
+    assert all(item["url"] != "/flows/" for item in arena.context["discovery_types"])
     client.force_login(user)
     response = client.get("/explore/")
     assert all(d.kind == "landing_page" for d in response.context["page"])
@@ -81,3 +82,9 @@ def test_component_vote_redirect_stays_in_type(client, components):
         {"kind": "cta", "token": response.context["token"], "choice": str(pair[0].pk)},
     )
     assert result.url == "/arena/?kind=cta"
+
+
+def test_home_search_follows_intent_but_explicit_tabs_stay_selected(client, components):
+    query = {"q": "login form"}
+    assert client.get("/explore/", {**query, "kind": "auto"}).context["kind"] == "auth_form"
+    assert client.get("/explore/", {**query, "kind": "hero"}).context["kind"] == "hero"

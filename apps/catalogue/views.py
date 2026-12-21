@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from apps.catalogue.arena import eligible_designs, ranked_designs, save_counts
+from apps.catalogue.discovery import INDEXABLE, absolute, ordered_examples, reference_schema
 from apps.catalogue.flows import related_flows
 from apps.catalogue.models import Design, SavedDesign, Tag, TasteProfile
 from apps.catalogue.navigation import DIRECTORY_ROUTES, discovery_navigation, selected_kind
@@ -27,10 +28,26 @@ from apps.catalogue.services import (
 @never_cache
 def landing(request):
     designs, _ = ranked_designs(request.user, mode="global", kind=Design.Kind.LANDING)
+    top = designs[:6]
+    recent = (
+        eligible_designs()
+        .filter(kind=Design.Kind.LANDING, viewport_width__gte=1024)
+        .order_by("-created_at", "id")[:5]
+    )
     return render(
         request,
         "pages/landing-page.html",
-        {"designs": designs[:6]},
+        {
+            "designs": top,
+            "recent": list(recent),
+            "schema": ordered_examples(
+                "Top-ranked landing pages",
+                absolute("/"),
+                ((d.title, d.get_absolute_url()) for d in top),
+            )
+            if top
+            else None,
+        },
     )
 
 
@@ -51,6 +68,9 @@ def library(request):
     # retaining the full scope, and offer a link rather than switching tabs.
     intent = intent_for(query)
     target = intent.kind if intent and intent.kind not in DIRECTORY_ROUTES else kind
+    # The homepage has no selected tab, so open the detected type directly.
+    if request.GET.get("kind") == "auto":
+        kind = target
     designs, mode = search_designs(
         query,
         target,
@@ -239,7 +259,11 @@ def detail(request, pk):
     if request.user.is_authenticated and not request.user.is_active:
         return redirect("account_login")
     design = get_object_or_404(
-        visible_designs().select_related("site").prefetch_related("tags"), pk=pk
+        visible_designs()
+        .annotate(indexable=INDEXABLE)
+        .select_related("site")
+        .prefetch_related("tags"),
+        pk=pk,
     )
     return render(
         request,
@@ -247,6 +271,7 @@ def detail(request, pk):
         {
             "design": design,
             "related_flows": related_flows(design),
+            "schema": reference_schema(design) if design.indexable else None,
             "related_designs": related_designs(design)[:6],
             **save_controls(request.user, design),
         },

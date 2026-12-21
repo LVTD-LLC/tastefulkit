@@ -120,6 +120,12 @@ def test_flow_review(client, admin_key, django_user_model, qdrant_store, tmp_pat
     assert not ProductFlow.objects.get().published
     Design.objects.update(published=True)
     assert publish().json() == created.json() | {"published": True}
+    path = f"/flows/{created.json()['id']}/"
+    assert path in client.get("/sitemap.xml").text
+    assert "ItemList" in client.get(path).text
+    Design.objects.filter(pk=ids[1]).update(published=False)
+    assert path not in client.get("/sitemap.xml").text
+    Design.objects.update(published=True)
     ProductFlow.objects.update(published=False)
     assert publish().status_code == 409
     revised = manifest | {"title": "Fixed action", "expected_revision": 1}

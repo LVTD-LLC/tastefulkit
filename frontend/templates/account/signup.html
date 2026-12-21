@@ -6,16 +6,10 @@
     {% page_metadata "account_signup" %}
 {% endblock %}
 {% block content %}
-    <div class="flex justify-center items-center px-4 py-12 my-4 sm:px-6 lg:px-8">
-        <div class="space-y-8 w-full max-w-md">
-            <div>
-                <h2 class="mt-6 text-3xl font-extrabold text-center text-gray-900 dark:text-gray-100">Create your account</h2>
-                <p class="mt-2 text-sm text-center text-gray-600 dark:text-gray-300">
-                    Or
-                    <a href="{% url 'account_login' %}"
-                       class="font-medium text-orange-600 hover:text-orange-500">login if you have one already.</a>
-                </p>
-            </div>
+    <div class="auth-studio">
+        <div>
+            <h1>Get your API key.</h1>
+            <p>Save designs and connect your agent for free. Already registered? <a href="{% url 'account_login' %}{% if redirect_field_value %}?next={{ redirect_field_value|urlencode }}{% endif %}">Sign in</a></p>
             <form class="mt-8 space-y-6"
                   id="signup_form"
                   method="post"
@@ -23,15 +17,15 @@
                 {% csrf_token %}
                 {{ form.non_field_errors | safe }}
                 <input type="hidden" name="remember" value="true" />
-                <div class="-space-y-px rounded-md shadow-sm">
+                <div class="auth-fields">
                     <div>
                         {{ form.email.errors | safe }}
-                        <label for="email" class="sr-only">Email</label>
+                        <label for="email" class="auth-label">Email</label>
                         {% render_field form.email id="email" name="email" placeholder="Email" type="email" autocomplete="email" required="True" class="block relative px-3 py-2 w-full placeholder-gray-500 text-gray-900 bg-white dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-400 rounded-none rounded-t-md border border-gray-300 dark:border-gray-700 appearance-none focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm" %}
                     </div>
                     <div>
                         {{ form.password1.errors | safe }}
-                        <label for="password1" class="sr-only">Password</label>
+                        <label for="password1" class="auth-label">Password</label>
                         {% render_field form.password1 id="password1" name="password1" placeholder="Password" type="password" autocomplete="current-password" required="True" class="block relative px-3 py-2 w-full placeholder-gray-500 text-gray-900 bg-white dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-400 rounded-none rounded-b-md border border-gray-300 dark:border-gray-700 appearance-none focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm" %}
                     </div>
                 </div>
@@ -41,20 +35,7 @@
                            value="{{ redirect_field_value }}" />
                 {% endif %}
                 <div>
-                    <button type="submit"
-                            class="relative flex justify-center w-full px-4 py-2 text-sm font-medium text-white bg-orange-600 border border-transparent border-solid rounded-md group hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
-                        <span class="flex absolute inset-y-0 left-0 items-center pl-3">
-                            <!-- Heroicon name: solid/lock-closed -->
-                            <svg class="w-5 h-5 text-orange-500 group-hover:text-orange-400"
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 viewBox="0 0 20 20"
-                                 fill="currentColor"
-                                 aria-hidden="true">
-                                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
-                            </svg>
-                        </span>
-                        Sign up
-                    </button>
+                    <button type="submit" class="tk-button studio-primary w-full">Sign up</button>
                 </div>
             </form>
             {% if PASSKEY_SIGNUP_ENABLED and signup_by_passkey_url %}

@@ -41,10 +41,10 @@ PAGES = {
         "alt": "TastefulKit design references",
     },
     "landing": {
-        "title": "Landing Page Inspiration for You & Your Agent | TastefulKit",
+        "title": "UI Design References & Landing Page Inspiration | TastefulKit",
         "description": (
-            "Find landing pages you love with personalized pairwise rankings, then give "
-            "your coding agent the references to build from."
+            "Explore real landing pages, product screens and step-by-step flows. Give "
+            "your coding agent screenshots and DESIGN.md guides through MCP or REST."
         ),
         "image": "brand/home-social-preview.png",
         "alt": (

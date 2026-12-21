@@ -1,6 +1,8 @@
 {% extends "base_landing.html" %}
 {% block meta %}
     <title>Product flows, screens and page sections · TastefulKit</title>
+    <meta name="description"
+          content="Browse real product flows with ordered screenshots, user actions and interface states. Filter by platform or find individual screens and page sections.">
     <link rel="canonical" href="{{ canonical_url }}">
     {% if request.GET or not results.total %}<meta name="robots" content="noindex, follow">{% endif %}
 {% endblock %}
@@ -8,7 +10,7 @@
     <div class="tk-container library-page">
         <h1>Product flows</h1>
         <p class="tk-description">Follow a task from start to finish, inspect a single screen or compare page sections.</p>
-        {% include "catalogue/arena_nav.html" %}
+        {% include "catalogue/arena_nav.html" with sections_only=True %}
         <nav class="tk-tabs" aria-label="Reference format">
             {% for value, label in modes.items %}
                 <a href="?view={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if value != 'sections' and view != 'sections' %}&amp;state={{ state }}&amp;platform={{ platform }}{% endif %}"

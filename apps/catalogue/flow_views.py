@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from apps.catalogue.discovery import journey_schema
 from apps.catalogue.flows import SECTIONS, flow_detail, search_flows, search_sections
 from apps.catalogue.navigation import discovery_navigation
 from apps.catalogue.services import clean_search_text
@@ -72,5 +73,5 @@ def detail(request, pk):
     return render(
         request,
         "catalogue/flow_detail.html",
-        {"flow": flow, "platform": PLATFORMS[flow["platform"]]},
+        {"flow": flow, "schema": journey_schema(flow), "platform": PLATFORMS[flow["platform"]]},
     )

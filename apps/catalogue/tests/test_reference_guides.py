@@ -55,3 +55,35 @@ def test_review_publication_and_visibility(client, user):
     assert client.get(detail).status_code == 404
     with pytest.raises(Design.DoesNotExist):
         apply_review(row, write=True)
+
+
+def test_complete_screen_is_citable_without_signed_asset_links(client, user):
+    import json
+
+    from bs4 import BeautifulSoup
+
+    screen = Design.objects.create(
+        title="Login </script> form",
+        source_url="https://example.com/",
+        kind="auth_form",
+        description="A single email field with an inline recovery link.",
+        submitted_by=user,
+        capture_status="ready",
+        screenshot="login.png",
+        thumbnail="small.png",
+        design_markdown="# Login\nSingle column",
+    )
+    path = screen.get_absolute_url()
+    assert path in client.get("/sitemap.xml").text
+    page = BeautifulSoup(client.get(path).content, "html.parser")
+    assert page.select_one("link[rel=canonical]")["href"].endswith(path)
+    assert page.select_one("meta[name=robots]")["content"] == "index, follow"
+    data = json.loads(page.select_one('script[type="application/ld+json"]').string)
+    assert data["name"] == screen.title
+    assert data["url"].endswith(path)
+    assert "login.png" not in str(data)
+    assert path in page.select_one("#agent-brief").text
+    screen.design_markdown = ""
+    screen.save()
+    assert path not in client.get("/sitemap.xml").text
+    assert 'content="noindex"' in client.get(path).text

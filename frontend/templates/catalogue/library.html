@@ -1,5 +1,72 @@
-{% extends "base_landing.html" %}{% block meta %}<title>Explore designs · TastefulKit</title><meta name="robots" content="noindex">{% endblock %}{% block content %}<div class="tk-container library-page"><h1>{% if saved %}The keepers.{% else %}Find your kind of good.{% endif %}</h1>{% include "catalogue/arena_nav.html" %}{% if user.is_authenticated %}<p class="tk-library-tools"><a href="{% url 'library' %}?kind={{ kind }}{% if not saved %}&amp;saved=1{% endif %}">{% if saved %}All references{% else %}Saved references{% endif %}</a> · <a href="{% url 'settings' %}">Account</a></p>{% endif %}<form class="tk-search" method="get">{% if saved %}<input type="hidden" name="saved" value="1">{% endif %}<label for="query">Describe the design you have in mind</label><div class="tk-search-row"><input id="query"
-       name="q"
-       value="{{ q }}"
-       maxlength="300"
-       placeholder="Warm, minimal landing page with bold typography"><button class="tk-button" type="submit">Find inspiration ↗</button></div><div class="tk-filters">{% if site %}<input type="hidden" name="site" value="{{ site }}">{% endif %}<input type="hidden" name="kind" value="{{ kind }}"><label>Style<select name="tag"><option value="">All styles</option>{% for item in tags %}<option value="{{ item.name }}" {% if tag == item.name %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label><label>Industry<select name="industry"><option value="">All industries</option>{% for item in industries %}<option value="{{ item }}" {% if industry == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label><label>Motion<select name="has_motion"><option value="">All designs</option><option value="1" {% if has_motion %}selected{% endif %}>Has motion</option></select></label><a href="{% url 'library' %}?kind={{ kind }}{% if saved %}&amp;saved=1{% endif %}">Reset filters</a></div></form>{% if not q and not saved %}<p class="tk-muted"><a href="{% url 'design_md_examples' %}">Browse references with a DESIGN.md guide →</a></p>{% endif %}{% if kind == "auth_form" and not q and not saved %}<p class="tk-muted"><a href="{% url 'login_page_examples' %}">See every login and sign-up page example on one page →</a></p>{% endif %}{% if kind == "footer" and not q and not saved %}<p class="tk-muted"><a href="{% url 'website_footer_examples' %}">See every website footer example on one page →</a></p>{% endif %}<div class="tk-results"><span>{{ page.paginator.count }} design{{ page.paginator.count|pluralize }}</span><span>{% if search_mode == "semantic" %}Text + related designs{% elif q %}Text matches{% else %}Newest first{% endif %}</span></div><div class="design-grid">{% for design in page %}{% include "catalogue/card.html" %}{% empty %}<div class="tk-empty">{% include "catalogue/search_empty.html" %}</div>{% endfor %}</div>{% if page.has_other_pages %}<nav class="tk-pagination" aria-label="Results pages">{% if page.has_previous %}<a href="?{{ query_params }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?{{ query_params }}&page={{ page.next_page_number }}">Next →</a>{% endif %}</nav>{% endif %}</div>{% endblock %}
+{% extends "base_landing.html" %}{% block meta %}<title>Explore designs · TastefulKit</title><meta name="robots"
+      content="noindex">{% endblock %}
+{% block content %}
+    <div class="tk-container library-page">
+        <h1>{% if saved %}Saved designs{% else %}Design library{% endif %}</h1>{% include "catalogue/arena_nav.html" %}{% if user.is_authenticated %}
+        <p class="tk-library-tools">
+            <a href="{% url 'library' %}?kind={{ kind }}{% if not saved %}&amp;saved=1{% endif %}">{% if saved %}All references{% else %}Saved references{% endif %}</a> · <a href="{% url 'settings' %}">Account</a></p>{% endif %}
+        <form class="tk-search" role="search" method="get">
+            {% if saved %}<input type="hidden" name="saved" value="1">{% endif %}
+            <label for="query">Search this collection</label>
+            <div class="tk-search-row">
+                <input id="query"
+                       name="q"
+                       type="search"
+                       value="{{ q }}"
+                       maxlength="300"
+                       placeholder="Style, brand or task">
+                <button class="tk-button" type="submit">Search →</button>
+            </div>
+            <details class="filter-drawer"
+                     {% if tag or industry or has_motion or site %}open{% endif %}>
+                <summary>Filters{% if tag %} · {{ tag }}{% endif %}{% if industry %} · {{ industry }}{% endif %}{% if has_motion %} · Motion{% endif %}</summary>
+                <div class="tk-filters">
+                    {% if site %}<input type="hidden" name="site" value="{{ site }}">{% endif %}
+                    <input type="hidden" name="kind" value="{{ kind }}">
+                    <label>
+                        Style<select name="tag">
+                        <option value="">All styles</option>{% for item in tags %}
+                        <option value="{{ item.name }}"
+                                {% if tag == item.name %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>
+                    Industry<select name="industry">
+                    <option value="">All industries</option>{% for item in industries %}
+                    <option value="{{ item }}"
+                            {% if industry == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>
+                Motion<select name="has_motion">
+                <option value="">All designs</option>
+                <option value="1" {% if has_motion %}selected{% endif %}>Has motion</option>
+                </select>
+            </label>
+            <button type="submit" class="tk-button tk-button-quiet">Apply filters</button>
+            <a href="{% url 'library' %}?kind={{ kind }}{% if saved %}&amp;saved=1{% endif %}">Reset filters</a>
+        </div>
+    </details>
+</form>
+{% if not q and not saved %}
+    <p class="tk-muted">
+        <a href="{% url 'design_md_examples' %}">Browse references with a DESIGN.md guide →</a></p>{% endif %}{% if kind == "auth_form" and not q and not saved %}
+        <p class="tk-muted">
+            <a href="{% url 'login_page_examples' %}">See every login and sign-up page example on one page →</a></p>{% endif %}{% if kind == "footer" and not q and not saved %}
+            <p class="tk-muted">
+                <a href="{% url 'website_footer_examples' %}">See every website footer example on one page →</a></p>{% endif %}
+            <div class="tk-results"><span>{{ page.paginator.count }} design{{ page.paginator.count|pluralize }}</span><span>{% if search_mode == "semantic" %}Text + related designs{% elif q %}Text matches{% else %}Newest first{% endif %}</span>
+            </div>
+            <div class="design-grid">
+                {% for design in page %}
+                    {% include "catalogue/card.html" %}
+                {% empty %}
+                    <div class="tk-empty">{% include "catalogue/search_empty.html" %}</div>
+                {% endfor %}
+            </div>
+            {% if page.has_other_pages %}
+                <nav class="tk-pagination" aria-label="Results pages">{% if page.has_previous %}<a href="?{{ query_params }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?{{ query_params }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    {% endblock %}

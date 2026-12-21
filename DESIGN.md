@@ -1,73 +1,73 @@
 ---
 version: alpha
 name: "TastefulKit"
-description: "Default SaaS design system for TastefulKit. Replace these tokens and notes as the product identity matures."
+description: "TastefulKit reference studio: ink, warm paper, ultramarine and real interface captures."
 colors:
-  primary: "#15803D"
-  primary-hover: "#166534"
-  primary-soft: "#DCFCE7"
-  secondary: "#0F172A"
-  secondary-soft: "#E2E8F0"
-  accent: "#2563EB"
-  neutral: "#F8FAFC"
+  primary: "#393BE7"
+  primary-hover: "#2829AD"
+  primary-soft: "#E8E8FF"
+  secondary: "#18181C"
+  secondary-soft: "#DCDCD9"
+  accent: "#3639D9"
+  neutral: "#FAF9F6"
   surface: "#FFFFFF"
-  surface-muted: "#F1F5F9"
-  surface-dark: "#020617"
-  border: "#E2E8F0"
-  border-dark: "#1E293B"
-  text: "#0F172A"
-  text-muted: "#475569"
+  surface-muted: "#EEEDE9"
+  surface-dark: "#141417"
+  border: "#DCDCD9"
+  border-dark: "#393940"
+  text: "#18181C"
+  text-muted: "#60616B"
   text-inverse: "#FFFFFF"
   success: "#166534"
   warning: "#F59E0B"
   danger: "#DC2626"
 typography:
   headline-display:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 60px
     fontWeight: 800
     lineHeight: 1
     letterSpacing: -0.04em
   headline-lg:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 48px
     fontWeight: 800
     lineHeight: 1.05
     letterSpacing: -0.035em
   headline-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 30px
     fontWeight: 700
     lineHeight: 1.15
     letterSpacing: -0.025em
   headline-sm:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 24px
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: -0.015em
   body-lg:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 18px
     fontWeight: 400
     lineHeight: 1.65
   body-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.65
   body-sm:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.55
   label-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.3
   label-caps:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: DM Sans, ui-sans-serif, system-ui, sans-serif
     fontSize: 12px
     fontWeight: 700
     lineHeight: 1
@@ -180,9 +180,7 @@ components:
 
 This file is the project-level design source of truth for humans and AI coding agents. It follows the public Google Labs Code [`DESIGN.md`](https://github.com/google-labs-code/design.md) alpha format: YAML design tokens first, then markdown guidance explaining how to apply them.
 
-The default style is intentionally generic for a modern Django SaaS product: clean, trustworthy, accessible, and easy to customize after generation. Treat this as a starting point, not a permanent brand identity. The default register is product UI with marketing surfaces: authenticated screens should feel quiet and task-focused, while landing/pricing pages can be more expressive without becoming decorative.
-
-When the product direction is clearer, update this file before making broad UI changes. Keep the tokens and prose aligned so different agents and tools produce consistent interfaces.
+Treat the product as a reference studio. Show the real interface first; let visitors inspect the evidence and hand a brief to an agent before requesting an account. Reserve ultramarine for actionable emphasis. Use generous negative space around screenshots and compact controls around search and filtering.
 
 ## Brand identity
 
@@ -214,21 +212,19 @@ reference previews from the top, and retain readable branding at feed size.
 
 ## Colors
 
-The default palette uses practical SaaS neutrals with one confident primary color.
+Warm neutrals keep attention on the reference.
 
-- **Primary (#15803D):** Main action color for CTAs, selected states, success-adjacent highlights, and the most important conversion path.
-- **Secondary (#0F172A):** Deep slate for headlines, app chrome, and high-contrast UI surfaces.
-- **Accent (#2563EB):** Secondary action/link color. Use it for navigation emphasis and informational affordances, not the main conversion path.
-- **Neutral/Surface (#F8FAFC / #FFFFFF / #F1F5F9):** Light surfaces for pages, cards, forms, dashboards, and marketing sections.
+- **Primary (#393BE7):** Main action color for CTAs, selected states, and the most important conversion path.
+- **Secondary (#18181C):** Ink for headlines, app chrome, and high-contrast UI surfaces.
+- **Accent (#3639D9):** Secondary action/link color. Use it for navigation emphasis and informational affordances, not the main conversion path.
+- **Neutral/Surface (#FAF9F6 / #FFFFFF / #EEEDE9):** Light surfaces for pages, cards, forms, dashboards, and marketing sections.
 - **Semantic colors:** Green for success, amber for warning, red for destructive or error states.
-
-If your generated project needs a different brand, start by changing `primary`, `primary-hover`, `primary-soft`, and `accent`, then review button, badge, and link components.
 
 Check contrast whenever colors move. Body copy, helper text, labels, placeholders, and disabled-but-readable text must meet WCAG AA contrast on both light and dark surfaces. Gray text on tinted backgrounds often fails; use a darker shade of the surface hue or move closer to `text`.
 
 ## Typography
 
-Use a system sans-serif stack for speed, reliability, and low setup friction. Add a brand font later only if it improves the product enough to justify the dependency.
+Self-host DM Sans for interface text and Newsreader italic for display emphasis. Serve Latin variable fonts with swap and a system fallback.
 
 - **Headlines:** Bold with restrained tight tracking for landing pages, docs intros, and major empty states. Keep display tracking at `-0.04em` or looser.
 - **Body:** 16px default with generous line height for readable forms, settings pages, docs, and dashboards.
@@ -318,7 +314,7 @@ Before shipping generated-project UI changes:
 
 ## TastefulKit library identity
 
-The public catalogue uses warm paper (#f8f7f3), dark ink (#242922), and terracotta (#b34424). Dark mode swaps to deep green-black and light warm text. Use system sans for product UI and Georgia italic for the hero's single “taste” accent. Catalogue screenshots provide the visual interest: no generated mock examples or invented activity counts. Shared rules live in frontend/src/styles/tastefulkit.css. The library grid is three/two/one columns at desktop/tablet/mobile; all controls retain keyboard focus states.
+The public catalogue uses paper (#faf9f6), ink (#18181c) and ultramarine (#393be7). Dark mode uses graphite and periwinkle accents. Shared rules live in frontend/src/styles/studio.css and tastefulkit.css. Frame recent desktop examples in a manually controlled print stack; keep the image stationary until interaction. Use a single-page selection tray with ordered roles, not a second saved collection. Keep the primary handoff visible alongside the capture on desktop and directly below it on mobile.
 
 ### Theme control
 
@@ -373,7 +369,7 @@ the sticky header, and tables/code overflow within labeled, keyboard-focusable r
 article, not the viewport.
 Shared blog rules live in `frontend/src/styles/tastefulkit.css`.
 
-Design detail screenshots shrink-wrap to their natural proportions, capped at 800px wide and the available width. Cap height at 800px or 75vh, whichever is smaller, with keyboard-accessible scrolling for tall images. Never upscale small assets. Catalogue thumbnails use centered scale-down fitting inside consistent card frames: show the whole image without cropping or distortion. Related references use the existing catalogue cards below the preview.
+Design detail screenshots shrink-wrap within a sticky preview, with keyboard scrolling capped at 70vh or 50vh on small screens. Desktop landing previews use a top crop; mobile and component previews preserve the entire capture. Keep related references below the inspector.
 
 ### UI library directory
 

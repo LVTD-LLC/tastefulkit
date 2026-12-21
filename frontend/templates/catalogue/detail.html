@@ -1,107 +1,163 @@
-{% extends "base_landing.html" %}{% load social_metadata %}{% block meta %}{% if design.kind == "landing_page" %}{% design_metadata design.pk design.title design.review_summary %}{% else %}<title>{{ design.title }} · TastefulKit</title><meta name="robots" content="noindex">{% endif %}{% endblock %}{% block content %}<div class="tk-container library-page"><a class="tk-back" href="{% url 'library' %}">← Back to the library</a>{% if design.kind == "auth_form" %}<p class="tk-muted"><a href="{% url 'login_page_examples' %}">See all login and sign-up page examples →</a></p>{% elif design.kind == "footer" %}<p class="tk-muted"><a href="{% url 'website_footer_examples' %}">See all website footer examples →</a></p>{% endif %}<div class="tk-detail-heading"><div><p class="tk-kicker">{{ design.get_kind_display }}{% if design.industry %} · {{ design.industry }}{% endif %}</p><h1>{{ design.title }}</h1></div>{% if user.is_authenticated %}<form method="post" action="{% url 'save_design' design.pk %}">{% csrf_token %}<input type="hidden"
-       name="bundle_version"
-       value="{{ design.bundle_version|default_if_none:'' }}"><button class="tk-button"
-        name="action"
-        value="{% if is_saved %}remove{% else %}save{% endif %}">{% if is_saved %}Saved ✓ · Remove{% else %}Save design +{% endif %}</button></form>{% else %}<a class="tk-button"
-   href="{% url 'account_login' %}?next={{ request.path|urlencode }}">Sign in to save</a>{% endif %}</div>
-{% if is_saved %}
-    <form method="post"
-          class="tk-save-taste ph-no-capture"
-          action="{% url 'save_taste' save_id %}"
-          data-markdown-exclude>
-        {% csrf_token %}
-        <input type="hidden" name="generation" value="{{ taste_generation }}">
-        <input type="hidden"
-               name="bundle_version"
-               value="{{ design.bundle_version|default_if_none:'' }}">
-        {% if using_save %}
-            <p>This save shapes your recommendations. Pausing keeps the design and your project notes.</p>
-            <button type="submit"
-                    class="tk-button tk-button-quiet"
-                    name="action"
-                    value="pause">Pause this save</button>
-        {% else %}
-            <p>This save does not shape your recommendations. Use the current version for recommendations?</p>
-            <button type="submit"
-                    class="tk-button tk-button-quiet"
-                    name="action"
-                    value="include">Use for taste</button>
-        {% endif %}
-    </form>
-{% endif %}
-<p class="tk-description">{{ design.description }}</p><div class="tk-tags">{% for item in design.tags.all %}<a href="{% url 'library' %}?tag={{ item.name|urlencode }}">{{ item.name }}</a>{% endfor %}</div><div class="tk-source"><a href="{{ design.source_url }}"
-   target="_blank"
-   rel="noopener noreferrer">Visit original website ↗</a><span>Captured {{ design.captured_at|date:'M j, Y' }} · {{ design.viewport_width }}px wide</span></div>{% if related_flows %}
-<nav class="tk-tags" aria-label="Product flows">
-    {% for flow, position in related_flows %}
-        <a href="{% url 'product_flow' flow.pk %}#step-{{ position }}">{{ flow.title }} · Step {{ position }} of {{ flow.steps|length }} →</a>
-    {% endfor %}
-</nav>
-{% endif %}
-{% if design.design_markdown %}
-    <section class="tk-design-guide" aria-labelledby="design-guide-title">
-        <h2 id="design-guide-title">Build with this design</h2>
-        {% if design.review_summary %}<p>{{ design.review_summary }}</p>{% endif %}
-        <p>Download DESIGN.md into your project and ask your coding agent to follow it alongside this reference. Review inferred values against the original before implementation.</p>
-        <div class="tk-guide-actions">
-            <button type="button"
-                    class="tk-button"
-                    data-copy-button
-                    data-copy-source="#design-markdown">Copy DESIGN.md</button>
-            <a class="tk-button" href="{% url 'design_markdown' design.pk %}">Download DESIGN.md ↓</a>
+{% extends "base_landing.html" %}
+{% load social_metadata %}
+{% block meta %}
+    {% reference_metadata design %}
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page">
+        <a class="tk-back"
+           href="{% url 'library' %}?kind={{ design.kind }}">← Back to the library</a>{% if design.kind == "auth_form" %}
+        <p class="tk-muted">
+            <a href="{% url 'login_page_examples' %}">See all login and sign-up page examples →</a></p>{% elif design.kind == "footer" %}
+            <p class="tk-muted">
+                <a href="{% url 'website_footer_examples' %}">See all website footer examples →</a></p>{% endif %}
+            <div class="inspector">
+                <div class="inspector-media">
+                    {% if design.video %}
+                        <section data-motion-detail
+                                 class="tk-motion-detail"
+                                 aria-label="Design preview">
+                            <div class="tk-motion-switch"
+                                 data-motion-switch
+                                 hidden
+                                 aria-label="Preview format">
+                                <button type="button"
+                                        class="tk-button tk-button-quiet"
+                                        data-motion-view="video"
+                                        aria-pressed="true">Motion</button>
+                                <button type="button"
+                                        class="tk-button tk-button-quiet"
+                                        data-motion-view="screenshot"
+                                        aria-pressed="false">Screenshot</button>
+                            </div>
+                            <div data-motion-panel="video">
+                                <video controls
+                                       muted
+                                       loop
+                                       playsinline
+                                       preload="none"
+                                       poster="{{ design.thumbnail.url }}"
+                                       aria-label="Motion preview of {{ design.title }}"
+                                       aria-describedby="motion-notes">
+                                    <source src="{{ design.video.url }}" type="video/mp4">
+                                    Your browser cannot play this preview. The screenshot is available below.
+                                </video>
+                                <p class="tk-muted"
+                                   data-motion-error
+                                   hidden>Motion preview unavailable. Try reloading this page or use the screenshot.</p>
+                                <p class="tk-motion-notes" id="motion-notes">{{ design.motion_notes }}</p>
+                            </div>
+                    {% endif %}
+                    <div {% if design.video %}data-motion-panel="screenshot"{% endif %}
+                         class="tk-shot-viewport"
+                         tabindex="0"
+                         role="region"
+                         aria-label="{{ design.title }} screenshot">
+                        <img class="tk-fullshot"
+                             src="{{ design.screenshot.url }}"
+                             alt="Full screenshot of {{ design.title }}">
+                    </div>
+                    {% if design.video %}
+                        </section>
+                    {% endif %}
+                </div>
+                <div class="inspector-notes">
+                    <div class="tk-detail-heading">
+                        <div>
+                            <p class="tk-kicker">{{ design.get_kind_display }}{% if design.industry %} · {{ design.industry }}{% endif %}</p>
+                            <h1>{{ design.title }}</h1>
+                        </div>
+                    </div>
+                    <p class="tk-description">{{ design.description }}</p>
+                    {% include "catalogue/handoff.html" %}
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'save_design' design.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden"
+                                   name="bundle_version"
+                                   value="{{ design.bundle_version|default_if_none:'' }}">
+                            <button class="tk-button tk-button-quiet"
+                                    name="action"
+                                    value="{% if is_saved %}remove{% else %}save{% endif %}">{% if is_saved %}Saved ✓ · Remove{% else %}Save design +{% endif %}</button>
+                        </form>{% else %}<a class="tk-button tk-button-quiet"
+   href="{% url 'account_login' %}?next={{ request.path|urlencode }}">Sign in to save</a>{% endif %}
+                    {% if is_saved %}
+                        <form method="post"
+                              class="tk-save-taste ph-no-capture"
+                              action="{% url 'save_taste' save_id %}"
+                              data-markdown-exclude>
+                            {% csrf_token %}
+                            <input type="hidden" name="generation" value="{{ taste_generation }}">
+                            <input type="hidden"
+                                   name="bundle_version"
+                                   value="{{ design.bundle_version|default_if_none:'' }}">
+                            {% if using_save %}
+                                <p>This save shapes your recommendations. Pausing keeps the design and your project notes.</p>
+                                <button type="submit"
+                                        class="tk-button tk-button-quiet"
+                                        name="action"
+                                        value="pause">Pause this save</button>
+                            {% else %}
+                                <p>This save does not shape your recommendations. Use the current version for recommendations?</p>
+                                <button type="submit"
+                                        class="tk-button tk-button-quiet"
+                                        name="action"
+                                        value="include">Use for taste</button>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                    <div class="tk-tags">{% for item in design.tags.all %}<a href="{% url 'library' %}?kind={{ design.kind }}&amp;tag={{ item.name|urlencode }}">{{ item.name }}</a>{% endfor %}
+                    </div>
+                    <div class="tk-source">
+                        <a href="{{ design.source_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer">Visit original website ↗</a><span>{% if design.captured_at %}Captured {{ design.captured_at|date:'M j, Y' }} · {% endif %}{{ design.viewport_width }}px wide</span>
+                    </div>
+                    {% if related_flows %}
+                        <nav class="tk-tags" aria-label="Product flows">
+                            {% for flow, position in related_flows %}
+                                <a href="{% url 'product_flow' flow.pk %}#step-{{ position }}">{{ flow.title }} · Step {{ position }} of {{ flow.steps|length }} →</a>
+                            {% endfor %}
+                        </nav>
+                    {% endif %}
+                    {% if design.design_markdown %}
+                        <section class="tk-design-guide" aria-labelledby="design-guide-title">
+                            <h2 id="design-guide-title">Build with this design</h2>
+                            {% if design.review_summary %}<p>{{ design.review_summary }}</p>{% endif %}
+                            <p>Download DESIGN.md into your project and ask your coding agent to follow it alongside this reference. Review inferred values against the original before implementation.</p>
+                            <div class="tk-guide-actions">
+                                <button type="button"
+                                        class="tk-button tk-button-quiet"
+                                        data-copy-button
+                                        data-copy-source="#design-markdown">Copy DESIGN.md</button>
+                                <a class="tk-button tk-button-quiet"
+                                   href="{% url 'design_markdown' design.pk %}">Download DESIGN.md ↓</a>
+                            </div>
+                            <details>
+                                <summary>View DESIGN.md</summary>
+                                <pre id="design-markdown">{{ design.design_markdown }}</pre>
+                            </details>
+                            <p class="tk-muted">If copying fails, download the file or select the text above. <a href="{% url 'design_md_examples' %}">Browse more DESIGN.md examples →</a></p>
+                        </section>
+                    {% else %}
+                        <p class="tk-muted">A design guide is not available for this older reference yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if design.site %}
+                <section class="tk-related" aria-labelledby="related-title">
+                    <div class="tk-section-heading">
+                        <h2 id="related-title">More from {{ design.site.name }}</h2>
+                        <a href="{% url 'library' %}?site={{ design.site_id }}">All designs from this site ↗</a>
+                    </div>
+                    <div class="design-grid">
+                        {% for design in related_designs %}
+                            {% include "catalogue/card.html" %}
+                        {% empty %}
+                            <p class="tk-muted">This is the first reference from this site.</p>{% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+            <p class="tk-muted">Design belongs to its original creator. Use this example for inspiration, not as a licensed template.</p>{% include "components/newsletter_signup.html" %}
         </div>
-        <details>
-            <summary>View DESIGN.md</summary>
-            <pre id="design-markdown">{{ design.design_markdown }}</pre>
-        </details>
-        <p class="tk-muted">If copying fails, download the file or select the text above. <a href="{% url 'design_md_examples' %}">Browse more DESIGN.md examples →</a></p>
-    </section>
-{% else %}
-    <p class="tk-muted">A design guide is not available for this older reference yet.</p>
-{% endif %}
-{% if design.video %}
-    <section data-motion-detail
-             class="tk-motion-detail"
-             aria-label="Design preview">
-        <div class="tk-motion-switch"
-             data-motion-switch
-             hidden
-             aria-label="Preview format">
-            <button type="button"
-                    class="tk-button"
-                    data-motion-view="video"
-                    aria-pressed="true">Motion</button>
-            <button type="button"
-                    class="tk-button"
-                    data-motion-view="screenshot"
-                    aria-pressed="false">Screenshot</button>
-        </div>
-        <div data-motion-panel="video">
-            <video controls
-                   muted
-                   loop
-                   playsinline
-                   preload="none"
-                   poster="{{ design.thumbnail.url }}"
-                   aria-label="Motion preview of {{ design.title }}"
-                   aria-describedby="motion-notes">
-                <source src="{{ design.video.url }}" type="video/mp4">
-                Your browser cannot play this preview. The screenshot is available below.
-            </video>
-            <p class="tk-muted"
-               data-motion-error
-               hidden>Motion preview unavailable. Try reloading this page or use the screenshot.</p>
-            <p class="tk-motion-notes" id="motion-notes">{{ design.motion_notes }}</p>
-        </div>
-{% endif %}
-<div {% if design.video %}data-motion-panel="screenshot"{% endif %}
-     class="tk-shot-viewport"
-     tabindex="0"
-     role="region"
-     aria-label="{{ design.title }} screenshot">
-    <img class="tk-fullshot"
-         src="{{ design.screenshot.url }}"
-         alt="Full screenshot of {{ design.title }}">
-</div>
-{% if design.video %}</section>{% endif %}
-{% if design.site %}<section class="tk-related" aria-labelledby="related-title"><div class="tk-section-heading"><h2 id="related-title">More from {{ design.site.name }}</h2><a href="{% url 'library' %}?site={{ design.site_id }}">All designs from this site ↗</a></div><div class="design-grid">{% for design in related_designs %}{% include "catalogue/card.html" %}{% empty %}<p class="tk-muted">This is the first reference from this site.</p>{% endfor %}</div></section>{% endif %}<p class="tk-muted">Design belongs to its original creator. Use this example for inspiration, not as a licensed template.</p>{% include "components/newsletter_signup.html" %}</div>{% endblock %}
+    {% endblock %}

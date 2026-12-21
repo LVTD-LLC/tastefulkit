@@ -10,7 +10,8 @@
         <p class="tk-muted">{{ flow.site }} · {{ platform }} · {{ flow.step_count }} steps</p>
         <h1>{{ flow.title }}</h1>
         <p class="tk-description">{{ flow.objective }}</p>
-        <nav class="tk-tags" aria-label="Jump to step">
+        {% include "catalogue/handoff.html" %}
+        <nav id="steps" class="tk-tags" aria-label="Jump to step">
             {% for step in flow.steps %}
                 <a href="#step-{{ step.position }}">{{ step.position }}. {{ step.pattern }}</a>
             {% endfor %}
@@ -23,7 +24,11 @@
                         <h2>{{ step.pattern }}</h2>
                         <p>{{ step.action }}</p>
                         {% if step.alternative %}<p><strong>Alternative:</strong> {{ step.alternative }}</p>{% endif %}
-                        <a href="{% url 'design_detail' step.design.id %}">View full screen{% if step.has_motion %} and motion{% endif %} →</a>
+                        <a href="{% url 'design_detail' step.design.id %}">View full screen{% if step.has_motion %} and motion{% endif %} ↗</a>
+                        <nav aria-label="Step {{ step.position }} controls" class="step-controls">
+                            {% if not forloop.first %}<a href="#step-{{ step.position|add:'-1' }}">← Previous</a>{% endif %}
+                            {% if not forloop.last %}<a href="#step-{{ step.position|add:'1' }}">Next step →</a>{% else %}<a href="#steps">All steps ↑</a>{% endif %}
+                        </nav>
                     </div>
                     <a class="design-preview"
                        href="{% url 'design_detail' step.design.id %}">

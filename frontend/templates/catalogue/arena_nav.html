@@ -5,10 +5,12 @@
                {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
         {% endfor %}
     </nav>
-    <nav class="tk-tabs" aria-label="Content types">
-        {% for item in discovery_types %}
-            <a href="{{ item.url }}"
-               {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
-        {% endfor %}
-    </nav>
+    {% if not sections_only %}
+        <nav class="tk-tabs" aria-label="Content types">
+            {% for item in discovery_types %}
+                <a href="{{ item.url }}"
+                   {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
 </div>
