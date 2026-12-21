@@ -1,10 +1,12 @@
 <article class="design-card">
     <div class="tk-preview-wrap"
          {% if design.video %}data-motion-card{% endif %}>
-        <a href="{{ design.get_absolute_url }}" class="design-preview">
+        <a href="{{ design.get_absolute_url }}"
+           class="design-preview"
+           data-layout="{% if design.viewport_width < 768 %}mobile{% elif design.kind == 'landing_page' %}web{% else %}component{% endif %}">
             <img src="{{ design.thumbnail.url }}"
-                 alt="{{ design.title }} website screenshot"
-                 loading="lazy"
+                 alt="{{ design.title }} screenshot"
+                 loading="{% if forloop.counter <= 3 %}eager{% else %}lazy{% endif %}"
                  width="720"
                  height="480">
             {% if design.video %}
@@ -25,7 +27,18 @@
         hidden
         aria-label="Play motion preview for {{ design.title }}">Play motion</button>{% endif %}
     </div>
+    <button type="button"
+            class="pick"
+            x-cloak
+            data-markdown-exclude
+            data-path="{{ design.get_absolute_url }}"
+            aria-label="Use {{ design.title }} in agent brief"
+            :aria-pressed="picks.includes($el.dataset.path)"
+            :disabled="picks.length === 3 && !picks.includes($el.dataset.path)"
+            @click="toggle($el.dataset.path)"
+            x-text="picks.includes($el.dataset.path) ? '✓ Pick ' + (picks.indexOf($el.dataset.path) + 1) : '+ Brief'">
+    </button>
     <h3><a href="{{ design.get_absolute_url }}">{{ design.title }} <span aria-hidden="true">↗</span></a></h3>
     <p class="tk-muted">{{ design.get_kind_display }}{% if design.industry %} · {{ design.industry }}{% endif %}{% if design.video %} · Motion{% endif %}</p>
-    <div class="tk-tags">{% for item in design.tags.all|slice:':3' %}<a href="{% url 'library' %}?tag={{ item.name|urlencode }}">{{ item.name }}</a>{% endfor %}</div>
+    <div class="tk-tags">{% for item in design.tags.all|slice:':3' %}<a href="{% url 'library' %}?kind={{ design.kind }}&amp;tag={{ item.name|urlencode }}">{{ item.name }}</a>{% endfor %}</div>
 </article>

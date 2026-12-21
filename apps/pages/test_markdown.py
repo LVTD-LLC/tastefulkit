@@ -234,7 +234,7 @@ def test_real_public_routes_have_markdown_without_private_keys(
         client.force_login(user)
     design, library, skill = reference_pages
     routes = [
-        ("/", "Find your taste"),
+        ("/", "Give your agent"),
         ("/explore/", design.title),
         ("/rankings/", design.title),
         ("/ui-libraries/", library.title),

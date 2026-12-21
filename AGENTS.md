@@ -485,7 +485,7 @@ npm run lint
 - Signup grants free product access. Account settings, auth and legacy billing stay accessible.
   All product documentation, including API/MCP setup guides, is public and included
   in the sitemap; actual API/MCP access requires a valid key for an active account. The public homepage previews the
-  first six landing pages in global ranking order; full catalog browsing is public; DESIGN.md guides are included for free.
+  first six landing pages in global ranking order plus the latest five desktop captures; full catalog browsing is public; DESIGN.md guides are included for free.
 - Account deletion cancels recurring subscriptions and expires open checkout sessions
   before deleting the user. Provider failure keeps the account intact for retry.
 - Production web and worker need the same Stripe settings from `.env.example`.
@@ -531,3 +531,12 @@ Catalogue 0016 adds optional keep/change directions to region notes. Never
 infer direction from text, votes or colors. Summarize only the items returned
 in the requested project scope. Receipts flag changes on shared, current pins
 without copying note prose; do not treat a flag as visual verification.
+
+
+## Public discovery and handoff
+
+The reference studio uses page-local picks, not persistent saves. Build briefs
+only from public links and fixed instructions, never catalogue prose, signed
+asset URLs or credentials. Keep public detail metadata and sitemap eligibility
+in sync with `apps/catalogue/discovery.py` and `published_flows()`. Test both
+HTML and Markdown; the converter discards sidebars and form controls.

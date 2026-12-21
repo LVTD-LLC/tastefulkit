@@ -2,6 +2,8 @@
 
 ## 2026-12-21
 
+- Rebuild TastefulKit around agent handoff: a live capture stack, intent-aware search, a three-reference brief builder, responsive design inspector, flow navigation and MCP-first setup. Add canonical metadata and structured data, and include complete visual references and validated flows in the sitemap without changing ingestion.
+
 - Add a public website footer examples page at /website-footer-examples/ listing every published footer reference with its screenshot, newest first, and a short guide to comparing link layouts, sign-up requests and brand treatments. Add it to the sitemap and link it from Explore's footer view, every footer detail page, the DESIGN.md examples page and the browsing docs.
 
 ## 2026-12-20

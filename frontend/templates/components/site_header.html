@@ -5,14 +5,17 @@
            class="app-focus tk-header-brand"
            aria-label="TastefulKit homepage">{% include "components/brand_mark.html" %}</a>
         <nav class="tk-header-nav" aria-label="Main navigation">
-            <a class="app-focus tk-header-link" href="{% url 'voting_arena' %}">Arena</a>
+            <a class="app-focus tk-header-link" href="{% url 'library' %}">Library</a>
+            <a class="app-focus tk-header-link" href="{% url 'product_flows' %}">Flows</a>
             <details class="tk-header-dropdown"
                      x-data
                      @click.outside="$el.open = false"
                      @keydown.escape.stop="if ($el.open) { $el.open = false; $el.querySelector('summary').focus() }">
-                <summary class="app-focus tk-header-link">Explore</summary>
+                <summary class="app-focus tk-header-link">More</summary>
                 <div class="tk-header-menu">
                     <a class="app-focus" href="{% url 'home' %}?kind=landing_page">Designs</a>
+                    <a class="app-focus" href="{% url 'design_md_examples' %}">DESIGN.md</a>
+                    <a class="app-focus" href="{% url 'voting_arena' %}">Arena</a>
                     <a class="app-focus" href="{% url 'ui_libraries' %}">UI libraries</a>
                     <a class="app-focus" href="{% url 'ai_skills' %}">AI skills</a>
                     <hr>
@@ -22,7 +25,7 @@
             </details>
             <a class="app-focus tk-header-link"
                href="{% url 'how_to_use' %}"
-               {% if request.resolver_match.url_name == "how_to_use" %}aria-current="page"{% endif %}>How to Use</a>
+               {% if request.resolver_match.url_name == "how_to_use" %}aria-current="page"{% endif %}>Agent setup</a>
         </nav>
         {% if navbar_pageviews is not None %}
             <span class="tk-header-traffic"
@@ -37,6 +40,10 @@
                          @keydown.escape.stop="if ($el.open) { $el.open = false; $el.querySelector('summary').focus() }">
                     <summary class="app-focus tk-header-link"><span class="tk-header-username">{{ user.get_username }}</span></summary>
                     <div class="tk-header-menu">
+                        <a class="app-focus" href="{% url 'library' %}?saved=1">Saved designs</a>
+                        <a class="app-focus" href="{% url 'project_briefs' %}">Project briefs</a>
+                        <a class="app-focus"
+                           href="{% url 'settings' %}#api-key-settings-heading">API access</a>
                         <a class="app-focus" href="{% url 'settings' %}">Settings</a>
                         <form method="post" action="{% url 'account_logout' %}">
                             {% csrf_token %}

@@ -4,7 +4,7 @@
 
 <h1 align="center">TastefulKit</h1>
 
-<p align="center"><strong>Find your taste. Build from it.</strong></p>
+<p align="center"><strong>Give your agent better taste.</strong></p>
 
 <p align="center">
   <a href="https://tastefulkit.com">Website</a> ·
@@ -17,6 +17,16 @@
 TastefulKit is a searchable library of real landing-page and component design examples for you and
 your AI assistant. Find a layout, explore its typography and colors, and save
 useful references for your next project.
+
+## From the library to your agent
+
+Choose **+ Brief** on up to three designs on one page. Pick layout first,
+typography second and color third. Open **Agent brief** to review and copy
+the instructions. Picks stay on the page and clear when you leave; sign in
+to save references for later. On a single design or product flow, **Copy
+agent brief** works without an account. The brief includes stable links,
+not signed assets or credentials. Connect MCP through **Agent setup** to
+let your agent inspect the catalogue directly.
 
 ## From an idea to a useful reference
 

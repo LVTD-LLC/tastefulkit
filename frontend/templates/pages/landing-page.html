@@ -3,5 +3,136 @@
 {% block meta %}
     {% page_metadata "landing" %}
 {% endblock %}
-{% block content %}<div class="tk-container"><section class="tk-hero"><h1>Find your taste.<br>Build from <em>it.</em></h1><p>Compare landing pages to rank designs around your taste. Give your coding agent the references to bring that look to your project.</p><div class="tk-guide-actions"><a class="tk-button" href="{% url 'library' %}">Explore catalog ↗</a><a class="tk-button tk-button-quiet" href="{% url 'voting_arena' %}">Vote on designs →</a></div></section><section class="tk-showcase pb-12 sm:pb-16"
-         aria-labelledby="top-designs-heading"><div class="tk-section-heading"><h2 id="top-designs-heading">Top-ranked landing pages.</h2><a href="{% url 'design_rankings' %}">View global ranking ↗</a></div><div class="design-grid">{% for design in designs %}{% include "catalogue/card.html" %}{% empty %}<div class="tk-empty"><h3>A home for designs worth keeping.</h3><p>We're collecting the first landing pages. A growing library of real-world inspiration is on its way.</p></div>{% endfor %}</div></section>{% include "components/newsletter_signup.html" %}</div>{% endblock %}
+{% block content %}
+    <div class="tk-container studio">
+        <section class="studio-intro">
+            <div>
+                <h1>
+                    Give your agent
+                    <br>
+                    <em>better taste.</em>
+                </h1>
+                <p>Show your coding agent what you mean. Pick a real website or product flow and take its screenshots and design notes into your next build.</p>
+                <div class="tk-guide-actions">
+                    <a class="tk-button studio-primary"
+                       href="{% url 'how_to_use' %}#ai-heading">
+                        <svg width="20"
+                             height="20"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             aria-hidden="true">
+                            <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18" />
+                        </svg>
+                        Connect via MCP
+                    </a>
+                    <a class="tk-button tk-button-quiet" href="{% url 'library' %}">Explore designs →</a>
+                </div>
+                <small>Free to browse. Free API key for MCP and REST.</small>
+            </div>
+            {% if recent %}
+                <section class="deck"
+                         aria-label="Recent website captures"
+                         x-data="{ index: 0, count: {{ recent|length }} }">
+                    <div class="deck-art">
+                        {% for item in recent %}
+                            <a href="{{ item.get_absolute_url }}"
+                               class="deck-print"
+                               :class="{ 'is-front': index === {{ forloop.counter0 }} }"
+                               :inert="index !== {{ forloop.counter0 }}"
+                               {% if not forloop.first %}inert{% endif %}>
+                                <img src="{{ item.thumbnail.url }}"
+                                     alt="{{ item.title }}"
+                                     width="768"
+                                     height="533"
+                                     {% if forloop.first %}fetchpriority="high"{% endif %}>
+                            </a>
+                        {% endfor %}
+                    </div>
+                    <div class="deck-bar">
+                        <div aria-live="polite">
+                            {% for item in recent %}
+                                <a href="{{ item.get_absolute_url }}"
+                                   x-show="index === {{ forloop.counter0 }}"
+                                   {% if not forloop.first %}x-cloak{% endif %}>
+                                    <span>{{ forloop.counter|stringformat:"02d" }} / {{ recent|length|stringformat:"02d" }}</span>
+                                    <strong>{{ item.title }}</strong>
+                                </a>
+                            {% endfor %}
+                        </div>
+                        {% if recent|length > 1 %}
+                            <button x-cloak
+                                    type="button"
+                                    aria-label="Previous capture"
+                                    @click="index = (index + count - 1) % count">←</button>
+                            <button x-cloak
+                                    type="button"
+                                    aria-label="Next capture"
+                                    @click="index = (index + 1) % count">→</button>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+        </section>
+        <div class="finder">
+            <form action="{% url 'library' %}" method="get" role="search">
+                <input type="hidden" name="kind" value="auto">
+                <label for="studio-search">
+                    <svg width="22"
+                         height="22"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         aria-hidden="true">
+                        <circle cx="10" cy="10" r="7" />
+                        <path d="m15 15 6 6" />
+                    </svg>
+                    <span class="sr-only">Search design references</span>
+                </label>
+                <input id="studio-search"
+                       type="search"
+                       name="q"
+                       maxlength="300"
+                       placeholder="Search designs">
+                <button type="submit">Search →</button>
+            </form>
+            <nav aria-label="Collections">
+                <a href="{% url 'product_flows' %}">Flows</a>
+                <a href="{% url 'product_flows' %}?view=screens">Screens</a>
+                <a href="{% url 'product_flows' %}?view=sections">Sections</a>
+                <a href="{% url 'design_md_examples' %}">DESIGN.md</a>
+            </nav>
+        </div>
+        <section class="tk-showcase" aria-labelledby="top-designs-heading">
+            <div class="tk-section-heading">
+                <h2 id="top-designs-heading">Top-ranked landing pages</h2>
+                <a href="{% url 'design_rankings' %}">All rankings ↗</a>
+            </div>
+            <div class="design-grid">
+                {% for design in designs %}
+                    {% include "catalogue/card.html" %}
+{% empty %}<div class="tk-empty"><p>We're collecting the first landing pages.</p></div>{% endfor %}
+    </div>
+    </section>
+    <section class="studio-how">
+        <h2>
+            From screenshot
+            <br>
+            to <em>working UI.</em>
+        </h2>
+        <dl>
+            <dt>What does TastefulKit give my agent?</dt>
+            <dd>
+                Through <a href="/docs/api-reference/mcp/">MCP</a> or the <a href="/docs/api-reference/introduction/">REST API</a>, your agent can search real interfaces, inspect screenshots and read DESIGN.md guides with color, type and layout notes.
+            </dd>
+            <dt>Can I try it without setup?</dt>
+            <dd>Yes. Open a reference and copy its agent brief, or download a guide. For a multi-step task, start with a <a href="{% url 'product_flows' %}">product flow</a>. To personalize future suggestions, <a href="{% url 'voting_arena' %}">vote in the Arena</a> while signed in.</dd>
+            <dt>Where can I compare common patterns?</dt>
+            <dd>Browse <a href="{% url 'login_page_examples' %}">login and sign-up pages</a> or <a href="{% url 'website_footer_examples' %}">website footers</a> side by side.</dd>
+        </dl>
+    </section>
+    {% include "components/newsletter_signup.html" %}
+    </div>
+{% endblock %}

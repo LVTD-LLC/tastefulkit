@@ -1,0 +1,26 @@
+<div class="selection" x-show="picks.length" x-cloak data-markdown-exclude>
+    <div>
+        <span aria-live="polite" x-text="picks.length + ' / 3 picked'"></span>
+        <button type="button"
+                class="selection-clear"
+                @click="picks = []; expanded = false">Clear</button>
+        <button type="button"
+                class="tk-button studio-primary"
+                @click="expanded = !expanded"
+                :aria-expanded="expanded"
+                aria-controls="selection-editor">Agent brief <span x-text="expanded ? '−' : '+'"></span></button>
+    </div>
+    <div id="selection-editor" x-show="expanded">
+        <p>Pick up to three designs on this page. The first sets the layout.</p>
+        <textarea readonly
+                  id="selection-text"
+                  aria-label="Agent brief for selected designs"
+                  rows="6"
+                  :value="brief"></textarea>
+        <button class="tk-button"
+                type="button"
+                data-copy-button
+                data-copy-source="#selection-text"
+                aria-live="polite">Copy brief</button>
+    </div>
+</div>
