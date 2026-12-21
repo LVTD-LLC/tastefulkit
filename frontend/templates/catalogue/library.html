@@ -2,7 +2,7 @@
       content="noindex">{% endblock %}
 {% block content %}
     <div class="tk-container library-page">
-        <h1>{% if saved %}Saved designs{% else %}Design library{% endif %}</h1>{% include "catalogue/arena_nav.html" %}{% if user.is_authenticated %}
+        <h1>{% if saved %}Saved designs{% elif kind == "navigation" %}Navigation examples{% else %}Design library{% endif %}</h1>{% include "catalogue/arena_nav.html" %}{% if user.is_authenticated %}
         <p class="tk-library-tools">
             <a href="{% url 'library' %}?kind={{ kind }}{% if not saved %}&amp;saved=1{% endif %}">{% if saved %}All references{% else %}Saved references{% endif %}</a> · <a href="{% url 'settings' %}">Account</a></p>{% endif %}
         <form class="tk-search" role="search" method="get">
@@ -57,7 +57,7 @@
                 <a href="{% url 'website_footer_examples' %}">See every website footer example on one page →</a></p>{% endif %}
             <div class="tk-results"><span>{{ page.paginator.count }} design{{ page.paginator.count|pluralize }}</span><span>{% if search_mode == "semantic" %}Text + related designs{% elif q %}Text matches{% else %}Newest first{% endif %}</span>
             </div>
-            <div class="design-grid">
+            <div class="design-grid" data-collection="{{ kind }}">
                 {% for design in page %}
                     {% include "catalogue/card.html" %}
                 {% empty %}

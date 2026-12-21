@@ -1,3 +1,4 @@
+import { initGallery } from "./modules/gallery.js";
 import { initMotion } from "./modules/motion.js";
 import { initArena } from "./modules/arena.js";
 import { initCopyButtons } from "./modules/copy.js";
@@ -14,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initDiscoveryNavigation();
   initArena();
   initMotion();
+  initGallery();
   initMessages();
   initCopyButtons();
   initDocsEnhancements();

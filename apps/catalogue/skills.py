@@ -1,5 +1,7 @@
 """Read-only public design-skill directory. Submitted instructions are inert text."""
 
+from collections import Counter
+
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import F, Q
@@ -7,10 +9,9 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 
 from apps.catalogue.models import AISkill
-from apps.catalogue.navigation import discovery_navigation
 from apps.catalogue.services import clean_search_text
 
-SKILL_SORTS = {"name": "Name", "stars": "Most GitHub stars", "installs": "Most skills.sh installs"}
+SKILL_SORTS = {"name": "Name", "stars": "Most stars", "installs": "Most installs"}
 RELATED_SKILL_LIMIT = 6
 
 
@@ -86,21 +87,47 @@ def serialize_skill(skill):
     }
 
 
+def directory_facets():
+    agents, topics = set(), Counter()
+    rows = (
+        AISkill.objects.filter(published=True)
+        .order_by("name", "id")
+        .values_list("compatible_agents", "tags")
+    )
+    for names, tags in rows.iterator():
+        agents.update(names)
+        topics.update(tags)
+    return sorted(agents, key=str.casefold), [tag for tag, _ in topics.most_common(7)]
+
+
 @never_cache
 def directory(request):
     query = clean_search_text(request.GET.get("q", ""))
-    sort = request.GET.get("sort", "name")
+    sort = request.GET.get("sort", "installs")
     if sort not in SKILL_SORTS:
         sort = "name"
+    agent = clean_search_text(request.GET.get("agent", ""))
+    tag = clean_search_text(request.GET.get("tag", ""))
+    agents, topics = directory_facets()
+    results = skill_results(query, sort)
+    if agent:
+        results = results.filter(compatible_agents__contains=[agent])
+    if tag:
+        results = results.filter(tags__contains=[tag])
     return render(
         request,
         "catalogue/ai_skills.html",
         {
-            "page": Paginator(skill_results(query, sort), 24).get_page(request.GET.get("page")),
+            "page": Paginator(results.defer("installation", "notes"), 24).get_page(
+                request.GET.get("page")
+            ),
             "q": query,
             "sort": sort,
             "sort_options": SKILL_SORTS.items(),
-            **discovery_navigation("ai_skill", "explore"),
+            "topics": topics,
+            "agents": agents,
+            "tag": tag,
+            "agent": agent,
             "canonical_url": settings.SITE_URL.rstrip("/") + "/ai-skills/",
         },
     )

@@ -19,6 +19,7 @@ your AI assistant. Find a layout, explore its typography and colors, and save
 useful references for your next project.
 
 ## From the library to your agent
+Use the enlarge button to preview captures without leaving the gallery. Use the arrow buttons to compare references and Escape to return. In [AI skills](https://tastefulkit.com/ai-skills/), filter by agent and topic, then open a skill to review its source before copying installation instructions.
 
 Choose **+ Brief** on up to three designs on one page. Pick layout first,
 typography second and color third. Open **Agent brief** to review and copy
@@ -167,10 +168,10 @@ read-only REST list/detail endpoints at `/api/v1/ai-skills` require a free accou
 API key. Skills are not installed or executed by TastefulKit and do not participate
 in Arena or rankings. UI libraries also remain browse-only in Explore.
 
-Use the header’s **Explore** menu for Designs (landing pages), UI libraries, AI skills, Docs and Blog. **Arena** opens design voting; rankings remain in discovery tabs. Open your username menu for Settings and Log out.
+Use the header’s **More** menu for Designs (landing pages), UI libraries, AI skills, Docs and Blog. **Arena** opens design voting; rankings remain in discovery tabs. Open your username menu for Settings and Log out.
 
-AI skill listings include source-linked GitHub repository stars and skills.sh
-installs when checked. Sort by either popularity count or by name; unknown counts
+AI skill details include source-linked GitHub repository stars and skills.sh
+installs when checked. The web directory defaults to most installs; sort by either popularity count or by name; unknown counts
 appear last. Stars describe the whole repository, while installs describe the
 specific skill. Checked dates show when each source was last verified.
 

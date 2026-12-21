@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "./pygments.css";
 @import "./studio.css";
+@import "./atlas.css";
 @config "../../../tailwind.config.js";
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
