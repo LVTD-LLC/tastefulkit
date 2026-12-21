@@ -38,15 +38,19 @@ def test_shared_navigation_and_scoped_results(client, user, components, url):
     response = client.get(url)
     assert response.status_code == 200
     html = response.content.decode()
-    assert 'aria-label="Content types"' in html
+    assert 'aria-label="Design type"' in html
+    assert "tk-discovery-nav" not in html
+    picker = html.split('aria-label="Design type"')[1].split("</nav>")[0]
+    assert "/flows/" not in picker and "/ai-skills/" not in picker
     assert '<select name="kind"' not in html
     for href in (
-        "/explore/?kind=hero",
         "/arena/?kind=hero",
         "/rankings/?kind=hero",
         "/rankings/?mode=personal&amp;kind=hero",
     ):
         assert f'href="{href}"' in html
+    if not url.startswith("/explore/"):
+        assert 'href="/explore/?kind=hero"' in html
     items = response.context.get("pair") or response.context.get("page")
     assert items and all(d.kind == "hero" for d in items)
 
@@ -61,11 +65,14 @@ def test_guest_personal_link_preserves_kind(client, components):
 
 def test_directory_navigation_and_default_explore(client, user, components):
     response = client.get("/ui-libraries/")
-    assert b'aria-label="Content types"' in response.content
+    assert b'aria-label="Design type"' not in response.content
     assert b"/arena/?kind=ui_library" not in response.content
     assert b"/ai-skills/" in response.content
     assert b'href="/flows/"' in response.content
-    assert b"/arena/?kind=landing_page" in client.get("/flows/").content
+    flows = client.get("/flows/?view=screens").text
+    assert 'aria-label="Reference format"' in flows
+    assert "tk-discovery-nav" not in flows
+    assert "filter-drawer" in flows and 'aria-current="page">Flows' in flows
     arena = client.get("/arena/")
     assert all(item["url"] != "/flows/" for item in arena.context["discovery_types"])
     client.force_login(user)

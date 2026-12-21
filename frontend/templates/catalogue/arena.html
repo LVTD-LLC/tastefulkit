@@ -13,7 +13,7 @@
                 <h1>Which feels more like you?</h1>
             </div>
         </div>
-        {% include "catalogue/arena_nav.html" %}
+        {% include "catalogue/scope_picker.html" %}
         {% if pair %}
             <form method="post" action="{% url 'arena_vote' %}" data-arena-form>
                 {% csrf_token %}
