@@ -1,0 +1,80 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Website footer examples from real sites · TastefulKit</title>
+    <meta name="description"
+          content="Browse {{ page.paginator.count }} website footers captured from real sites, each with a screenshot. Compare link layouts, sign-up forms and closing calls to action.">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if request.GET.page %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+{% block content %}
+    <div class="tk-container library-page">
+        <div class="tk-detail-heading">
+            <div>
+                <h1>Website footer examples</h1>
+                <p class="tk-description">
+                    Footers captured from real, live websites and products. Each one is a screenshot of the footer as it was on the day we captured it, not a concept shot.
+                </p>
+            </div>
+        </div>
+        {% include "catalogue/arena_nav.html" %}
+        <section class="tk-muted space-y-3" aria-label="How to compare these footers">
+            <p>
+                A footer is the last thing a visitor sees after scrolling past everything else. Before you design one, decide what it has to do, then compare a few footers that made the same choice:
+            </p>
+            <ul class="list-disc space-y-1 pl-6">
+                <li>
+                    <strong>Links.</strong> A full directory of grouped columns for a site with many pages, or a short strip with contact and legal links for a small one. Note how many groups there are and what each is called.
+                </li>
+                <li>
+                    <strong>The one thing it asks for.</strong> A newsletter sign-up, a last call to action, a download, a donation, or nothing at all. Note whether that request comes before or after the links.
+                </li>
+                <li>
+                    <strong>Brand.</strong> Some footers end with an oversized wordmark, an illustration or a short statement. Others stay plain so the links are easy to scan.
+                </li>
+                <li>
+                    <strong>Housekeeping.</strong> Where the copyright, privacy and terms links, language switcher, social links and credits go, and how much attention they get.
+                </li>
+            </ul>
+            <p>
+                Titles describe what each screenshot shows. A screenshot shows one screen width and no hover or focus states, so check how your columns stack on a phone and that every link is reachable by keyboard.
+                These designs belong to their creators: use them to decide what your footer needs, not as templates or a licence to reuse their assets.
+            </p>
+            <p>
+                Where a footer has a <a class="underline underline-offset-4"
+    href="{% url 'design_md_examples' %}">DESIGN.md guide</a>, you can read or download it from the footer's page. No account is needed to browse.
+                Designing sign-in screens too? See <a class="underline underline-offset-4"
+    href="{% url 'login_page_examples' %}">login and sign-up page examples</a>.
+                To pull these references into a coding agent, use <code>search_page_sections</code> or <code>list_designs</code> with <code>kind="footer"</code> over <a class="underline underline-offset-4"
+    href="{% url 'docs_page' category='api-reference' page='mcp' %}">MCP</a> with a free account's API key.
+            </p>
+        </section>
+        <div class="tk-results">
+            <span>{{ page.paginator.count }} website footer{{ page.paginator.count|pluralize }}</span><span>Newest first</span>
+        </div>
+        <div class="design-grid">
+            {% for design in page %}
+                <div>
+                    {% include "catalogue/card.html" %}
+                    {% if design.has_guide %}
+                        <p class="tk-muted">
+                            <a href="{{ design.get_absolute_url }}#design-guide-title">Read DESIGN.md</a>
+                        </p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="tk-empty">
+                    <h2>No website footers are published yet.</h2>
+                    <p>Browse other references in the library while footers are added.</p>
+                    <a href="{% url 'library' %}">Explore designs →</a>
+                </div>
+            {% endfor %}
+        </div>
+        {% if page.has_other_pages %}
+            <nav class="tk-pagination" aria-label="Website footer example pages">
+                {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+                <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}
