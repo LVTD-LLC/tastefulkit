@@ -156,13 +156,14 @@ def design_md_examples(request):
 
 
 LOGIN_EXAMPLES_PAGE_SIZE = 48
+SECTION_EXAMPLES_PAGE_SIZE = LOGIN_EXAMPLES_PAGE_SIZE
 
 
-def login_page_examples_queryset():
-    """Public sign-in, sign-up and account-entry screens, newest first."""
+def section_examples_queryset(kind):
+    """Public references of one section kind, newest first, flagged when a guide exists."""
     return (
         visible_designs()
-        .filter(kind=Design.Kind.AUTH_FORM)
+        .filter(kind=kind)
         .annotate(
             has_guide=Case(
                 When(design_markdown="", then=Value(False)),
@@ -177,18 +178,42 @@ def login_page_examples_queryset():
     )
 
 
-@never_cache
-def login_page_examples(request):
+def login_page_examples_queryset():
+    """Public sign-in, sign-up and account-entry screens, newest first."""
+    return section_examples_queryset(Design.Kind.AUTH_FORM)
+
+
+def render_section_examples(request, kind, template, path):
     return render(
         request,
-        "catalogue/login_page_examples.html",
+        template,
         {
-            "page": Paginator(login_page_examples_queryset(), LOGIN_EXAMPLES_PAGE_SIZE).get_page(
+            "page": Paginator(section_examples_queryset(kind), SECTION_EXAMPLES_PAGE_SIZE).get_page(
                 request.GET.get("page")
             ),
-            **discovery_navigation(Design.Kind.AUTH_FORM, "explore"),
-            "canonical_url": settings.SITE_URL.rstrip("/") + "/login-page-examples/",
+            **discovery_navigation(kind, "explore"),
+            "canonical_url": settings.SITE_URL.rstrip("/") + path,
         },
+    )
+
+
+@never_cache
+def login_page_examples(request):
+    return render_section_examples(
+        request,
+        Design.Kind.AUTH_FORM,
+        "catalogue/login_page_examples.html",
+        "/login-page-examples/",
+    )
+
+
+@never_cache
+def website_footer_examples(request):
+    return render_section_examples(
+        request,
+        Design.Kind.FOOTER,
+        "catalogue/website_footer_examples.html",
+        "/website-footer-examples/",
     )
 
 

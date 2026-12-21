@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21
+
+- Add a public website footer examples page at /website-footer-examples/ listing every published footer reference with its screenshot, newest first, and a short guide to comparing link layouts, sign-up requests and brand treatments. Add it to the sitemap and link it from Explore's footer view, every footer detail page, the DESIGN.md examples page and the browsing docs.
+
 ## 2026-12-20
 
 - Add a public login and sign-up page examples page at /login-page-examples/ listing every published auth form reference with its screenshot, newest first, and a short guide to comparing entry methods and layouts. Add it to the sitemap and link it from Explore's auth form view, every auth form detail page, the DESIGN.md examples page and the browsing docs.

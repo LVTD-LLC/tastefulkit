@@ -58,6 +58,7 @@ class StaticViewSitemap(ConfiguredSitemapMixin, sitemaps.Sitemap):
             "ai_skills",
             "design_md_examples",
             "login_page_examples",
+            "website_footer_examples",
             "uses",
             "privacy_policy",
             "terms_of_service",
