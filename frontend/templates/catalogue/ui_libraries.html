@@ -44,7 +44,9 @@
         <div class="design-grid">
             {% for design in page %}
                 <article class="design-card">
-                    <a class="design-preview" href="{{ design.get_absolute_url }}">
+                    <a class="design-preview"
+                       data-layout="web"
+                       href="{{ design.get_absolute_url }}">
                         <img src="{{ design.thumbnail.url }}"
                              alt="{{ design.title }} landing page"
                              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"

@@ -1,0 +1,26 @@
+{% with seed=skill.id.hex|first %}
+    <svg class="glyph"
+         viewBox="0 0 64 64"
+         aria-hidden="true"
+         fill="currentColor">
+        {% if mark == "1" or not mark and seed in "048c" %}
+            <g fill="#9e8aff">
+            {% for i in "abcdefghijkl" %}
+                <ellipse cx="32" cy="15" rx="6" ry="15" transform="rotate({% widthratio forloop.counter0 1 30 %} 32 32)" />
+            {% endfor %}
+            </g>
+        {% elif mark == "2" or not mark and seed in "159d" %}
+            <path fill="#ff774c" d="M1 1h31v31A31 31 0 0 1 1 1Zm31 31A31 31 0 0 1 63 1v31Zm0 0a31 31 0 0 1 31 31H32Zm0 0A31 31 0 0 1 1 63V32Z" />
+        {% elif mark == "3" or not mark and seed in "26ae" %}
+            <g stroke="#409c85" stroke-width="4" fill="none">
+            {% for i in "abcde" %}
+                <ellipse cx="32" cy="32" rx="29" ry="12" transform="rotate({% widthratio forloop.counter0 1 36 %} 32 32)" />
+            {% endfor %}
+            </g>
+        {% else %}
+            <path fill="#e69f18" d="M32 0Q35 29 64 32Q35 35 32 64Q29 35 0 32Q29 29 32 0Z" />
+            <circle cx="9" cy="9" r="6" fill="#e69f18" />
+            <circle cx="55" cy="55" r="6" fill="#e69f18" />
+        {% endif %}
+    </svg>
+{% endwith %}

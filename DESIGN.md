@@ -369,7 +369,7 @@ the sticky header, and tables/code overflow within labeled, keyboard-focusable r
 article, not the viewport.
 Shared blog rules live in `frontend/src/styles/tastefulkit.css`.
 
-Design detail screenshots shrink-wrap within a sticky preview, with keyboard scrolling capped at 70vh or 50vh on small screens. Desktop landing previews use a top crop; mobile and component previews preserve the entire capture. Keep related references below the inspector.
+Design detail screenshots shrink-wrap within a sticky preview, with keyboard scrolling capped at 70vh or 50vh on small screens. Gallery previews preserve the entire prepared thumbnail. Keep related references below the inspector.
 
 ### UI library directory
 
@@ -415,3 +415,16 @@ show both per-note consent and current brief sharing status.
 
 Private screenshots reuse the region picker. Pair each palette swatch with
 its hex text and make clear that the estimate covers the entire image.
+
+### Skills and native gallery frames
+
+The skills directory uses DM Sans and a Newsreader italic accent with a small
+set of decorative geometric marks. Marks identify entries consistently, not
+compatibility or endorsements. Cards group the task, supported agents and
+metrics; source links and observation dates live on the detail page. Keep
+installation text inert. Allow explicit copy but never run it.
+
+Gallery screenshots set their own height. Short navigation strips use a
+single wide column; mixed-format collections use independently flowing
+columns without gray padding. The preview dialog retains the current page
+and brief selections. Preserve the underlying reference links for no-JS use.

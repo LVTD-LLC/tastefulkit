@@ -1,10 +1,11 @@
-<article class="design-card">
+<article class="design-card" data-kind="{{ design.kind }}">
     <div class="tk-preview-wrap"
          {% if design.video %}data-motion-card{% endif %}>
         <a href="{{ design.get_absolute_url }}"
            class="design-preview"
            data-layout="{% if design.viewport_width < 768 %}mobile{% elif design.kind == 'landing_page' %}web{% else %}component{% endif %}">
             <img src="{{ design.thumbnail.url }}"
+                 {% if design.kind == "navigation" and design.screenshot %}data-original="{{ design.screenshot.url }}"{% endif %}
                  alt="{{ design.title }} screenshot"
                  loading="{% if forloop.counter <= 3 %}eager{% else %}lazy{% endif %}"
                  width="720"

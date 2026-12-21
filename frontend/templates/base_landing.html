@@ -56,6 +56,20 @@
                     {% endblock content %}
                     {% include "catalogue/selection.html" %}
                 </main>
+                <dialog class="loupe" aria-labelledby="loupe-title" data-markdown-exclude>
+                    <form method="dialog">
+                        <strong aria-live="polite" id="loupe-title"></strong>
+                        <button type="button" data-scale>Zoom in</button>
+                        <button autofocus aria-label="Close preview">Close ×</button>
+                    </form>
+                    <div class="loupe-image"
+                         tabindex="0"
+                         role="region"
+                         aria-label="Screenshot preview"></div>
+                    <div class="loupe-bar">
+                        <button type="button" aria-label="Previous reference" data-previous>←</button><button type="button" aria-label="Next reference" data-next>→</button><a class="tk-button" data-open>Open reference →</a>
+                    </div>
+                </dialog>
                 <footer class="border-t border-gray-950/10 bg-white dark:border-white/10 dark:bg-gray-950">
                     <div class="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-12 font-mono text-base sm:flex-row sm:items-end sm:justify-between sm:text-sm lg:px-8">
                         <div>

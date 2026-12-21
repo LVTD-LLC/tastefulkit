@@ -1,64 +1,114 @@
 {% extends "base_landing.html" %}
+{% load humanize %}
 {% block meta %}
     <title>AI skills for design · TastefulKit</title>
     <meta name="description"
           content="Find AI agent skills for interface design, accessibility, and frontend workflows, with source links and setup instructions.">
     <link rel="canonical" href="{{ canonical_url }}">
-    {% if q or request.GET.page or request.GET.sort %}<meta name="robots" content="noindex, follow">{% endif %}
+    {% if agent or tag or q or request.GET.page or request.GET.sort %}
+        <meta name="robots" content="noindex, follow">
+    {% endif %}
 {% endblock %}
 {% block content %}
-    <div class="tk-container library-page">
-        <h1>AI skills</h1>
-        <p class="tk-description">Give your agent a better eye for design.</p>
-        <p class="tk-muted">
-            Not sure where to start? <a class="underline underline-offset-4"
-    href="{% url 'blog_post' slug='claude-design-skills' %}">Compare the most-installed Claude design skills by job</a>,
-            or read <a class="underline underline-offset-4"
-    href="{% url 'blog_post' slug='taste-skill' %}">what Taste Skill 2.5 does</a>
-            and <a class="underline underline-offset-4"
-    href="{% url 'blog_post' slug='impeccable-skill' %}">how Impeccable's 24 commands work</a>.
-        </p>
-        {% include "catalogue/arena_nav.html" %}
-        <form method="get" class="tk-search">
-            <label for="skill-search">Search AI skills</label>
-            <div class="tk-search-row">
+    <div class="tk-container library-page atlas">
+        <header class="atlas-intro">
+            <div>
+                <h1>AI <em>skills</em></h1>
+                <p>Find a design skill for your agent. Compare what it does, where it works and how to set it up.</p>
+            </div>
+            <div class="atlas-art" aria-hidden="true">
+                {% for shape in "123" %}
+                    {% include "catalogue/glyph.html" with mark=shape %}
+                {% endfor %}
+            </div>
+        </header>
+        <form class="atlas-form" method="get" role="search">
+            <label for="skill-search">
+                Search AI skills
                 <input id="skill-search"
                        name="q"
                        value="{{ q }}"
                        type="search"
-                       placeholder="Name, agent, or design task">
-                <label for="skill-sort">Sort by</label>
-                <select id="skill-sort" name="sort" class="app-input">
+                       maxlength="300"
+                       placeholder="Try typography, motion or audit">
+            </label>
+            <label for="skill-agent">
+                Compatible with
+                <select id="skill-agent" name="agent">
+                    <option value="">All agents</option>
+                    {% for name in agents %}
+                        <option {% if name == agent %}selected{% endif %} value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="skill-sort">
+                Sort by
+                <select id="skill-sort" name="sort">
                     {% for value, label in sort_options %}
                         <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                 </select>
-                <button class="tk-button" type="submit">Search</button>
-            </div>
+            </label>
+            {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+            <button type="submit" class="tk-button studio-primary">Search →</button>
         </form>
-        <p class="tk-muted">{{ page.paginator.count }} skill{{ page.paginator.count|pluralize }}</p>
-        {% for skill in page %}
-            <article class="tk-related">
-                <h2><a href="{{ skill.get_absolute_url }}">{{ skill.name }}</a></h2>
-                <p class="tk-description">{{ skill.description|truncatechars:240 }}</p>
-                {% include "catalogue/skill_metrics.html" %}
-                <div class="tk-tags">{% for agent in skill.compatible_agents %}<span>{{ agent }}</span>{% endfor %}{% for tag in skill.tags %}<span>{{ tag }}</span>{% endfor %}</div>
-                <a href="{{ skill.get_absolute_url }}">View skill →</a>
-            </article>
-        {% empty %}
-            <div class="tk-empty">
-                <h2>{% if q %}No skills match that search.{% else %}The collection is getting started.{% endif %}</h2>
-                <p>{% if q %}Try an agent name or a broader design task.{% else %}Check back for design skills with practical usage notes and setup instructions.{% endif %}</p>
-                <a href="{% url 'ai_skills' %}">{% if q %}Clear search{% else %}Browse AI skills{% endif %} →</a>
-                <a href="{% url 'ui_libraries' %}">Explore UI libraries →</a>
-            </div>
-        {% endfor %}
+        <nav class="topic-strip" aria-label="Skill topics">
+            <a href="?q={{ q|urlencode }}&amp;agent={{ agent|urlencode }}&amp;sort={{ sort }}"
+               {% if not tag %}aria-current="page"{% endif %}>All topics</a>
+            {% for topic in topics %}
+                <a href="?q={{ q|urlencode }}&amp;agent={{ agent|urlencode }}&amp;sort={{ sort }}&amp;tag={{ topic|urlencode }}"
+                   {% if tag == topic %}aria-current="page"{% endif %}>{{ topic }}</a>
+            {% endfor %}
+            {% if tag and tag not in topics %}<span aria-current="page">{{ tag }}</span>{% endif %}
+        </nav>
+        <div class="atlas-count">
+            <span>{{ page.paginator.count }} skill{{ page.paginator.count|pluralize }}{% if agent %} for {{ agent }}{% endif %}{% if tag %} · {{ tag }}{% endif %}</span>
+            {% if q or agent or tag %}<a href="{% url 'ai_skills' %}">Clear filters ×</a>{% endif %}
+        </div>
+        <div class="skill-grid">
+            {% for skill in page %}
+                <article class="skill-tile">
+                    <div class="skill-face">
+                        {% include "catalogue/glyph.html" %}
+                        <h2><a href="{{ skill.get_absolute_url }}">{{ skill.name }} <span aria-hidden="true">↗</span></a></h2>
+                    </div>
+                    <p>{{ skill.description|truncatechars:165 }}</p>
+                    <div class="skill-compat">
+                        {% for name in skill.compatible_agents|slice:":3" %}<span>{{ name }}</span>{% empty %}<span>Check agent support at source</span>{% endfor %}
+                        {% if skill.compatible_agents|length > 3 %}<span>+{{ skill.compatible_agents|length|add:"-3" }} more</span>{% endif %}
+                    </div>
+                    <div class="skill-stats">
+                        <span><b aria-hidden="true">↓</b> {% if skill.skills_sh_installs != None %}{{ skill.skills_sh_installs|intcomma }} skills.sh installs{% else %}Installs not checked{% endif %}</span>
+                        <span><b aria-hidden="true">☆</b> {% if skill.github_stars != None %}{{ skill.github_stars|intcomma }} GitHub stars{% else %}Stars not checked{% endif %}</span>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="tk-empty">
+                    <h2>No skills match this combination.</h2>
+                    <p>Try a different agent or a broader task.</p>
+                    <a class="tk-button" href="{% url 'ai_skills' %}">Clear filters</a>
+                </div>
+            {% endfor %}
+        </div>
         {% if page.has_other_pages %}
             <nav class="tk-pagination" aria-label="Skill pages">
-                {% if page.has_previous %}<a href="?q={{ q|urlencode }}&sort={{ sort|urlencode }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+                {% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;agent={{ agent|urlencode }}&amp;tag={{ tag|urlencode }}&amp;sort={{ sort|urlencode }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
                 <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-                {% if page.has_next %}<a href="?q={{ q|urlencode }}&sort={{ sort|urlencode }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+                {% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;agent={{ agent|urlencode }}&amp;tag={{ tag|urlencode }}&amp;sort={{ sort|urlencode }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
             </nav>
         {% endif %}
+        <section class="atlas-reading">
+            <h2>Choosing a skill</h2>
+            <p class="tk-muted">Stars apply to the whole repository. Open a skill for metric dates, installation notes and source links.</p>
+            <p class="tk-muted">
+                Not sure where to start? <a class="underline underline-offset-4"
+    href="{% url 'blog_post' slug='claude-design-skills' %}">Compare the most-installed Claude design skills by job</a>,
+                or read <a class="underline underline-offset-4"
+    href="{% url 'blog_post' slug='taste-skill' %}">what Taste Skill 2.5 does</a>
+                and <a class="underline underline-offset-4"
+    href="{% url 'blog_post' slug='impeccable-skill' %}">how Impeccable's 24 commands work</a>.
+            </p>
+            <a href="{% url 'library' %}">Browse visual references →</a>
+        </section>
     </div>
 {% endblock %}

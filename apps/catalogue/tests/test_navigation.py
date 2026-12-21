@@ -88,3 +88,14 @@ def test_home_search_follows_intent_but_explicit_tabs_stay_selected(client, comp
     query = {"q": "login form"}
     assert client.get("/explore/", {**query, "kind": "auto"}).context["kind"] == "auth_form"
     assert client.get("/explore/", {**query, "kind": "hero"}).context["kind"] == "hero"
+
+
+def test_navigation_gets_wide_gallery_and_on_demand_zoom(client, components):
+    design = components[0]
+    design.kind = Design.Kind.NAVIGATION
+    design.save()
+    html = client.get("/explore/?kind=navigation").text
+    assert 'data-collection="navigation"' in html
+    assert f'data-original="{design.screenshot.url}"' in html
+    assert "data-original=" not in client.get("/explore/?kind=hero").text
+    assert 'aria-label="Next reference"' in html

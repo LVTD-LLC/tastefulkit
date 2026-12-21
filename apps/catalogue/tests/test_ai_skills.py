@@ -292,3 +292,31 @@ def test_related_skills_rank_shared_tags_then_installs(client, user):
     assert related[0]["skill"].get_absolute_url() in html
     assert "Hidden" not in html and "Unrelated" not in html
     assert "Similar AI skills" not in client.get(lonely.get_absolute_url()).content.decode()
+
+
+def test_directory_filters_use_published_exact_facets_and_preserve_search(client, user):
+    from apps.catalogue.models import AISkill
+
+    for number, agent, tag in [
+        (1, "Code", "ui"),
+        (2, "Codex", "ui"),
+        (3, "Code", "ui-kit"),
+        (4, "HiddenAgent", "secret"),
+    ]:
+        AISkill.objects.create(
+            **payload(
+                name=f"Review {number}",
+                source_url=f"https://example.com/{number}",
+                compatible_agents=[agent],
+                tags=[tag],
+            ),
+            published=number != 4,
+            submitted_by=user,
+        )
+    result = client.get("/ai-skills/", {"agent": "Code", "tag": "ui", "q": "review"})
+    assert [s.name for s in result.context["page"]] == ["Review 1"]
+    assert 'content="noindex, follow"' in result.text
+    assert "HiddenAgent" not in result.text
+    assert "secret" not in result.context["topics"]
+    assert client.get("/ai-skills/?agent=Other").context["page"].paginator.count == 0
+    assert client.get("/ai-skills/?tag=ui").context["page"].paginator.count == 2

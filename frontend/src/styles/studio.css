@@ -116,10 +116,7 @@ input::placeholder { color: var(--tk-muted); }
 
 /* Keep entire component and phone captures visible in the landscape grid. */
 .design-grid { gap: 42px 24px; }
-.design-card .design-preview { height: auto; aspect-ratio: 1.45; background: var(--tk-soft); border-radius: 10px; }
-.design-preview img { transition: transform .24s; object-fit: contain; }
-.design-preview[data-layout=web] img { object-position: top; object-fit: cover; }
-.design-preview:hover img { transform: scale(1.025); }
+.design-card .design-preview { border-radius: 10px; }
 .design-card h3, .tk-library-card-copy h2 { font-size: 17px; line-height: 1.35; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .design-card h3 span { margin-left: 12px; }
 .design-card .tk-muted, .tk-library-card-copy p { font-size: 14px; }
@@ -144,7 +141,6 @@ input::placeholder { color: var(--tk-muted); }
 .tk-journey li { scroll-margin-top: 144px; }
 .tk-journey li:target { background: var(--tk-soft); padding-inline: 16px; }
 .tk-journey h2 { font-size: 30px; letter-spacing: -.045em; }
-.tk-journey .design-preview { background: var(--paper); }
 .tk-ranking-row:hover { background: var(--tk-soft); }
 .tk-arena-pick { font-size: 16px; }
 .inspector { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); align-items: start; gap: 4%; margin-bottom: 48px; }

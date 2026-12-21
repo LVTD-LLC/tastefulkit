@@ -66,7 +66,8 @@
             </div>
         </form>
         <p class="tk-results">{{ results.total }} {% if view == "sections" %}section{% elif view == "screens" %}screen{% else %}flow{% endif %}{{ results.total|pluralize }}</p>
-        <div class="design-grid">
+        <div class="design-grid"
+             data-collection="{% if kind %}{{ kind }}{% else %}{{ view }}{% endif %}">
             {% for item in results.items %}
                 <article class="design-card tk-library-card-copy">
                     {% if view == "sections" %}
