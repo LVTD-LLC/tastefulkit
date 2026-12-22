@@ -4,6 +4,8 @@
 
 - Add a Mobbin alternatives guide at /blog/mobbin-alternatives/ comparing seven design-reference libraries, including TastefulKit, by free access, price and MCP limits read from vendor pages on December 22, with a section on when Mobbin is still the better choice. Link it from the coding-agent references guide, the DESIGN.md guide and the browsing docs.
 
+- Remove a duplicate column from the Mobbin alternatives table so MCP access is visible on desktop without scrolling.
+
 ## 2026-12-21
 
 - Replace stacked discovery tabs with a shared Library and Flows toolbar. Move Arena and rankings to More and cap tall gallery previews without trimming detail views.
