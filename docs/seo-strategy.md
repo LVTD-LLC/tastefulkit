@@ -28,6 +28,7 @@ No subscription is required. Never describe preference scores as conversion data
 | Choose an expressive layout without sacrificing clarity | `/blog/creative-landing-page-design/` | creative landing page design; creative landing page ideas | Select one creative constraint |
 | Evaluate and adapt mobile layouts | `/blog/mobile-landing-page-design/` | mobile landing page design; mobile landing page inspiration | Review a narrow-screen reference and live interaction |
 | Give a coding agent a useful visual specification | `/blog/design-references-ai-coding-agents/` | design references for AI coding agents; landing page design brief for AI | Read MCP docs and create a free account |
+| Choose a design-reference library | `/blog/mobbin-alternatives/` | Mobbin alternatives; free Mobbin alternative; Mobbin MCP limits | Test one task in two libraries, then connect MCP |
 | Connect an MCP client | `/docs/api-reference/mcp/` | TastefulKit MCP; TastefulKit API key | Complete authenticated setup |
 
 The blog index owns navigation, not another copy of the homepage's gallery

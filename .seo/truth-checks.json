@@ -8,7 +8,7 @@
       "/"
     ],
     "must_match": [
-      "Compare landing pages",
+      "Top-ranked landing pages",
       "coding agent"
     ],
     "flags": "i"

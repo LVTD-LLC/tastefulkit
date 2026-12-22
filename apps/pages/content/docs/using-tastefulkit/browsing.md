@@ -113,7 +113,8 @@ are not enlarged. Thumbnails show the complete image without cropping.
 
 To compare sign-in and sign-up screens on one page, open
 [login and sign-up page examples](/login-page-examples/). To compare footers,
-open [website footer examples](/website-footer-examples/).
+open [website footer examples](/website-footer-examples/). If you need mobile app
+screens or recorded journeys instead, see [which Mobbin alternatives cover them](/blog/mobbin-alternatives/).
 
 When a reference belongs to a site, **More from [site name]** shows related
 references. Choose **All designs from this site** to browse the whole group.

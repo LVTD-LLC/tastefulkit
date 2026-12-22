@@ -67,7 +67,7 @@ TastefulKit's skill directory is separate from its design-reference MCP tools. F
 
 ## Retrieve references with TastefulKit's read-only MCP
 
-TastefulKit lets a compatible assistant search existing design references and retrieve their screenshots through hosted MCP. Access is free with an [account](/accounts/signup/) and a personal API key. Follow the current [MCP setup guide](/docs/api-reference/mcp/) for connection details rather than copying a configuration from a blog post.
+TastefulKit lets a compatible assistant search existing design references and retrieve their screenshots through hosted MCP. Access is free with an [account](/accounts/signup/) and a personal API key. Follow the current [MCP setup guide](/docs/api-reference/mcp/) for connection details rather than copying a configuration from a blog post. If you are still choosing a library, [compare Mobbin alternatives by price and MCP access](/blog/mobbin-alternatives/).
 
 Keep the bearer key in your client's private credential settings or supported secret storage. Do not place it in a public repository, a screenshot, a design brief, or a URL. The key authenticates access; it is not something the agent needs to print while discussing a reference.
 
