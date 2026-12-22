@@ -198,6 +198,7 @@ body,.min-h-dvh.bg-white,header.sticky,footer{background:var(--tk-bg)!important;
 .tk-blog-body img { max-width: 100%; height: auto; border-radius: 10px; }
 .tk-blog-body table { border-collapse: collapse; font-size: 16px; }
 .tk-blog-scroll { max-width: 100%; overflow-x: auto; }
+.tk-blog-scroll > pre { width: max-content; min-width: 100%; }
 .tk-blog-scroll:focus-visible { outline: 2px solid var(--tk-accent); outline-offset: 4px; }
 .tk-blog-body :is(th,td) { padding: 12px; border: 1px solid var(--tk-line); text-align: left; min-width: 180px; overflow-wrap: normal; }
 .tk-blog-body blockquote { padding: 20px; background: var(--tk-soft); }

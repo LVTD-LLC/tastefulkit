@@ -32,15 +32,15 @@ The bottom of the table is the interesting part. Most of these sections tell you
 
 ## Seven testimonial layouts and when to use each
 
-| Layout | Count | Use it when you have |
+| Layout | Use it when you have | Count |
 | --- | --- | --- |
-| Cards or columns | 13 | Three to six quotes of similar length |
-| Rail or carousel | 7 | More good quotes than fit in one row |
-| Single quote | 6 | One line that works without context |
-| Quote inside a feature | 3 | A customer describing that feature |
-| Customer story panel | 2 | A quote, a result and a full case study |
-| Wall of posts | 2 | Many short public posts |
-| Full-width rows | 1 | Longer quotes that need room |
+| Cards or columns | Three to six quotes of similar length | 13 |
+| Rail or carousel | More good quotes than fit in one row | 7 |
+| Single quote | One line that works without context | 6 |
+| Quote inside a feature | A customer describing that feature | 3 |
+| Customer story panel | A quote, a result and a full case study | 2 |
+| Wall of posts | Many short public posts | 2 |
+| Full-width rows | Longer quotes that need room | 1 |
 
 Carousels raise enough questions that they have [their own section](#use-a-carousel-only-when-you-need-one) below.
 

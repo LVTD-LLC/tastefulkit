@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+- Extend the background of wide code blocks across the full scroll width in blog posts, and show when to use each testimonial layout without sideways scrolling on phones.
+
 - Add a testimonial section design guide at /blog/testimonial-section-design/ based on all 34 published testimonial captures: seven layouts, quote lengths, attribution, scores and carousel controls, with a tested HTML and CSS example and a coding-agent brief. Link it from the landing page ideas guide, the browsing docs and the MCP docs.
 
 - Add a Mobbin alternatives guide at /blog/mobbin-alternatives/ comparing seven design-reference libraries, including TastefulKit, by free access, price and MCP limits read from vendor pages on December 22, with a section on when Mobbin is still the better choice. Link it from the coding-agent references guide, the DESIGN.md guide and the browsing docs.
