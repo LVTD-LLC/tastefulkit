@@ -67,7 +67,7 @@ The hero is the opening section that introduces the offer and next step. Before 
 | Reference to inspect | Visible decision to study | What your brief must supply |
 |---|---|---|
 | [folk: product-view hero](/designs/90740a98-7cc6-4551-94a1-661f142aa632/) | A centered headline and compact signup form lead into a large CRM view. | A product scene that explains the task, plus your actual signup requirements—not another product's form fields. |
-| [Senja: customer-quote hero](/designs/101f9f44-4a2d-42b6-9518-eb8187209121/) | An attributed quotation takes the headline position; the product explanation and purple action follow. | A relevant, accurately attributed customer statement you have permission to publish. Without one, reject this structure rather than inventing proof. |
+| [Senja: customer-quote hero](/designs/101f9f44-4a2d-42b6-9518-eb8187209121/) | An attributed quotation takes the headline position; the product explanation and purple action follow. | A relevant, accurately attributed customer statement you have permission to publish. Without one, reject this structure rather than inventing proof. If you have several, compare [testimonial section layouts](/blog/testimonial-section-design/). |
 
 For the hypothetical tutor-booking product, suppose you have a working booking flow but no approved customer quotation. Start with the product-view reference: borrow the relationship between the explanation, action and interface, then adapt the scene to lesson selection. Do not borrow the CRM's dense record cards or copy its signup fields. Keep the quote-led reference only if real customer evidence later makes it appropriate.
 

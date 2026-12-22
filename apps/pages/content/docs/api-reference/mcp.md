@@ -770,7 +770,8 @@ or press quotes. These are tagged captures with a section selector, not
 whole landing pages or sign-in forms with quotes. Their design kind stays
 `other`. For search, context and citations, use the task “testimonial section”
 without a kind filter. Inspect the screenshot before describing the layout.
-A carousel label alone does not demonstrate motion.
+A carousel label alone does not demonstrate motion. To choose a layout first, see
+[testimonial section design](/blog/testimonial-section-design/).
 
 Try `3 tier pricing`, `three pricing tiers` or `pricing with 3 tiers`. For
 counts from two through six, look for a matching phrase in a title or tag.
