@@ -20,16 +20,16 @@ We read every vendor's public pricing page and, where one exists, its MCP docume
 
 MCP (Model Context Protocol) is the connection that lets a coding agent such as Claude Code, Codex or Cursor search a library itself. It is now the main thing that separates these tools.
 
-| Tool | Best for | Free plan | Cheapest paid plan | MCP for coding agents |
-| --- | --- | --- | --- | --- |
-| [Mobbin](https://mobbin.com/pricing) | Broadest set of mobile and web app screens | Limited apps and sites; no search, no flows | $10/month, billed $120 a year | Paid plans only |
-| [Refero](https://refero.design/pricing) | Web and iOS product screens, flows and styles | About 3% of the library | €10/month, billed €120 a year | Paid plans only |
-| [Page Flows](https://pageflows.com/pricing/) | Recorded user journeys | No free plan listed; paid 3-day trial | $8.25/month, billed $99 a year | None listed |
-| [SaaSFrame](https://www.saasframe.io/pricing) | SaaS product and marketing screens | 3 results per list, 3 complete flows | $15/month, billed $180 a year | Free: 30 calls, then 10 a day |
-| [Lazyweb](https://design.lazyweb.com/mcp) | App screens alongside A/B test history | Everything | None required | Free: 2,000 research calls a day |
-| [Land-book](https://land-book.com/pro) | Browsing website design by hand | Yes, with ads and limited access | $6/month, billed $72 a year | None listed |
-| [Curated](https://curated.design/pricing/) | Website sections with design systems | Browsing, plus samples | $7.50/month, billed $90 a year | Paid plan only |
-| [TastefulKit](/explore/) (ours) | Landing pages, sign-in, pricing and footer references | All current features | None | Free with an account and API key |
+| Tool | Free plan | Cheapest paid plan | MCP for coding agents |
+| --- | --- | --- | --- |
+| [Mobbin](https://mobbin.com/pricing) | Limited apps and sites; no search, no flows | $10/month, billed $120 a year | Paid plans only |
+| [Refero](https://refero.design/pricing) | About 3% of the library | €10/month, billed €120 a year | Paid plans only |
+| [Page Flows](https://pageflows.com/pricing/) | No free plan listed; paid 3-day trial | $8.25/month, billed $99 a year | None listed |
+| [SaaSFrame](https://www.saasframe.io/pricing) | 3 results per list, 3 complete flows | $15/month, billed $180 a year | Free: 30 calls, then 10 a day |
+| [Lazyweb](https://design.lazyweb.com/mcp) | Everything | None required | Free: 2,000 research calls a day |
+| [Land-book](https://land-book.com/pro) | Yes, with ads and limited access | $6/month, billed $72 a year | None listed |
+| [Curated](https://curated.design/pricing/) | Browsing, plus samples | $7.50/month, billed $90 a year | Paid plan only |
+| [TastefulKit](/explore/) (ours) | All current features | None | Free with an account and API key |
 
 *Source: each vendor's public pages, read December 22, 2026. Mobbin's dollar prices come from its [machine-readable pricing file](https://mobbin.com/pricing.md), dated September 11, 2026. Mobbin and Refero showed us euro prices, so yours may differ by region. "None listed" means we found no mention on the pages we read.*
 
