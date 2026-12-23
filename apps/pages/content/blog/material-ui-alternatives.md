@@ -82,7 +82,7 @@ Inspect the [Mantine reference](/ui-libraries/04fc04d7-80d6-4339-94d0-859c9e6eb0
 
 This is the answer when your frustration with Material UI was fighting overrides: deeply nested theme keys, slot props and specificity battles to change one detail. With local source, the change happens in the component itself, which also gives a coding agent concrete files to edit.
 
-**Tradeoff:** you inherit maintenance. Updating the CLI does not update components you already copied and changed. Decide who reconciles upstream fixes before you add thirty components.
+**Tradeoff:** you inherit maintenance. Updating the CLI does not update components you already copied and changed. Decide who reconciles upstream fixes before you add thirty components. Our [shadcn/ui alternatives guide](/blog/shadcn-alternatives/) measures what the same dialog costs in seven libraries.
 
 ### Material UI vs shadcn/ui in one sentence
 

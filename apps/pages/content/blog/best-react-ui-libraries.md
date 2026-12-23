@@ -53,7 +53,7 @@ Choose it when the starting appearance is close to your goal but you expect mean
 
 **Tradeoff:** source ownership creates maintenance work. Decide who reconciles upstream changes with your edits. Updating a dependency is not the same as updating every copied component. Avoid asking an agent to regenerate the same button independently across several screens; keep shared changes in shared components.
 
-Inspect the [shadcn/ui reference](/ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/) to judge its visual starting point. Then choose the installation path and underlying component option deliberately from current docs, rather than mixing snippets from different generations.
+Inspect the [shadcn/ui reference](/ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/) to judge its visual starting point. Then choose the installation path and underlying component option deliberately from current docs, rather than mixing snippets from different generations. If maintaining copied files is the problem, see [shadcn/ui alternatives with measured install and bundle costs](/blog/shadcn-alternatives/).
 
 ## 2. Mantine: best for a broad application toolkit
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Add a shadcn/ui alternatives guide at /blog/shadcn-alternatives/ based on the same dialog built in seven libraries, with measured bundle sizes, installed packages, maintained files and keyboard behavior. Link it from the UI library directory and the React, headless, framework-agnostic and Material UI guides.
+
 ## 2026-12-22
 
 - Extend the background of wide code blocks across the full scroll width in blog posts, and show when to use each testimonial layout without sideways scrolling on phones.
