@@ -88,7 +88,7 @@ The [official installation guide](https://basecoatui.com/installation/) distingu
 
 **Choose it when:** a server-rendered product needs a cohesive, shadcn-like interface while keeping its current rendering architecture.
 
-**Tradeoff:** read the installation path carefully. The package workflow discusses Tailwind and stylesheet order, while standalone styles offer another route. Do not mix instructions indiscriminately. Dynamic page updates also require attention to component initialization. Copying a screenshot's appearance is not equivalent to using shadcn/ui's React implementation; Basecoat is a distinct library.
+**Tradeoff:** read the installation path carefully. The package workflow discusses Tailwind and stylesheet order, while standalone styles offer another route. Do not mix instructions indiscriminately. Dynamic page updates also require attention to component initialization. Copying a screenshot's appearance is not equivalent to using shadcn/ui's React implementation; Basecoat is a distinct library. Our [shadcn/ui alternatives test](/blog/shadcn-alternatives/) compares the same dialog in both.
 
 ## Oat: for small tools built around semantic HTML
 

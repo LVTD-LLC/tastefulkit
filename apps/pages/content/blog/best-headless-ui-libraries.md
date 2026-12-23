@@ -79,7 +79,7 @@ The [official quick start](https://base-ui.com/react/overview/quick-start) uses 
 
 **Choose it when:** you want a common low-level foundation while keeping your component API, design tokens, and styles under local control.
 
-**Tradeoff:** budget for integration beyond importing a button. Test portaled content inside your actual page shell, with sticky headers and scrolling containers. Base UI is not Material UI's ready-styled component set, even though the names can appear in the same broader ecosystem.
+**Tradeoff:** budget for integration beyond importing a button. Test portaled content inside your actual page shell, with sticky headers and scrolling containers. Base UI is not Material UI's ready-styled component set, even though the names can appear in the same broader ecosystem. It is also the default foundation for new shadcn/ui projects; [this dialog test](/blog/shadcn-alternatives/) compares using it directly with using it through shadcn/ui.
 
 ## Headless UI: for focused React or Vue controls
 
