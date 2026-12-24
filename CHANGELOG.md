@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Size two- and three-column blog tables to their content on phones, so short comparisons fit without sideways scrolling.
+
 - Add a Radix vs Base UI guide at /blog/radix-vs-base-ui/ based on the same six components built in both libraries, with measured bundle sizes, behavior differences and tested fixes, component coverage and migration advice for shadcn/ui projects. Link it from the UI library directory and the headless, shadcn/ui, Material UI and React guides.
 
 ## 2026-12-23

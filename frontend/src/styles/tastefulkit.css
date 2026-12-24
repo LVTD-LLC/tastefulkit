@@ -208,6 +208,9 @@ body,.min-h-dvh.bg-white,header.sticky,footer{background:var(--tk-bg)!important;
 .tk-blog-related a { display: inline-block; padding: 12px 0; line-height: 1.5; }
 @media (max-width: 700px) {
   .tk-blog-body :is(h2,h3) { scroll-margin-top: 160px; }
+  .tk-blog-body table:not(:has(th:nth-child(4))) { width: max-content; max-width: 540px; }
+  .tk-blog-body table:not(:has(th:nth-child(3))) { max-width: 100%; }
+  .tk-blog-body table:not(:has(th:nth-child(4))) :is(th,td) { min-width: 0; }
 }
 @media (max-width: 600px) {
   .tk-blog { padding-top: 32px; }

@@ -30,7 +30,7 @@ We built the same six components with [Radix](/ui-libraries/2660004d-908a-4a59-b
 | Tooltip | 19.7 kB | 28.1 kB |
 | Tabs | 8.9 kB | 10.5 kB |
 | **All six together** | **42.2 kB** | **65.6 kB** |
-| All six, through shadcn/ui | 58.9 kB | 83.6 kB |
+| Six via shadcn/ui | 58.9 kB | 83.6 kB |
 
 *Gzipped JavaScript added to an empty React 19.3.1 app (68.2 kB), as reported by Vite 8.4.5. The components share code, so all six together cost less than the sum of the rows.*
 
