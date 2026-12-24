@@ -113,7 +113,7 @@ Choose it when the product already has a design language that should survive the
 
 **Tradeoff:** unstyled is not unfinished work magically completed elsewhere. Your team owns visual states, spacing, responsive behavior and the way components are combined. Before choosing this route, identify who will define and review those decisions.
 
-See the [Radix Primitives reference](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) and the broader [headless UI comparison](/blog/best-headless-ui-libraries/) if this ownership model is the main decision. Prefer it for a deliberate custom system, not simply because a minimalist demo appears easy to reproduce.
+See the [Radix Primitives reference](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) and the broader [headless UI comparison](/blog/best-headless-ui-libraries/) if this ownership model is the main decision. Prefer it for a deliberate custom system, not simply because a minimalist demo appears easy to reproduce. New shadcn/ui projects now start on Base UI instead; our [Radix vs Base UI comparison](/blog/radix-vs-base-ui/) covers the differences.
 
 ## 8. React Aria: best for custom controls with localization needs
 

@@ -106,7 +106,7 @@ Choose it when a designer already specifies every field, menu and state, and Mat
 
 **Tradeoff:** unstyled means unfinished. Your team owns focus styles, spacing, responsive behavior and every visual state. Plan for the portal stacking and iOS Safari backdrop setup the quick start documents.
 
-See the [Base UI reference](/ui-libraries/37a259c9-3a89-4a31-b701-ce22b66bcf46/) and the [headless UI comparison](/blog/best-headless-ui-libraries/) if this ownership model is the decision.
+See the [Base UI reference](/ui-libraries/37a259c9-3a89-4a31-b701-ce22b66bcf46/) and the [headless UI comparison](/blog/best-headless-ui-libraries/) if this ownership model is the decision. Coming from Radix instead? Read [Radix vs Base UI](/blog/radix-vs-base-ui/).
 
 ## 5. React Aria: when interaction is the hard part
 

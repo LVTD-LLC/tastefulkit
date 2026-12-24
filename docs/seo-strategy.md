@@ -31,6 +31,7 @@ No subscription is required. Never describe preference scores as conversion data
 | Choose a design-reference library | `/blog/mobbin-alternatives/` | Mobbin alternatives; free Mobbin alternative; Mobbin MCP limits | Test one task in two libraries, then connect MCP |
 | Design a testimonial section | `/blog/testimonial-section-design/` | testimonial section design; testimonial layout; testimonial section examples | Inspect a matching testimonial capture, then write a brief |
 | Choose an alternative to shadcn/ui | `/blog/shadcn-alternatives/` | shadcn alternatives; daisyUI vs shadcn; shadcn without Tailwind | Inspect a library reference, then prototype the hardest screen |
+| Choose between Radix and Base UI | `/blog/radix-vs-base-ui/` | Radix vs Base UI; shadcn vs Radix; is Radix deprecated | Inspect both library references, then brief the coding agent |
 | Connect an MCP client | `/docs/api-reference/mcp/` | TastefulKit MCP; TastefulKit API key | Complete authenticated setup |
 
 The blog index owns navigation, not another copy of the homepage's gallery

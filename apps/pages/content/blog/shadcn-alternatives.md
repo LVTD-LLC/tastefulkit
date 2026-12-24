@@ -47,7 +47,7 @@ shadcn/ui changed a lot in 2026, and two common reasons for leaving now have a f
 npx shadcn@latest init --base aria
 ```
 
-So Base UI, Radix and React Aria are not only alternatives to shadcn/ui. They are also what it is built on.
+So Base UI, Radix and React Aria are not only alternatives to shadcn/ui. They are also what it is built on. Our [Radix vs Base UI comparison](/blog/radix-vs-base-ui/) shows what changes between the first two.
 
 **You were surprised by the number of packages.** Our shadcn/ui project added 231 entries to the npm lockfile. Base UI alone added 9. Most of the difference comes from one line: setup adds the `shadcn` command-line package to your app's dependencies, because your CSS imports a small file from it.
 
