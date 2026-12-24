@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- Add a Radix vs Base UI guide at /blog/radix-vs-base-ui/ based on the same six components built in both libraries, with measured bundle sizes, behavior differences and tested fixes, component coverage and migration advice for shadcn/ui projects. Link it from the UI library directory and the headless, shadcn/ui, Material UI and React guides.
+
 ## 2026-12-23
 
 - Add a shadcn/ui alternatives guide at /blog/shadcn-alternatives/ based on the same dialog built in seven libraries, with measured bundle sizes, installed packages, maintained files and keyboard behavior. Link it from the UI library directory and the React, headless, framework-agnostic and Material UI guides.
