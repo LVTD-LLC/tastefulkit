@@ -33,16 +33,16 @@ To see how they differ in practice, we built the same screen six times on **Dece
 
 ## What the same form costs in each library
 
-| Library | JavaScript added | Total CSS |
+| Library | JavaScript | CSS |
 | --- | --- | --- |
-| [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) 2.13.0 | 36.7 kB | 2.0 kB |
-| [shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) 2.9.0 | 54.1 kB | 7.6 kB |
-| [Element Plus](/ui-libraries/4565a7ec-b1ae-456e-83db-cda5d5fd10ed/) 2.14.10 | 78.2 kB | 10.0 kB |
-| [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) 4.4.2 | 95.7 kB | 43.5 kB |
-| [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) 4.13.3 | 96.1 kB | 27.3 kB |
-| [Naive UI](/ui-libraries/d5bdabb5-0af2-4c80-9a24-079a7f3ede3c/) 2.45.3 | 98.6 kB | None, styles are in the JavaScript |
+| [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) | 36.7 kB | 2.0 kB |
+| [shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) | 54.1 kB | 7.6 kB |
+| [Element Plus](/ui-libraries/4565a7ec-b1ae-456e-83db-cda5d5fd10ed/) | 78.2 kB | 10.0 kB |
+| [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) | 95.7 kB | 43.5 kB |
+| [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) | 96.1 kB | 27.3 kB |
+| [Naive UI](/ui-libraries/d5bdabb5-0af2-4c80-9a24-079a7f3ede3c/) | 98.6 kB | 0 kB |
 
-*Gzipped sizes reported by Vite 8.4.6 with Vue 3.5.48. "JavaScript added" is the increase over the same page without a library (25.0 kB). Nuxt UI is measured without Vue Router; with the router from its setup guide it added 106.2 kB. Element Plus uses its recommended on-demand import. Reka UI has only a few basic Tailwind styles, so a finished design needs more CSS.*
+*Gzipped sizes reported by Vite 8.4.6 with Vue 3.5.48. JavaScript is what each library added to the same page without it (25.0 kB). CSS is the total. Naive UI keeps its styles in the JavaScript. Nuxt UI is measured without Vue Router; with the router from its setup guide it added 106.2 kB. Element Plus uses its recommended on-demand import. Reka UI has only a few basic Tailwind styles, so a finished design needs more CSS. Versions: Reka UI 2.13.0, shadcn-vue 2.9.0, Element Plus 2.14.10, Vuetify 4.4.2, Nuxt UI 4.13.3 and Naive UI 2.45.3.*
 
 **This is the cost of a first form, not a whole app.** The components in a library share code, so later screens usually add less than the first. The differences matter most on public pages that people open once on a phone.
 
@@ -55,20 +55,22 @@ Two settings changed these numbers a lot:
 
 Every library kept keyboard focus inside the dialog, closed it with Escape, and let us change the plan with the arrow keys. The differences were in the details that people using a screen reader depend on:
 
-| Library | Worked by default | What you need to add |
-| --- | --- | --- |
-| Vuetify | Field labels, error connected to the field, error announced, readable error color (7.3:1) | Dialog name, focus return |
-| Nuxt UI | Field labels, error connected to the field | Error announcement, darker error color (3.8:1) |
-| Element Plus | Field labels, error announced | Error connection, darker error color (2.9:1) |
-| shadcn-vue | Error announced, readable error color (4.8:1) | Error connection. You also write the labels |
-| Naive UI | Readable error color (5.0:1) | Field labels, error connection, error announcement, dialog name |
-| Reka UI | Dialog name, focus return | You write the labels and errors yourself |
+| Library | What you need to add |
+| --- | --- |
+| Vuetify | Dialog name, focus return |
+| Nuxt UI | Error announcement, darker error color |
+| Element Plus | Error connection, darker error color |
+| shadcn-vue | Field labels, error connection |
+| Naive UI | Dialog name, field labels, error connection, error announcement |
+| Reka UI | Field labels and everything about the error message |
 
-*"Announced" means the message is marked as an alert, so a screen reader should read it when it appears. We checked the HTML and keyboard behavior three times per library, with the same result each time. We did not test with a screen reader. Contrast is the default light theme's error color on white; accessibility guidelines ask for at least 4.5:1 for text this size.*
+Anything not listed worked by default. Vuetify and Nuxt UI were the only two that connected the error message to the field for us.
+
+*"Announcement" means the message is marked as an alert, so a screen reader should read it when it appears. "Connection" means the field points to its message. We checked the HTML and keyboard behavior three times per library, with the same result each time. We did not test with a screen reader.*
 
 None of this rules a library out. You can fix most of it once, in a shared form component:
 
-**Element Plus and Nuxt UI:** choose a darker error color. Both are below 4.5:1 by default.
+**Element Plus and Nuxt UI:** choose a darker error color. On white, the default has a contrast of 2.9:1 in Element Plus and 3.8:1 in Nuxt UI. Accessibility guidelines ask for at least 4.5:1 for text this size.
 
 **Element Plus, Naive UI and shadcn-vue:** connect the error message to the field. Give the message an `id`, then put that `id` in the field's `aria-describedby`.
 
