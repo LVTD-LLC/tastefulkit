@@ -781,7 +781,8 @@ establish how many cards appear side by side. Inspect the screenshot first.
 Try `hero with two CTAs` or `hero with 2 calls to action` to find dual-CTA
 heroes. For one action, use `hero with a single CTA`. Counts need an
 explicit title or tag. Use `hero with CTA` to browse without a count.
-Inspect the image before claiming that one action is more prominent.
+Inspect the image before claiming that one action is more prominent. For closing
+sections, use `kind="cta"` and see [CTA section design](/blog/cta-section-design/).
 
 Try `desktop navbar` for navigation captures, not footers tagged “navigation”.
 Try `sign up via Google`, `login using my phone number` or

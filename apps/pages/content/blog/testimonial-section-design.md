@@ -215,7 +215,7 @@ To choose the reference, [browse the 34 testimonial sections](/flows/?view=secti
 
 ### Where should testimonials go on a landing page?
 
-Put each quote near the claim it supports. A quote about setup belongs beside the setup explanation, and one about price belongs near the plans. Use a separate section when the quotes describe the product as a whole. If you are still deciding what the page needs to prove, start with a [landing page brief](/blog/landing-page-design-ideas/).
+Put each quote near the claim it supports. A quote about setup belongs beside the setup explanation, and one about price belongs near the plans. Use a separate section when the quotes describe the product as a whole. A single short rating or quote can also sit in the [closing CTA section](/blog/cta-section-design/). If you are still deciding what the page needs to prove, start with a [landing page brief](/blog/landing-page-design-ideas/).
 
 ### How many testimonials should you show?
 

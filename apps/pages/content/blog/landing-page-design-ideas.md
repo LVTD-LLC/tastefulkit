@@ -103,7 +103,7 @@ A reference can establish the relationship between elements without supplying ex
 Write hierarchy rules in language a designer or developer can test:
 
 - The page has one visually dominant headline, not several competing display headings.
-- The primary action is distinguishable from secondary navigation.
+- The primary action is distinguishable from secondary navigation. For the closing section, compare [CTA section layouts and button wording](/blog/cta-section-design/).
 - Product evidence remains readable at the intended display size.
 - Related text and images are grouped; unrelated sections have a visible break.
 - Important explanations remain understandable without animation.
