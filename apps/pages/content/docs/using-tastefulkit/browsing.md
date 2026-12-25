@@ -116,6 +116,8 @@ To compare sign-in and sign-up screens on one page, open
 open [website footer examples](/website-footer-examples/). To choose a layout for
 customer quotes, read [testimonial section design](/blog/testimonial-section-design/),
 which compares every testimonial section we had published on December 22, 2026.
+To plan the closing section of a page, read [CTA section design](/blog/cta-section-design/),
+which does the same for calls to action.
 If you need mobile app
 screens or recorded journeys instead, see [which Mobbin alternatives cover them](/blog/mobbin-alternatives/).
 
