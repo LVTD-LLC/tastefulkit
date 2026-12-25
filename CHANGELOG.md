@@ -4,6 +4,8 @@
 
 - Add a CTA section design guide at /blog/cta-section-design/ based on all 87 published call-to-action captures: layouts, one or two buttons, button wording, free-trial terms, headlines and proof, with a tested HTML and CSS example and a coding-agent brief. Link it from the landing page ideas and testimonial guides, the browsing docs and the MCP docs.
 
+- Show every table in the CTA section design guide in full on phones.
+
 - Rewrite the Vue UI library guide around one form built in all six libraries, with measured bundle sizes, form error and keyboard results, tested fixes and two setup problems. Add short notes on PrimeVue and Quasar and shorten the server rendering section.
 
 - Show both result tables in the Vue UI library guide in full on phones.

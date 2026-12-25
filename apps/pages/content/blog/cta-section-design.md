@@ -35,14 +35,14 @@ By "actions" we mean buttons and stand-alone links. We left out footer navigatio
 
 ## Pick a layout from what you have to show
 
-| Layout | We suggest it when | Count |
-| --- | --- | --- |
-| Centered text and button | The page has already made the case | 41 |
-| Text beside a picture | A picture can remind people what they get | 19 |
-| Left-aligned text | The page is left-aligned, or the text runs longer | 10 |
-| Several equal choices | Visitors really do need different routes | 8 |
-| One-row strip | The offer fits in one sentence | 7 |
-| Something else | A video or an introduction leads | 2 |
+| Layout and count | We suggest it when |
+| --- | --- |
+| Centered text and button: 41 | The page has already made the case |
+| Text beside a picture: 19 | A picture can remind people what they get |
+| Left-aligned text: 10 | The page is left-aligned, or the text runs longer |
+| Several equal choices: 8 | Visitors really do need different routes |
+| One-row strip: 7 | The offer fits in one sentence |
+| Something else: 2 | A video or an introduction leads |
 
 ### Centered: the safe default
 
@@ -70,12 +70,12 @@ The UK government's design system gives a reason in its advice on whole pages. I
 
 The most common pair joins "start by yourself" with "talk to us". We found it in 15 of the 32 sections, including [GitBook](/designs/3ea9636d-d5fd-4095-b3c4-f7b46541c998/) and [Browserbase](/designs/e712f6e9-5ad4-4665-915e-5358e068b620/).
 
-| If visitors still wonder | Offer | Example |
-| --- | --- | --- |
-| Will this work for a company like ours? | Book a demo | [Felt](/designs/14e83675-e26f-4464-a08d-79f4198d7d62/) |
-| What will it cost? | See pricing | [Whereby](/designs/7a809dbe-1a59-4e67-abff-72b330284e2f/) |
-| How does it work? | Read the docs | [Plunk](/designs/bffc292c-4e38-4451-8f6c-74a591d2b8a4/) |
-| Can I look before I sign up? | Try the demo | [Statamic](/designs/f27287e7-5b21-40f8-ba9b-ec62058b299b/) |
+| If visitors still wonder | Offer |
+| --- | --- |
+| Will this work for a company like ours? | Book a demo ([Felt](/designs/14e83675-e26f-4464-a08d-79f4198d7d62/)) |
+| What will it cost? | See pricing ([Whereby](/designs/7a809dbe-1a59-4e67-abff-72b330284e2f/)) |
+| How does it work? | Read the docs ([Plunk](/designs/bffc292c-4e38-4451-8f6c-74a591d2b8a4/)) |
+| Can I look before I sign up? | Try the demo ([Statamic](/designs/f27287e7-5b21-40f8-ba9b-ec62058b299b/)) |
 
 Decide which one leads. [Dovetail](/designs/7e651725-adbc-4573-8afb-fc15c263d7a7/) and [Paddle](/designs/4d7e95e5-8f86-435c-810b-60cde1777842/) both offer a self-serve start, but give the stronger button to "Book a demo". We cannot see why they chose that order, but it makes sense if most of your customers buy after a conversation.
 
@@ -87,13 +87,13 @@ In [Pitch's section](/designs/92acd2c3-9a78-4a0f-8fd3-3f3211b27819/), the larges
 
 The leading buttons and links are short. The median is three words, and 82 of 87 use four or fewer. Short is fine as long as the words mean something:
 
-| Vague | Clearer | Why |
-| --- | --- | --- |
-| Get started | Start 14-day free trial | [Transistor](/designs/7e449f17-afac-4543-9de7-b90330f2a080/) names the action and the length |
-| Contact us | Email Rich about your design challenge | [Clearleft](/designs/9d6187d2-3d17-42ad-a3db-ac7b8d8d480e/) says who will read it |
-| Learn more | View docs | [Attio](/designs/4b357d61-7b9a-44d3-bc5c-1a6bf5dc307e/) says where the link goes |
+| Vague | Clearer |
+| --- | --- |
+| Get started | Start 14-day free trial ([Transistor](/designs/7e449f17-afac-4543-9de7-b90330f2a080/)) |
+| Contact us | Email Rich about your design challenge ([Clearleft](/designs/9d6187d2-3d17-42ad-a3db-ac7b8d8d480e/)) |
+| Learn more | View docs ([Attio](/designs/4b357d61-7b9a-44d3-bc5c-1a6bf5dc307e/)) |
 
-The left column is ours, for contrast. It does not quote those sites.
+Transistor names the action and the length, Clearleft says who will read your email, and Attio says where the link goes. The left column is ours, for contrast. It does not quote those sites.
 
 Five sections lead with only "Get started" or "Get me started". Nielsen Norman Group [warned about that label in 2017](https://www.nngroup.com/articles/get-started/), after watching people press it to learn about a company and land in a sign-up flow. We would expect less of this problem in a closing section, where more visitors have read the page. Still, if the button opens a sign-up form, say so.
 
