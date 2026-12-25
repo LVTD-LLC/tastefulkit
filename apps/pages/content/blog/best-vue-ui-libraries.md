@@ -1,9 +1,9 @@
 ---
-title: "6 Best Vue UI Libraries in 2026: Choose by Workflow"
-description: "Compare Nuxt UI, Vuetify, Element Plus, Naive UI, shadcn-vue and Reka UI by styling ownership, app requirements and Vue version fit."
+title: "6 Best Vue UI Libraries in 2026, Tested on One Form"
+description: "We built the same form in Nuxt UI, Vuetify, Element Plus, Naive UI, shadcn-vue and Reka UI, then compared bundle size, form errors and keyboard use."
 author: "TastefulKit"
 date: 2026-10-13
-updated: 2026-12-07
+updated: 2026-12-25
 draft: false
 roundup_items:
   - name: "Nuxt UI"
@@ -20,34 +20,92 @@ roundup_items:
     path: /ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/
 ---
 
-The best Vue UI library is the one whose defaults match the work you actually need to do. For a Nuxt application, start with **Nuxt UI**. For an opinionated application-wide system, consider **Vuetify**. For a custom brand with an engineering team willing to own component styling, compare **shadcn-vue** and **Reka UI**.
+The best Vue UI library depends on how much of the design you want to make yourself:
 
-Those are different decisions, not positions on one universal leaderboard. A library that helps a support team build a dense customer table may be an awkward foundation for an editorial subscription product.
+- **You use Tailwind CSS and want finished components:** [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/). It works in plain Vue as well as Nuxt.
+- **You want one complete design system without Tailwind:** [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/).
+- **You are building an admin tool full of forms and tables:** [Element Plus](/ui-libraries/4565a7ec-b1ae-456e-83db-cda5d5fd10ed/).
+- **You want to set your theme in TypeScript:** [Naive UI](/ui-libraries/d5bdabb5-0af2-4c80-9a24-079a7f3ede3c/).
+- **You want to edit the component code:** [shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/).
+- **You have your own design and only need the behavior:** [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/).
 
-This guide compares six Vue options already represented in TastefulKit. The recommendations are editorial judgments based on official documentation and catalogue review on **October 13, 2026**, not comparative installation tests, performance benchmarks or independent accessibility audits. A separately dated Nuxt/Reka SSR check below examines one small composition, not all six libraries. The scope is deliberately selective rather than an exhaustive list of every Vue package.
+To see how they differ in practice, we built the same screen six times on **December 25, 2026**: a button that opens an "Edit customer" dialog with an email field, a plan menu, and Cancel and Save buttons. We measured each production build, then used the form with a keyboard in Chromium and saved an invalid email to see what happened.
 
-## Choose a starting point in one minute
+## What the same form costs in each library
 
-| Library | Best starting point for | What you take responsibility for |
+| Library | JavaScript added | Total CSS |
 | --- | --- | --- |
-| [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) | A coordinated Nuxt or Vue application | Build integration and theme configuration |
-| [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) | An app that welcomes an opinionated visual system | Working within that system and its version-specific APIs |
-| [Element Plus](/ui-libraries/4565a7ec-b1ae-456e-83db-cda5d5fd10ed/) | Form-heavy administrative workflows | Application styling and complex business interactions |
-| [Naive UI](/ui-libraries/d5bdabb5-0af2-4c80-9a24-079a7f3ede3c/) | Vue 3 teams wanting typed theme overrides | Theme configuration and application composition |
-| [shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) | Teams that want editable component source | Local changes and upstream reconciliation |
-| [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) | A distinctive in-house design system | Styling, component assembly and integration testing |
+| [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) 2.13.0 | 36.7 kB | 2.0 kB |
+| [shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) 2.9.0 | 54.1 kB | 7.6 kB |
+| [Element Plus](/ui-libraries/4565a7ec-b1ae-456e-83db-cda5d5fd10ed/) 2.14.10 | 78.2 kB | 10.0 kB |
+| [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) 4.4.2 | 95.7 kB | 43.5 kB |
+| [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) 4.13.3 | 96.1 kB | 27.3 kB |
+| [Naive UI](/ui-libraries/d5bdabb5-0af2-4c80-9a24-079a7f3ede3c/) 2.45.3 | 98.6 kB | None, styles are in the JavaScript |
 
-**Our default shortlist:** Nuxt UI versus Naive UI when you want supplied presentation; shadcn-vue versus Reka UI when owning the visual layer is central. Add Vuetify or Element Plus when their existing component model fits your application's recurring screens.
+*Gzipped sizes reported by Vite 8.4.6 with Vue 3.5.48. "JavaScript added" is the increase over the same page without a library (25.0 kB). Nuxt UI is measured without Vue Router; with the router from its setup guide it added 106.2 kB. Element Plus uses its recommended on-demand import. Reka UI has only a few basic Tailwind styles, so a finished design needs more CSS.*
 
-Deciding between Vuetify, PrimeVue and Nuxt UI specifically? Our [head-to-head comparison](/blog/vuetify-vs-primevue-vs-nuxt-ui/) covers license, styling and setup, including PrimeVue 5's move away from the MIT license.
+**This is the cost of a first form, not a whole app.** The components in a library share code, so later screens usually add less than the first. The differences matter most on public pages that people open once on a phone.
 
-Already using React? Use the [React UI library comparison](/blog/best-react-ui-libraries/) instead of assuming similarly named packages share APIs.
+Two settings changed these numbers a lot:
+
+- **Element Plus:** import components on demand. When we registered the whole library instead, the added JavaScript grew from 78.2 kB to 291.4 kB and the CSS from 10.0 kB to 48.7 kB. The [quick start](https://element-plus.org/en-US/guide/quickstart.html) shows both setups.
+- **Vuetify:** import `vuetify/styles/core` instead of `vuetify/styles` if you don't use its color and spacing classes. Our CSS fell from 43.5 kB to 17.7 kB and the form looked almost the same. Vuetify explains this in its [style entry points guide](https://vuetifyjs.com/en/styles/entry-points/).
+
+## What happened when we saved an invalid email
+
+Every library kept keyboard focus inside the dialog, closed it with Escape, and let us change the plan with the arrow keys. The differences were in the details that people using a screen reader depend on:
+
+| Library | Worked by default | What you need to add |
+| --- | --- | --- |
+| Vuetify | Field labels, error connected to the field, error announced, readable error color (7.3:1) | Dialog name, focus return |
+| Nuxt UI | Field labels, error connected to the field | Error announcement, darker error color (3.8:1) |
+| Element Plus | Field labels, error announced | Error connection, darker error color (2.9:1) |
+| shadcn-vue | Error announced, readable error color (4.8:1) | Error connection. You also write the labels |
+| Naive UI | Readable error color (5.0:1) | Field labels, error connection, error announcement, dialog name |
+| Reka UI | Dialog name, focus return | You write the labels and errors yourself |
+
+*"Announced" means the message is marked as an alert, so a screen reader should read it when it appears. We checked the HTML and keyboard behavior three times per library, with the same result each time. We did not test with a screen reader. Contrast is the default light theme's error color on white; accessibility guidelines ask for at least 4.5:1 for text this size.*
+
+None of this rules a library out. You can fix most of it once, in a shared form component:
+
+**Element Plus and Nuxt UI:** choose a darker error color. Both are below 4.5:1 by default.
+
+**Element Plus, Naive UI and shadcn-vue:** connect the error message to the field. Give the message an `id`, then put that `id` in the field's `aria-describedby`.
+
+**Naive UI:** connect each label to its field yourself. This gave the email field a name in our test:
+
+```vue
+<n-form-item label="Email" :label-props="{ for: 'email' }">
+  <n-input v-model:value="email" :input-props="{ id: 'email' }" />
+</n-form-item>
+```
+
+Its select menu is harder to fix. It worked with the keyboard, but nothing in its HTML told assistive technology that it was a menu or which option was selected. If accessibility is a requirement for your product, test that component before you choose Naive UI.
+
+**Vuetify:** give the dialog a name, and open it with the `activator` slot. When we opened it from a separate button, closing it did not return focus to that button. This version did:
+
+```vue
+<v-dialog v-model="open" aria-labelledby="edit-title">
+  <template #activator="{ props }">
+    <v-btn v-bind="props">Edit customer</v-btn>
+  </template>
+  <v-card>
+    <v-card-title id="edit-title">Edit customer</v-card-title>
+  </v-card>
+</v-dialog>
+```
+
+Naive UI's dialog had no name either. Adding `aria-label` to `n-modal` fixed it.
+
+## Two setup problems to know about
+
+**TypeScript 7 breaks shadcn-vue builds with Vue 3.5.48.** Our first build failed with "No fs option provided to `compileScript`". Vue 3.5.48 can't read imported prop types with TypeScript 7, and shadcn-vue's component files use them. Installing TypeScript 6.0.3 fixed it. Vue [merged a fix](https://github.com/vuejs/core/pull/16756) on December 24, so a later release should remove the problem. If you start from Vite's Vue template, you already get TypeScript 6.
+
+**Two libraries contact another server by default.** Nuxt UI in a plain Vue app downloaded its icons from `api.iconify.design` when we opened the dialog. Run `npm install @iconify-json/lucide` to build them into your app instead, as its [icon guide](https://ui.nuxt.com/docs/getting-started/integrations/icons/vue) recommends. That added about 2 kB and stopped the request. shadcn-vue's default setup loads the Geist font from Google Fonts through the first line of your CSS file. Host the font yourself if your privacy rules require it.
 
 ## Need one Vue component? Check which library ships it
 
-If you are looking for a single control, such as tabs, a toolbar or a tree view, start with this table. Each link goes to the library's own documentation for a dedicated component. A dash means we found no dedicated component in that library's documented set; it does not mean the control is impossible to build.
-
-We checked official documentation and source on **December 7, 2026**: Nuxt UI 4.13.1, Vuetify 4.3.6, Element Plus 2.14.9, Naive UI 2.45.3, Reka UI 2.12.0 and the current shadcn-vue components page. This records whether a component exists, not which implementation is best.
+Every library here has tabs, dialogs and date pickers. Data tables, toolbars, menu bars and tree views are where they differ. A dash means the library has no dedicated component for it.
 
 | You need | Nuxt UI | Vuetify | Element Plus | Naive UI | shadcn-vue | Reka UI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,7 +118,7 @@ We checked official documentation and source on **December 7, 2026**: Nuxt UI 4.
 | Menu bar (File, Edit, View) | — | — | — | — | [Menubar](https://www.shadcn-vue.com/docs/components/menubar) | [Menubar](https://reka-ui.com/docs/components/menubar) |
 | Tag input | [InputTags](https://ui.nuxt.com/docs/components/input-tags) | [Combobox](https://vuetifyjs.com/en/components/combobox/) with chips | [InputTag](https://element-plus.org/en-US/component/input-tag.html) | [Dynamic Tags](https://github.com/tusen-ai/naive-ui/tree/main/src/dynamic-tags) | [Tags Input](https://www.shadcn-vue.com/docs/components/tags-input) | [Tags Input](https://reka-ui.com/docs/components/tags-input) |
 
-Naive UI links point to each component's folder in the official repository, because its documentation site loads component pages in the browser. A few cells need context:
+*Checked against each library's official documentation on December 7, 2026, and against the released packages again on December 25.*
 
 - **Toolbars mean different things.** Vuetify's Toolbar and App bar are styled bars you place in a layout. Nuxt UI's DashboardToolbar sits under its dashboard navbar, and its separate EditorToolbar belongs to the rich-text Editor. Reka UI's Toolbar is an unstyled container for grouping controls such as buttons, toggle groups or dropdown menus; you supply the appearance.
 - **Menu bars are rarer than menus.** Nuxt UI, Element Plus and Naive UI offer navigation menus, and Vuetify offers dropdown menus with an app bar. None of the four documents an application-style menu bar, so shadcn-vue and Reka UI are the direct starting points for that pattern.
@@ -68,117 +126,97 @@ Naive UI links point to each component's folder in the official repository, beca
 - **Trees.** Element Plus also ships a virtualized tree (`tree-v2` in its source) alongside Tree. shadcn-vue's only tree is the File Tree in its AI Elements set, which shows the files an AI agent changed.
 - **Check maturity labels.** Reka UI's documentation marks its Tree and Date Picker as Alpha. Read the current status before building a core screen on either.
 
-How to use this: every library ships tabs, dialogs and date pickers, so a search for the "best Vue tabs" leads back to the library decision above. Toolbars, menu bars and tree views are where these six genuinely differ. If one of those is the central control on your most important screen, shortlist the libraries that ship it before comparing styling.
-
 ## Nuxt UI: a natural first look for coordinated Vue screens
 
-Nuxt UI combines styled application components with Reka UI primitives and Tailwind CSS. Despite its name, it is not restricted to Nuxt: the official repository documents both Nuxt-module and plain-Vue installation paths. Those paths have different integration steps, so choose the relevant one rather than copying half of each. See the [Nuxt UI repository and installation guidance](https://github.com/nuxt/ui).
+[Nuxt UI](https://ui.nuxt.com/) gives you more than 125 styled components built on Reka UI and Tailwind CSS. It is free and MIT-licensed, including the parts that used to be sold as Nuxt UI Pro. Follow the [plain Vue guide](https://ui.nuxt.com/docs/getting-started/installation/vue) or the Nuxt guide, not a mix of both.
 
-It is a sensible first candidate for a product with navigation, forms, dialogs and settings that should feel like one system. The practical appeal is reducing the number of styling decisions repeated across those screens. That is an editorial assessment of its approach, not a claim that it will make every team faster.
+**Choose it if** your project uses Tailwind CSS and you want navigation, forms and dashboards that already look like one product.
 
-The tradeoff is commitment to its styling and configuration model. If your existing application deliberately avoids Tailwind, include the cost of that change in the decision. The current repository uses a v4 branch and links older branches separately; an old tutorial may describe a different setup.
+**Look elsewhere if** you don't want Tailwind in your project.
 
-If your Nuxt app renders user- or AI-authored Markdown on the server with Comark or MDC, check the installed `@nuxt/ui` version before prototyping. Use **4.12.2 or later** for the complete fix described in the [Nuxt UI 4.12.2 release notes](https://ui.nuxt.com/docs/releases/v4.12.2). Updating the Markdown renderer alone is not a substitute for updating Nuxt UI.
+If your app displays Markdown written by users or AI with Comark or MDC, use Nuxt UI **4.12.2 or later**. That version contains the complete fix described in the [release notes](https://ui.nuxt.com/docs/releases/v4.12.2).
 
-Inspect the [Nuxt UI visual reference](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) to decide whether its presentation gives you a useful starting point.
+## Vuetify: one design system for the whole app
 
-## Vuetify: choose a system before choosing individual controls
+[Vuetify](https://vuetifyjs.com/en/getting-started/installation/) is based on Material Design and includes layout, spacing, typography and a very wide set of components. It was the only library in our test that both connected the error to the field and announced it, without extra work.
 
-Vuetify belongs on a shortlist when a cohesive application system matters more than starting with unrestricted visual freedom. Our recommendation is strongest for teams that are happy to adopt a library's conventions across the whole product, not merely borrow its buttons.
+**Choose it if** you don't have a designer and want consistent screens without Tailwind.
 
-The [current installation page presents Vuetify 4](https://vuetifyjs.com/en/getting-started/installation/). That detail matters when planning an upgrade or following an existing codebase's examples. Treat documentation for an older major release as migration context, not interchangeable installation instructions.
+**Look elsewhere if** your brand needs to look nothing like Material Design. Check that any tutorial you follow covers Vuetify 4, because older ones use different styles and setup.
 
-Before committing, inspect your most complicated recurring screen: perhaps an operations table with filters, a detail drawer and an edit form. Ask whether the component APIs let your team describe that workflow clearly. A good-looking dashboard demo does not settle that question.
+Deciding between Vuetify, PrimeVue and Nuxt UI? See our [head-to-head comparison](/blog/vuetify-vs-primevue-vs-nuxt-ui/).
 
-The tradeoff is the cost of substantial visual divergence. If the brand brief demands unusual control anatomy, you may spend more effort adapting the system than benefiting from its defaults. The [Vuetify reference in TastefulKit](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) helps establish whether you like the starting direction before examining APIs.
+## Element Plus: forms and tables for internal tools
 
-## Element Plus: evaluate it around forms and administrative tasks
+[Element Plus](https://element-plus.org/en-US/) has a compact, neutral look that suits admin panels. With on-demand imports it was the smallest of the four libraries that come fully styled as a package.
 
-Element Plus is a Vue 3 component library, distinct from the older Element UI package for Vue 2. Its documentation covers installation, theming and internationalization. The [installation guide](https://element-plus.org/en-US/guide/installation.html) also documents browser compatibility and version-dependent Sass requirements.
+**Choose it if** most of your screens are forms, filters and tables that staff use every day.
 
-That makes it a candidate worth investigating for administrative interfaces: places where the hard question is how a user edits structured information, finds a record or recovers from an invalid submission. Start with the actual fields and table interactions you need, not a component-count comparison.
+**Look elsewhere if** you want a distinctive public-facing design. It is also not a simple upgrade from Element UI, the older library for Vue 2.
 
-The tradeoff is adopting a supplied visual vocabulary. You can theme a library and still discover that its control proportions or interaction structure differ from the product brief. Check dense and spacious layouts before assuming a color override solves the whole design problem.
+## Naive UI: themes written in TypeScript
 
-For an existing Vue 2 product, the similar name is not evidence of a drop-in upgrade. Separate the framework migration from the UI-library choice and account for both explicitly. View the [Element Plus reference](/ui-libraries/4565a7ec-b1ae-456e-83db-cda5d5fd10ed/) alongside your intended screen density.
+[Naive UI](https://github.com/tusen-ai/naive-ui) has more than 90 components and needs no CSS import. You change its look with a typed theme object, so your editor can suggest and check the names.
 
-## Naive UI: useful when theming belongs in typed configuration
+**Choose it if** your team prefers settings in code to stylesheets, and your users don't depend on assistive technology.
 
-Naive UI targets Vue 3 and describes a TypeScript-based theme system configured through JavaScript override objects. Its official README also states that separate component CSS imports are not needed. Those are concrete integration differences, not reasons to assume it is universally simpler. See the [Naive UI documentation and repository](https://github.com/tusen-ai/naive-ui).
+**Look elsewhere if** you have accessibility requirements. It needed the most work in our form test.
 
-It is an appealing candidate for teams that prefer a shared theme configuration over a collection of ad hoc stylesheet overrides. Imagine an account-management application whose controls need consistent colors and dimensions across several areas: a typed theme approach gives the team a specific place to start that conversation.
+## shadcn-vue: component files you own
 
-The tradeoff is learning and maintaining that configuration model. Existing design tokens still need a considered mapping; a typed object cannot decide whether an error is visible or a secondary action looks too prominent.
+[shadcn-vue](https://www.shadcn-vue.com/docs/introduction) copies components into your project, so you can change anything. Our form needed 42 files and about 1,000 lines, all of which are now ours to maintain.
 
-The repository also distinguishes the component code's MIT license from the Result component graphics' separate attribution terms. Review the assets you actually use. Compare the [Naive UI visual reference](/ui-libraries/d5bdabb5-0af2-4c80-9a24-079a7f3ede3c/) with the official component examples rather than treating its homepage as a full application preview.
+**Choose it if** you want a good starting design and expect to change it.
 
-## shadcn-vue: start with defaults, then own the source
+**Look elsewhere if** you want updates to arrive with a package upgrade. Here you compare and merge changes yourself.
 
-shadcn-vue distributes component code into your application. Its [introduction](https://www.shadcn-vue.com/docs/introduction) frames the project as a way to build your own component library, rather than an opaque package you can only configure from outside.
+## Reka UI: behavior without a design
 
-Choose this route when direct changes to component markup and presentation are expected parts of the work. A small product team may want coherent initial forms and dialogs, then gradually turn them into a distinctive internal system. Source ownership makes those changes explicit and reviewable.
+[Reka UI](https://reka-ui.com/docs/overview/introduction) handles focus, keyboard use and accessibility roles, and leaves the appearance to you. Nuxt UI and shadcn-vue are both built on it. It used to be called Radix Vue.
 
-The cost appears later: locally edited files need an update strategy. Assign ownership before your first custom variant. Record why you changed the original component, and avoid spreading nearly identical copies through feature folders. A source-distribution model removes one kind of constraint while creating a maintenance responsibility.
+**Choose it if** you already have a design system, or your controls need to look unlike anything off the shelf.
 
-This is the Vue project, not the React package with a similar name. Keep framework-specific examples together. The [shadcn-vue reference](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) is useful for assessing its initial visual language; implementation decisions belong in the Vue documentation.
+**Look elsewhere if** nobody on your team wants to design hover, focus, error and disabled states.
 
-## Reka UI: build the visual system yourself
+If you like Reka UI but want a starting theme, look at [HareUI](/ui-libraries/99dbfb95-4a03-4536-995c-fdabdfedff3c/), which gives it a HeroUI-style appearance. Our [headless UI library comparison](/blog/best-headless-ui-libraries/) covers more unstyled options.
 
-Reka UI supplies unstyled Vue primitives. Its documentation describes keyboard, focus and ARIA behavior, while leaving presentation to the consuming application. It is the successor identity of Radix Vue, not a second unrelated candidate to count in the same roundup. See [Reka UI's introduction](https://reka-ui.com/docs/overview/introduction).
+## What about PrimeVue and Quasar?
 
-Our recommendation is for teams with a real reason to own a design system: distinctive controls, existing tokens, or multiple products that need shared behavior without one fixed theme. A headless primitive can be a better starting point than continually undoing a styled component's choices.
+Both are popular, and we did not include them in this test.
 
-The tradeoff is work you cannot skip. You must design and implement the visible states, compose the pieces correctly, and test the finished interaction. Maintainer accessibility goals do not certify your application's composition.
+**[PrimeVue](https://primevue.dev/)** has a wide set of data components, including a dedicated tree table. Since version 5 it is no longer MIT-licensed: it is free for individuals and small organizations that qualify, and paid for everyone else. Read our [PrimeVue license comparison](/blog/vuetify-vs-primevue-vs-nuxt-ui/#what-changed-in-primevue-5) before you choose it.
 
-Use the [Reka UI reference](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) for orientation, then read the [headless UI library comparison](/blog/best-headless-ui-libraries/) if you are weighing styling freedom against delivery effort.
-
-**Want Reka primitives but not a blank canvas?** [HareUI’s design reference](/ui-libraries/99dbfb95-4a03-4536-995c-fdabdfedff3c/) shows what a HeroUI-style theme looks like in Vue. To see which part of that look comes from the stylesheet, we tried the same Save button twice in Chromium with Vue 3.5.47, Tailwind CSS 4.3.5 and [HareUI 0.7.0](https://www.npmjs.com/package/@hareui/vue/v/0.7.0). With Tailwind alone, the button had a transparent background and no horizontal padding. Adding `@import '@hareui/vue';` after Tailwind gave it a colored background and 16px of padding on each side. Enter activated the focused button in both cases. If your button works but looks bare, check the CSS import before changing its click handler.
+**[Quasar](https://quasar.dev/)** is a full framework, not only a component library. Consider it if you want a website, mobile app and desktop app from one Vue codebase.
 
 ## For Nuxt SSR, check identity before styling
 
-Reka UI supports server rendering; an old hydration warning is not enough reason to reject it. Before choosing a Vue UI library for a server-rendered application, check the installed versions and the IDs in your composed screen, then test keyboard behavior after hydration.
+If your server renders the page first, each field and tab needs the same ID on the server and in the browser. When they differ, labels can point to the wrong element.
 
-The [Reka SSR guide](https://reka-ui.com/docs/guides/server-side-rendering) describes an ID workaround for **Vue below 3.5**. Modern [Vue `useId`](https://vuejs.org/api/composition-api-helpers.html#useid) produces IDs that are stable across server and client rendering. Separately, the current [Reka ConfigProvider guide](https://reka-ui.com/docs/utilities/config-provider#hydration-issue) explains how to supply an app-level ID function, including a Nuxt prerendering case. Read the guidance for your actual dependency versions; neither “SSR supported” nor “use this workaround” settles every integration.
+With current versions this usually works without extra setup. On October 31, 2026, we tested two groups of Reka UI tabs in Nuxt 4.6.3 with Vue 3.5.44 and Reka UI 2.11.0. The IDs matched in development and production, and each group responded to the keyboard separately.
 
-Use a small slice of the support console below: **Account** and **Billing** tab groups, each with **Summary** and **History** tabs. Repeated visible labels are intentional. Shared DOM IDs are not.
+Prerendered Nuxt pages can still get mismatched IDs. Reka UI's [server rendering guide](https://reka-ui.com/docs/guides/server-side-rendering) shows the fix, which is to pass Nuxt's `useId` to `ConfigProvider`. We did not test prerendered pages or dialogs. If you use either, load the page, check the browser console for hydration warnings, and try the form with a keyboard.
 
-1. Inspect the server HTML. Record the IDs it actually emits and check for duplicates across the groups. Do not require a conditionally rendered panel to exist before it opens.
-2. After hydration, compare the IDs of those same elements. Check that each panel's `aria-labelledby` and each tab's emitted `aria-controls` resolve to the intended element in its own group, not the other group.
-3. Move from Summary to History with the keyboard in each group. Confirm the correct panel becomes visible and focus stays in the intended group. A quiet console alone does not establish that the interaction works.
-4. If your real screen adds a dialog portal, check that separately. [Vue's SSR guide](https://vuejs.org/guide/scaling-up/ssr.html#teleports) explains that teleported markup needs special handling and recommends a dedicated target when hydrating it. Follow your framework's integration rather than assuming a portal's default destination proves server-rendering compatibility.
+## How to choose between your last two
 
-A local TastefulKit check on **October 31, 2026**, using **Nuxt 4.6.3, Vue 3.5.44 and Reka UI 2.11.0**, kept the tab IDs stable and the two keyboard paths independent in development and production SSR, both with and without an explicit ConfigProvider ID function. That narrow fixture does not establish prerendering, portal or application-wide compatibility; it gives no basis for prescribing an override to every current Nuxt app.
+1. **Pick your hardest screen,** such as a long form with errors or a table with filters. Homepage demos won't show you the problems.
+2. **Build it in both libraries.** Use a long name, a missing value and an error from your server.
+3. **Try it without a mouse.** Open the dialog, trigger the error, close it, and check where the focus goes.
+4. **Count your workarounds.** The library that needs fewer of them will be easier to live with.
 
-Keep the visual decision separate from the behavior check. Compare the [themed Nuxt UI reference](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) with the [Reka UI reference](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/). For the support console, pick one detail to carry over, such as how you distinguish a selected tab from a keyboard-focused tab. With Nuxt UI, start by checking what its theme already provides. With Reka UI, specify both visible states yourself.
+To compare how they look first, [browse the UI library collection](/ui-libraries/) and save what you want to keep in the [reference brief builder](/tools/reference-brief/). A screenshot shows the style, but it does not prove that a library passes these checks.
 
-Record the visual decision and the unrun check separately in the [reference brief builder](/tools/reference-brief/). For example: “At 390 px, the selected tab stays identifiable while keyboard focus moves. After activating Billing → History, only the Billing panel changes; Account → Summary stays selected.” If your tabs activate on focus, check the panel on arrow-key movement; if they use manual activation, check it after pressing Enter. Run this on your implementation after hydration. Neither reference screenshot proves the result.
+If an AI agent will write the code, our [guide to design references for coding agents](/blog/design-references-ai-coding-agents/) explains what to give it. Using React instead? See the [React UI library comparison](/blog/best-react-ui-libraries/).
 
-## A worked selection exercise: a customer-support console
-
-Consider a hypothetical Vue 3 support console. It needs a searchable customer list, an account-edit form, a destructive-action confirmation and a small-screen layout. The team has no dedicated design-system engineer. This is a planning exercise, not a report of tests we ran.
-
-First, make supplied styling a preference: maintaining a complete custom component layer is not the team's main goal. Shortlist Element Plus and Naive UI; include Nuxt UI if the application already uses its surrounding stack. Do not prototype all six.
-
-Next, give each candidate the same difficult fixture: a customer with a long organization name, missing billing details and a server-rejected email change. Require an understandable error beside the field, preserved user input and a clear next action. Open the confirmation from the keyboard and check where focus returns after cancellation.
-
-Finally, document the exception cost. If one candidate needs three custom wrappers for core requirements and another needs one modest theme adjustment, that is more decision-relevant than a prettier homepage. Choose the option with the clearest maintenance path for this team. A different team with an established visual system might reasonably choose Reka UI instead.
-
-## Questions before you commit
+## Questions
 
 ### Is Nuxt UI only for Nuxt?
 
-No. Its official installation guidance includes plain Vue. Follow that specific path; Nuxt module configuration alone is not the Vue setup.
+No. It has an official setup for plain Vue with Vite, and we used that setup in this test.
 
-### Should I use both a styled library and headless primitives?
+### Which Vue UI library is the smallest?
 
-Sometimes, for a well-defined missing interaction. First decide which system owns typography, spacing, overlays and focus conventions. Otherwise a small addition can create two competing component systems.
+Reka UI added the least JavaScript in our test, 36.7 kB for a dialog, a text field and a select menu. You write all the styles yourself. shadcn-vue, which gives you starting styles to edit, added 54.1 kB. Among the four libraries that come fully styled as a package, Element Plus was the smallest at 78.2 kB.
 
 ### Which Vue UI library is the most accessible?
 
-This comparison does not establish that ranking. Evaluate the exact components, content, contrast, keyboard paths and assistive-technology behavior in your finished workflow. Documentation claims and screenshots are not equivalent to an application audit.
-
-## Turn the shortlist into a design brief
-
-[Browse the UI library collection](/ui-libraries/), choose two candidates and record what you want to keep from each: control density, typography, navigation or feedback. TastefulKit references help with visual selection; they do not supply the libraries' source code or grant rights to reuse screenshot assets.
-
-If an agent will build the interface, use our [guide to design references for AI coding agents](/blog/design-references-ai-coding-agents/) to give it both a visual direction and a version-specific implementation source. A clear brief is more useful than asking for “the best Vue UI.”
+We can only answer for this form. Vuetify and Nuxt UI connected the error message to the field without extra work, and Vuetify also announced it and had the strongest contrast. A full answer needs your own screens and people who use screen readers.
