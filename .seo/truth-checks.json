@@ -210,7 +210,7 @@
     "flags": "i"
   },
   {
-    "claim": "Vue guide states the complete Nuxt UI Markdown patch floor and keeps the SSR exercise unverified",
+    "claim": "Vue guide states the complete Nuxt UI Markdown patch floor and does not treat screenshots as test evidence",
     "paths": [
       "apps/pages/content/blog/best-vue-ui-libraries.md"
     ],
@@ -220,7 +220,7 @@
     "must_match": [
       "4\\.12\\.2 or later",
       "Comark or MDC",
-      "Neither reference screenshot proves the result",
+      "does not prove that a library passes these checks",
       "/tools/reference-brief/"
     ],
     "must_not_match": [
