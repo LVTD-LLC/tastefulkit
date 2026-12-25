@@ -44,7 +44,7 @@ To see how they differ in practice, we built the same screen six times on **Dece
 
 *Gzipped sizes reported by Vite 8.4.6 with Vue 3.5.48. "JavaScript added" is the increase over the same page without a library (25.0 kB). Nuxt UI is measured without Vue Router; with the router from its setup guide it added 106.2 kB. Element Plus uses its recommended on-demand import. Reka UI has only a few basic Tailwind styles, so a finished design needs more CSS.*
 
-**This is the cost of a first form, not a whole app.** The components in a library share code, so the second screen costs much less than the first. The differences matter most on public pages that people open once on a phone.
+**This is the cost of a first form, not a whole app.** The components in a library share code, so later screens usually add less than the first. The differences matter most on public pages that people open once on a phone.
 
 Two settings changed these numbers a lot:
 
