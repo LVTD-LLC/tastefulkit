@@ -4,6 +4,8 @@
 
 - Rewrite the Vue UI library guide around one form built in all six libraries, with measured bundle sizes, form error and keyboard results, tested fixes and two setup problems. Add short notes on PrimeVue and Quasar and shorten the server rendering section.
 
+- Show both result tables in the Vue UI library guide in full on phones.
+
 ## 2026-12-24
 
 - Size two- and three-column blog tables to their content on phones, so short comparisons fit without sideways scrolling.
