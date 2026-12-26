@@ -207,7 +207,7 @@ Prerendered Nuxt pages can still get mismatched IDs. Reka UI's [server rendering
 
 To compare how they look first, [browse the UI library collection](/ui-libraries/) and save what you want to keep in the [reference brief builder](/tools/reference-brief/). A screenshot shows the style, but it does not prove that a library passes these checks.
 
-If an AI agent will write the code, our [guide to design references for coding agents](/blog/design-references-ai-coding-agents/) explains what to give it. Using React instead? See the [React UI library comparison](/blog/best-react-ui-libraries/).
+If an AI agent will write the code, our [guide to design references for coding agents](/blog/design-references-ai-coding-agents/) explains what to give it. Using another framework? We ran the same kind of test for [Svelte UI libraries](/blog/best-svelte-ui-libraries/), and we also compare [React UI libraries](/blog/best-react-ui-libraries/).
 
 ## Questions
 
