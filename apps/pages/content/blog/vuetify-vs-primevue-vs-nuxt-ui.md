@@ -1,119 +1,180 @@
 ---
-title: "Vuetify vs PrimeVue vs Nuxt UI in 2026: License, Styling and Fit"
-description: "PrimeVue 5 is no longer MIT. Compare Vuetify, PrimeVue and Nuxt UI by license, Vue range, styling model and Nuxt setup, with a dated npm table."
+title: "Vuetify vs PrimeVue vs Nuxt UI in 2026: Tested on One Table"
+description: "We built the same customer table in Vuetify, PrimeVue and Nuxt UI, then compared size, sorting, search and select all. PrimeVue 5 also needs a license."
 author: "TastefulKit"
 date: 2026-12-11
+updated: 2026-12-27
 draft: false
 related:
   - best-vue-ui-libraries
   - best-headless-ui-libraries
   - design-references-ai-coding-agents
+roundup_items:
+  - name: "Nuxt UI"
+    path: /ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/
+  - name: "Vuetify"
+    path: /ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/
 ---
 
-Choose **Nuxt UI** if your Vue app already uses Tailwind CSS, or you want a free component suite with no license to track. Choose **Vuetify** if you want a complete Material Design system and are happy to work inside its conventions. Choose **PrimeVue** when you need its packaged data and form components, and you have checked that PrimeVue 5's new license fits your organization, or you deliberately stay on PrimeVue 4.
+- **Choose [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/)** if you use Tailwind CSS and don't mind writing more code for a data table. It is MIT-licensed and works in plain Vue as well as Nuxt.
+- **Choose [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/)** if you want a finished table and a complete Material Design system without Tailwind. It is also MIT-licensed.
+- **Choose [PrimeVue](https://primevue.dev/)** if you want a ready-made tree table or tree select, and its license works for you. PrimeVue 5 is free only for individuals and small organizations that qualify. PrimeVue 4 is still MIT-licensed.
 
-That last condition is the change most comparisons miss. Since **PrimeVue 5.0.0 on July 15, 2026**, the `primevue` package on npm is published under PrimeTek's PrimeUI License instead of MIT. It is free for individuals and small organizations, paid for everyone else, and it expects a license key. A "Vuetify vs PrimeVue" article written before mid-2026 compares two MIT libraries. That is no longer the choice you are making.
+Data tables are a common reason to pick one of these three, so we built the same one in each on **December 27, 2026**: 120 customers, ten per page, with search, sortable columns and a checkbox on every row. Then we ran the same scripted mouse and keyboard checks on each one in Chromium.
 
-We read the npm registry metadata for every package below on **December 11, 2026**, unpacked the published `primevue` 5.0.6 package to read its license file, and checked each project's official documentation and license pages the same day. We did not run benchmarks, migrations or accessibility audits. This is not legal advice: read the license terms yourself before you commit.
+**We tested PrimeVue 4.5.5, not PrimeVue 5**, because version 5 requires a license key. PrimeTek's [migration guide](https://primevue.dev/migration/v5/) says existing apps should upgrade without code changes, although it also lists old components that are now gone, such as Dropdown and Calendar. If you use version 5, repeat the checks below.
 
-## The short version: which one fits your team
+## What the same table costs in each library
 
-| If your situation is | Start with | Why |
+| Library | JavaScript | CSS |
 | --- | --- | --- |
-| A Nuxt or Vite app already built on Tailwind CSS | [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) | Tailwind-native components on Reka UI; MIT, and the former Pro components are now included free |
-| You want one opinionated system for the whole app and like Material Design | [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) | A mature, MIT-licensed suite with its own layout, grid and theming model |
-| Data-heavy screens: hierarchical tables, tree selects, rich text | [PrimeVue](https://primevue.dev/) | Packaged components the other two lack, such as TreeTable and TreeSelect, if the license works for you |
-| You want to edit the component source yourself | [shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) | Copies components built on Reka UI into your project; not a dependency you configure from outside |
+| [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) | 107.0 kB | 44.3 kB |
+| [PrimeVue 4](https://primevue.dev/) | 122.6 kB | 0 kB |
+| [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) | 106.7 kB | 26.8 kB |
 
-**Decide the license question first.** It is the only item on this page that can rule an option out entirely. Styling and component coverage are tradeoffs; an ineligible license is a blocker.
+*Gzipped production builds with Vite 8.4.6 and Vue 3.5.48. JavaScript is what each library added to a plain version of the page (25.6 kB). CSS is the total. PrimeVue keeps its styles in the JavaScript. Versions: Vuetify 4.4.2 with SVG icons, PrimeVue 4.5.5 with the Aura theme, and Nuxt UI 4.13.3 without Vue Router.*
+
+**Size won't decide this one.** The three are close, and later screens usually add less because components share code. You can shrink Vuetify's CSS from 44.3 kB to 18.2 kB by importing `vuetify/styles/core` if you don't use its color palette or utility classes, such as `d-flex` and `mt-4`.
+
+**The amount of code is a bigger difference.** Our page took 30 lines with Vuetify, 35 with PrimeVue and 69 with Nuxt UI, not counting blank lines. Vuetify and PrimeVue come with sorting, checkboxes and page buttons, so you mostly list your columns. Nuxt UI gives you a styled table on top of [TanStack Table](https://tanstack.com/table/v8). You write the sort buttons and checkboxes yourself and connect a separate pagination component. That is more work, but you control every part.
+
+## Where the tables behaved differently
+
+| Library | Select all | After search |
+| --- | --- | --- |
+| [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) | 10 rows | Page 1 |
+| [PrimeVue 4](https://primevue.dev/) | 120 rows | Page 2 |
+| [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) | 10 rows | Page 1 |
+
+*Select all: how many of the 120 rows it picked. After search: the page shown when we searched from page 3. Default settings, or the code from the library's own examples. The results were the same in three runs.*
+
+### "Select all" can mean ten rows or all of them
+
+In PrimeVue, the checkbox in the header selected **all 120 customers**, including the 110 on other pages. During a search it selected every match. In Vuetify and Nuxt UI it selected only the ten on screen. If the next button is "Delete" or "Send email", that difference matters. Show the number of selected rows next to the action, whichever library you use.
+
+You can change what the checkbox does:
+
+- **Vuetify:** add `select-strategy="filtered"` to select every row that matches the search. The value `all` selected all 120 rows even when a search was showing only 12 of them.
+- **Nuxt UI:** use TanStack's `toggleAllRowsSelected`, `getIsAllRowsSelected` and `getIsSomeRowsSelected` in place of the versions with `Page` in the name. This also selects every match.
+- **PrimeVue:** version 4.5.5 has no setting for "this page only". Control the checkbox yourself with the `selectAll` property, starting at `false`, and the `select-all-change` event.
+
+### PrimeVue can hide the first search results
+
+We went to page 3 and searched for "grace", which matches 12 customers. Vuetify and Nuxt UI went back to page 1. PrimeVue showed page 2 of the results, with only the last two matches on it. Someone could easily think there were only two results.
+
+To fix it, go back to the first row whenever the search changes. Here `filters` is the object you already pass to the table:
+
+```ts
+import { ref, watch } from 'vue'
+
+const first = ref(0)
+watch(() => filters.value.global.value, () => {
+  first.value = 0
+})
+```
+
+Then add `v-model:first="first"` to the `DataTable`. With that change, the search started on page 1.
+
+### Keyboard and screen reader details
+
+- **Nuxt UI** puts a real button in each sortable header, because its example tells you to. Enter and Space both work.
+- **PrimeVue** makes the header itself focusable, and both keys work. Its default checkbox labels are confusing: an unticked row is called "Row Unselected". You can change `selectRow`, `unselectRow`, `selectAll` and `unselectAll` in the `locale.aria` settings.
+- **Vuetify** also makes the header focusable, but only Enter sorts. `aria-sort` appears only after a column is sorted.
+
+PrimeVue and Vuetify don't tell screen readers that the header is a button. And in all three, the row checkboxes don't say which customer they belong to. In Nuxt UI you can put the name in the label you write, and in Vuetify you can replace the checkbox through the `item.data-table-select` slot. The automated checker axe-core reported nothing on any of the three pages, so don't rely on it to catch these details. We didn't test with a screen reader.
+
+## Two setup problems to avoid
+
+**Vuetify needs an icon set, even for checkboxes.** Without one, the build worked and showed no error, but the checkboxes were invisible. Vuetify's [icon guide](https://vuetifyjs.com/en/features/icon-fonts/) recommends SVG icons for production. Installing `@mdi/js` and setting them up added 3.3 kB.
+
+**Nuxt UI may download your icons from another server.** In a plain Vue app, installing `@iconify-json/lucide` builds in the icons Nuxt UI uses itself. The sort icon we added was still requested from `api.iconify.design`. Turning on scanning in `vite.config.ts` stopped the request:
+
+```ts
+ui({
+  icon: { clientBundle: { scan: true } }
+})
+```
+
+By default, scanning skips `.ts` and `.js` files. It only finds icon names written out in full, from collections you have installed. Nuxt UI's [icon guide](https://ui.nuxt.com/docs/getting-started/integrations/icons/vue) covers the other cases.
 
 ## What changed in PrimeVue 5
 
-PrimeVue 4 and earlier are MIT-licensed. The last version on npm's `v4-stable` tag is **4.5.5, published April 8, 2026**. From **5.0.0 (July 15, 2026)** the package declares `SEE LICENSE IN LICENSE.md`, and that file describes PrimeVue as part of "PrimeUI, a family of commercial UI libraries by PrimeTek Informatics." The theme package `@primeuix/themes` (3.1.1) carries the same license reference. PrimeVue 5 also depends on a new package, `@primeui/license-manager`.
+PrimeVue 5.0.0 came out on **July 15, 2026** under the PrimeUI License instead of MIT, and it needs a license key. There are two main options:
 
-Two licenses apply, chosen by eligibility:
+- **Community License (free).** Individuals and students qualify. An organization must have fewer than 5 developers in total, fewer than 10 employees, under $1 million in yearly revenue and no more than $3 million in outside funding. Public-sector, government-funded and educational organizations don't qualify. You confirm that you still qualify every 12 months.
+- **Commercial License (paid).** You pay once per developer and get one year of updates. On December 27 the [pricing page](https://primeui.dev/pricing) showed $599 per developer as a launch price ending December 31, 2026, with $799 as the regular price. Another year of updates was $399 per developer. Larger teams can ask for a quote on a yearly site license.
 
-- **Community License (free).** Individuals and students qualify. An organization qualifies only if it meets every condition on the [Community License page](https://primeui.dev/licenses/community): fewer than 5 developers in total (counting all developers, not just those using PrimeVue), fewer than 10 employees, under $1 million in annual gross revenue, never more than $3 million in outside capital, and not a public-sector body, government-funded organization or educational institution. It allows up to 4 developer seats and must be renewed every 12 months by reconfirming eligibility. It does not include PrimeUI Pro components, PrimeBlocks or Theme Designer.
-- **Commercial License (paid).** For everyone else. The package's license file describes it as per-developer and perpetual, with one year of updates included; the full terms are on the [Commercial License page](https://primeui.dev/licenses/commercial).
+**Two different counts matter.** To see if you qualify for the free license, count every developer in the organization, even those who never touch PrimeVue. For paid licenses, count only the people who write or maintain code that uses it, including code built on your own wrapper around it.
 
-Both require a license key. According to the package's license file, verification runs offline with no telemetry, and "a missing, invalid, or expired key may cause the software to display a license notice." The Community terms state that CI pipelines and build servers do not need their own seat, and that developers building on an internal wrapper around PrimeVue still count as developers who need seats.
+**A missing or invalid key shows a license notice**, and the Commercial terms say that includes deployed apps. The key is checked offline.
 
-What this means in practice:
+The full rules are in the [Community](https://primeui.dev/licenses/community) and [Commercial](https://primeui.dev/licenses/commercial) terms, and our [PrimeUI license guide](/blog/primeng-primereact-primevue-license/) goes through them in more detail. This is not legal advice.
 
-- **A team of 5 or more developers, a funded startup above the cap, or a university** needs the Commercial License for PrimeVue 5, or stays on PrimeVue 4.
-- **Open-source projects** are pointed to the MIT versions. The Community License page says there is no separate open-source program and names PrimeVue 4 as the free, fully open-source option.
-- **Staying on PrimeVue 4** keeps the MIT license but freezes you on a line whose latest release is from April 2026. Factor in how long you expect to run it.
+**You can stay on PrimeVue 4.** It is MIT-licensed, and PrimeTek points open-source projects to it. Its latest release, 4.5.5, is from April 8, 2026, so think about how long you want to depend on it.
 
-## The facts side by side
+## Versions, licenses and components
 
-| Package checked | Latest version | Vue range it declares | How it styles components | Nuxt setup | License |
-| --- | --- | --- | --- | --- | --- |
-| `vuetify` | 4.4.0 | `^3.5.0` (and 3.6 prereleases) | Material Design components; precompiled CSS with optional Sass variables, organized in CSS cascade layers since v4 | Documented manual setup, or the Vite-only `vuetify-nuxt-module` from the Vuetify organization | MIT |
-| `primevue` | 5.0.6 | `^3.5.0` | Design-token theme presets (Aura, Lara, Material, Nora) from `@primeuix/themes`, or an `unstyled` mode with pass-through attributes | `@primevue/nuxt-module` (5.0.6, same PrimeUI License) | PrimeUI License (free Community tier, paid Commercial tier) |
-| `@nuxt/ui` | 4.13.2 | Not declared as a peer; documented for Nuxt and plain Vue (Vite, Inertia) | Tailwind CSS 4 (a declared peer) with Tailwind Variants, on Reka UI primitives | Native: it is a Nuxt module | MIT |
-| `shadcn-vue` (CLI) | 2.9.0 | None (copies source into your project) | Tailwind CSS in files you own; components import `reka-ui` | Documented | MIT |
+- **[Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) 4.4.2:** MIT license. Material Design, without Tailwind.
+- **[PrimeVue](https://primevue.dev/) 5.0.6:** PrimeUI License (version 4 is MIT). Four themes, or an unstyled mode.
+- **[Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) 4.13.3:** MIT license. Needs Tailwind CSS 4.
 
-*Source: npm registry `latest` tags read December 11, 2026. For comparison, `vue` was at 3.5.47 and `reka-ui` at 2.12.0. Styling and setup details come from the [Vuetify 4 installation](https://vuetifyjs.com/en/getting-started/installation/) and [upgrade](https://vuetifyjs.com/en/getting-started/upgrade-guide/) guides, the [Nuxt UI introduction](https://ui.nuxt.com/docs/getting-started), the published PrimeVue 5.0.6 and `@primeuix/themes` 3.1.1 packages, and a shadcn-vue registry component. Component comparisons use the component folders in the [Vuetify](https://github.com/vuetifyjs/vuetify/tree/master/packages/vuetify/src/components) and [Nuxt UI](https://github.com/nuxt/ui/tree/v4/src/runtime/components) repositories, read the same day.*
+They all have a data table and a tree view. These components are harder to find:
 
-Need a specific control, such as a tree view, toolbar or menu bar? Our [Vue UI library guide](/blog/best-vue-ui-libraries/#need-one-vue-component-check-which-library-ships-it) has a dated table of which libraries ship each component, including Nuxt UI and Vuetify.
+- **Tree table:** ready-made only in PrimeVue. Nuxt UI's table can show nested rows with its `get-sub-rows` setting, but you write the expand buttons.
+- **Tree select:** only in PrimeVue.
+- **Rich-text editor:** in Nuxt UI, and in PrimeVue 5 for now.
+
+*Versions and licenses are from npm on December 27, 2026. Components are from the published Vuetify and Nuxt UI packages, and from PrimeVue 5.0.6.*
+
+**Don't choose PrimeVue 5 for its rich-text editor.** It still works, but PrimeTek has [deprecated it](https://primevue.dev/migration/v5/) and plans to remove it in version 6. The replacement is a separate PrimeUI PRO editor, which the Community License doesn't include. Nuxt UI's editor is free.
+
+Looking for a different component? Our Vue UI library guide has a [table of which library includes what](/blog/best-vue-ui-libraries/#need-one-vue-component-check-which-library-ships-it).
 
 ## Vuetify vs PrimeVue
 
-These two are the classic "complete suite" choices, and the comparison most people search for. With the license change, they now differ on more than looks.
+**Pick Vuetify** if you like Material Design, or if PrimeVue's license is a problem. Any company can use it without a key. The layout, grid and components follow one system, which helps a team without a designer keep screens consistent.
 
-**Where Vuetify wins.** The license is MIT with no key and no eligibility rules, so it is the safer default for a team that is growing, raising money or working in the public sector. It is also more opinionated: grid, layout, typography and elevation are part of one Material Design system, which helps a team without a designer produce consistent screens. Vuetify 4 moved its styles into CSS cascade layers, so your own unlayered CSS now wins over Vuetify's by default, which makes overrides more predictable than in Vuetify 3.
+**Pick PrimeVue** if you need its tree table or tree select, or a look that isn't Material Design. Its Aura, Lara and Nora themes are a shorter route than restyling Vuetify.
 
-**Where PrimeVue wins.** It packages some data components Vuetify does not. The published 5.0.6 package includes TreeTable, TreeSelect and a rich-text Editor; Vuetify 4's component source has a data table and a treeview, but no tree table, tree select or rich-text editor. Its theming is also more flexible about appearance: you can pick a preset that does not look like Material Design, or switch individual components to `unstyled` and style them with your own classes through pass-through attributes. If your brand must not look like Google's design language, PrimeVue's presets are an easier starting point than reskinning Vuetify.
-
-**The deciding question.** If your organization qualifies for the Community License and expects to stay small, the license costs nothing and PrimeVue's breadth can save real work. If you have 5 or more developers, a budget for a per-developer license is now part of the PrimeVue decision. Compare that cost to the hours you would spend building the missing components on Vuetify.
+If you would have to pay for PrimeVue, compare the price with the time it would take to build the missing component on Vuetify.
 
 ## Nuxt UI vs Vuetify
 
-This comparison is usually a question about styling rather than features.
+**Pick Nuxt UI** if you already use Tailwind CSS. You style it with the same classes as the rest of your app. The components that used to be sold as Nuxt UI Pro are now included for free.
 
-**Where Nuxt UI wins.** It is built on Tailwind CSS and Reka UI, so if your app already uses Tailwind, its components speak the same language as the rest of your code. Since v4, Nuxt UI and the former Nuxt UI Pro are one free, MIT-licensed library: the [Nuxt UI introduction](https://ui.nuxt.com/docs/getting-started) describes more than 125 components and a Figma kit. Despite the name, it documents plain Vue setups as well as Nuxt.
-
-**Where Vuetify wins.** It does not require Tailwind. If your team does not use Tailwind and does not want to adopt it, Vuetify is the more self-contained choice. It also brings a fuller design system, including layout and grid conventions, so it suits teams that would rather follow a system than design one.
-
-**The deciding question.** Does your project use Tailwind CSS, or would you be glad to adopt it? If yes, start with Nuxt UI. If no, start with Vuetify.
+**Pick Vuetify** if you don't want Tailwind, or if you have many tables to build and want less code in each one.
 
 ## Nuxt UI vs PrimeVue
 
-**Where Nuxt UI wins.** Its license is MIT and fully free, including the components that used to be paid. It fits Tailwind projects natively, and its styling is easy to read in your own templates.
+**Pick Nuxt UI** if its components cover your hardest screen. You avoid the license question.
 
-**Where PrimeVue wins.** It packages a TreeTable and a TreeSelect, which Nuxt UI's component source does not include, and its `unstyled` mode lets a team keep PrimeVue's behavior while styling everything with Tailwind or its own CSS. It belongs to the same PrimeUI family as PrimeReact and PrimeNG, which can matter to an organization that builds in more than one framework.
-
-**The deciding question.** Check your most demanding screen against both component lists. If Nuxt UI covers it, the license difference makes Nuxt UI the simpler choice for most teams. If only PrimeVue covers it, check the license before you build. Nuxt UI also has a rich-text Editor, so compare the specific features you need, not just component names.
+**Pick PrimeVue** if you want a table that works with little code, or a ready-made tree table. It also has an `unstyled` mode, so you can keep its behavior and add your own Tailwind classes. If you also build in React or Angular, PrimeReact and PrimeNG are part of the same family and license.
 
 ## Where shadcn-vue fits
 
-People comparing Nuxt UI with shadcn-vue are usually choosing how much of the component code they want to own. Both are built on Reka UI and style with Tailwind. Nuxt UI is a package you install and configure, and it updates when you upgrade. shadcn-vue copies component files into your project, so you can change anything, and you are responsible for keeping those files up to date. Choose shadcn-vue when direct edits to markup are a normal part of your work; choose Nuxt UI when you want a maintained package and fewer files to own. The [Vue guide](/blog/best-vue-ui-libraries/) covers both in more detail, and the [headless UI guide](/blog/best-headless-ui-libraries/) covers building directly on Reka UI.
+[shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) uses Reka UI and Tailwind, like Nuxt UI. The difference is who looks after the code. shadcn-vue copies component files into your project, so you can change anything but have to maintain them. Nuxt UI stays a package that you update. Our [Vue UI library guide](/blog/best-vue-ui-libraries/) compares both on the same form.
 
 ## How to decide in an afternoon
 
-1. **Rule out on license.** Count every developer in your organization and check your revenue, funding and sector against the PrimeUI Community License. If you are not eligible and have no budget for a Commercial License, drop PrimeVue 5 or decide deliberately to stay on PrimeVue 4.
-2. **Rule out on styling.** If Tailwind is off the table, drop Nuxt UI and shadcn-vue. If Material Design is off the table, Vuetify will need more theming work than the others.
-3. **Test your hardest screen.** Take one real screen, such as a filtered table with an edit drawer, and check that each remaining candidate ships the components it needs. Do not choose from homepage demos.
-4. **Compare the look on your own content.** Open the [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) and [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) references in TastefulKit, and PrimeVue's own theme demos, and pick the direction closest to your product. Record what you want to keep in the [reference brief builder](/tools/reference-brief/).
+1. **Check the license.** If PrimeVue 5 would be paid for you, get the price approved, use version 4 or drop it.
+2. **Check the styling.** No Tailwind means no Nuxt UI. No Material Design makes Vuetify a poor fit.
+3. **Build your hardest table.** Use your own data, then try "select all", a search from the last page, and sorting with the keyboard.
+4. **Compare how they look.** Open the [Nuxt UI](/ui-libraries/db651335-4e35-4614-a821-a1b39293bdc7/) and [Vuetify](/ui-libraries/587e6e40-a780-4fbb-b5ee-11536517a74a/) references and PrimeVue's own demos, and note what you want to keep in the [reference brief builder](/tools/reference-brief/).
 
 ## Questions
 
 ### Is PrimeVue still free?
 
-PrimeVue 4 and earlier are MIT-licensed and free for any use. PrimeVue 5 is free under the Community License only for individuals and organizations that meet all of its eligibility criteria (fewer than 5 developers, fewer than 10 employees, under $1 million revenue, under $3 million outside funding, and not public-sector or educational). Others need a paid Commercial License.
+PrimeVue 4 is free for any use under the MIT license. PrimeVue 5 is free for individuals and for organizations that meet every condition of the Community License. Everyone else has to pay.
 
 ### Is Vuetify still free?
 
-Yes. Vuetify 4.4.0, the latest release on December 11, 2026, is MIT-licensed on npm.
+Yes. Vuetify 4.4.2 is MIT-licensed.
 
 ### Is Nuxt UI only for Nuxt?
 
-No. Its documentation covers plain Vue projects using Vite or Inertia as well as Nuxt. Follow the setup path for your project type rather than mixing them.
+No. We used it in a plain Vue app with Vite for this test. It also supports Inertia.
 
 ### Can I use PrimeVue with Tailwind CSS?
 
-Yes. PrimeVue components accept an `unstyled` option with pass-through attributes, so you can apply your own classes, including Tailwind utilities. Check the current PrimeVue documentation for the recommended Tailwind setup for your version.
-
-## Use the comparison in a design brief
-
-TastefulKit references show what each library looks like on a real page; they do not include the libraries' code or the right to reuse screenshots. [Browse the UI library collection](/ui-libraries/) to compare visual direction, and if an AI agent will build the interface, give it both a visual reference and a version-specific implementation source, as described in our [guide to design references for AI coding agents](/blog/design-references-ai-coding-agents/).
+Yes. Turn on `unstyled` mode and pass your own classes to each part of a component.

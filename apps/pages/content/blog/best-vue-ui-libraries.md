@@ -49,7 +49,7 @@ To see how they differ in practice, we built the same screen six times on **Dece
 Two settings changed these numbers a lot:
 
 - **Element Plus:** import components on demand. When we registered the whole library instead, the added JavaScript grew from 78.2 kB to 291.4 kB and the CSS from 10.0 kB to 48.7 kB. The [quick start](https://element-plus.org/en-US/guide/quickstart.html) shows both setups.
-- **Vuetify:** import `vuetify/styles/core` instead of `vuetify/styles` if you don't use its color and spacing classes. Our CSS fell from 43.5 kB to 17.7 kB and the form looked almost the same. Vuetify explains this in its [style entry points guide](https://vuetifyjs.com/en/styles/entry-points/).
+- **Vuetify:** import `vuetify/styles/core` instead of `vuetify/styles` if you don't use its color palette or utility classes, such as `d-flex` and `mt-4`. Our CSS fell from 43.5 kB to 17.7 kB and the form looked almost the same. Vuetify explains this in its [style entry points guide](https://vuetifyjs.com/en/styles/entry-points/).
 
 ## What happened when we saved an invalid email
 
@@ -103,7 +103,7 @@ Naive UI's dialog had no name either. Adding `aria-label` to `n-modal` fixed it.
 
 **TypeScript 7 breaks shadcn-vue builds with Vue 3.5.48.** Our first build failed with "No fs option provided to `compileScript`". Vue 3.5.48 can't read imported prop types with TypeScript 7, and shadcn-vue's component files use them. Installing TypeScript 6.0.3 fixed it. Vue [merged a fix](https://github.com/vuejs/core/pull/16756) on December 24, so a later release should remove the problem. If you start from Vite's Vue template, you already get TypeScript 6.
 
-**Two libraries contact another server by default.** Nuxt UI in a plain Vue app downloaded its icons from `api.iconify.design` when we opened the dialog. Run `npm install @iconify-json/lucide` to build them into your app instead, as its [icon guide](https://ui.nuxt.com/docs/getting-started/integrations/icons/vue) recommends. That added about 2 kB and stopped the request. shadcn-vue's default setup loads the Geist font from Google Fonts through the first line of your CSS file. Host the font yourself if your privacy rules require it.
+**Two libraries contact another server by default.** Nuxt UI in a plain Vue app downloaded its icons from `api.iconify.design` when we opened the dialog. Run `npm install @iconify-json/lucide` to build them into your app instead, as its [icon guide](https://ui.nuxt.com/docs/getting-started/integrations/icons/vue) recommends. That added about 2 kB and stopped the request. If you add icons of your own, turn on icon scanning too, as shown in our [table test](/blog/vuetify-vs-primevue-vs-nuxt-ui/#two-setup-problems-to-avoid). shadcn-vue's default setup loads the Geist font from Google Fonts through the first line of your CSS file. Host the font yourself if your privacy rules require it.
 
 ## Need one Vue component? Check which library ships it
 
@@ -146,7 +146,7 @@ If your app displays Markdown written by users or AI with Comark or MDC, use Nux
 
 **Look elsewhere if** your brand needs to look nothing like Material Design. Check that any tutorial you follow covers Vuetify 4, because older ones use different styles and setup.
 
-Deciding between Vuetify, PrimeVue and Nuxt UI? See our [head-to-head comparison](/blog/vuetify-vs-primevue-vs-nuxt-ui/).
+Deciding between Vuetify, PrimeVue and Nuxt UI? We [built the same data table in all three](/blog/vuetify-vs-primevue-vs-nuxt-ui/).
 
 ## Element Plus: forms and tables for internal tools
 
