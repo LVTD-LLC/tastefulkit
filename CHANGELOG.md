@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28
+
+- Rewrite the Angular UI library guide around one form built in six libraries, with measured bundle sizes, form error and keyboard results, tested fixes, two setup problems, current Angular version ranges and a component coverage table. Link it from the Svelte UI library guide.
+
 ## 2026-12-27
 
 - Rewrite the Vuetify vs PrimeVue vs Nuxt UI guide around one customer table built in all three, with measured bundle sizes, select-all, search, sorting and keyboard results, tested fixes, two setup problems and current PrimeUI prices. Link the guide from the Nuxt UI and Vuetify library pages, and add icon scanning advice to the Vue UI library guide.
