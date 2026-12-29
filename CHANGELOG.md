@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29
+
+- Rewrite the React UI library guide around one form built in eight libraries, with measured bundle sizes, tested ways to shrink four of them, form error and keyboard results, tested fixes and a component coverage table. Add Ant Design, move Radix Primitives into the React Aria section, and link the guide as a tested comparison from the Vue, Svelte and Angular guides.
+
 ## 2026-12-28
 
 - Rewrite the Angular UI library guide around one form built in six libraries, with measured bundle sizes, form error and keyboard results, tested fixes, two setup problems, current Angular version ranges and a component coverage table. Link it from the Svelte UI library guide.

@@ -251,7 +251,7 @@ We did not run these in the form test.
 
 To compare how they look first, [browse the UI library collection](/ui-libraries/) and save what you want to keep in the [reference brief builder](/tools/reference-brief/). A screenshot shows the style, but it does not prove that a library passes these checks.
 
-If an AI agent will write the code, our [guide to design references for coding agents](/blog/design-references-ai-coding-agents/) explains what to give it. Using another framework? We ran the same test for [Vue](/blog/best-vue-ui-libraries/) and [Svelte](/blog/best-svelte-ui-libraries/), and we also compare [React UI libraries](/blog/best-react-ui-libraries/).
+If an AI agent will write the code, our [guide to design references for coding agents](/blog/design-references-ai-coding-agents/) explains what to give it. Using another framework? We ran the same test for [React](/blog/best-react-ui-libraries/), [Vue](/blog/best-vue-ui-libraries/) and [Svelte UI libraries](/blog/best-svelte-ui-libraries/).
 
 ## Questions
 
