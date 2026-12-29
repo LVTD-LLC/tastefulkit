@@ -1,166 +1,276 @@
 ---
-title: "Best React UI Libraries in 2026: 8 Practical Picks"
-description: "Compare React UI libraries by styling, source ownership and component scope. Find the right fit among shadcn/ui, Mantine, MUI, Radix and more."
+title: "8 Best React UI Libraries in 2026, Tested on One Form"
+description: "We built the same form in shadcn/ui, Mantine, MUI, Ant Design, Chakra, HeroUI, Radix Themes and React Aria, then compared size, errors and keyboard use."
 author: TastefulKit
 date: 2026-10-13
-updated: 2026-10-20
+updated: 2026-12-29
 draft: false
 roundup_items:
-  - name: "shadcn/ui"
-    path: /ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/
   - name: "Mantine"
     path: /ui-libraries/04fc04d7-80d6-4339-94d0-859c9e6eb062/
+  - name: "shadcn/ui"
+    path: /ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/
   - name: "Material UI"
     path: /ui-libraries/e67d952d-4b33-433d-aa4c-f140d9cc755b/
-  - name: "Chakra UI"
-    path: /ui-libraries/4693dc1d-550f-47ad-9e5f-c99e11ea59c9/
-  - name: "HeroUI"
-    path: /ui-libraries/3c8338bc-135f-43da-bb42-816c45c1c2c2/
-  - name: "Radix Themes"
-    path: /ui-libraries/c819894c-ece5-4ca6-91b5-0e861027f18b/
-  - name: "Radix Primitives"
-    path: /ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/
+  - name: "Ant Design"
+    path: /ui-libraries/bd3cb8a6-e9e4-4461-9230-7b3967f62903/
   - name: "React Aria"
     path: /ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/
+  - name: "HeroUI"
+    path: /ui-libraries/3c8338bc-135f-43da-bb42-816c45c1c2c2/
+  - name: "Chakra UI"
+    path: /ui-libraries/4693dc1d-550f-47ad-9e5f-c99e11ea59c9/
+  - name: "Radix Themes"
+    path: /ui-libraries/c819894c-ece5-4ca6-91b5-0e861027f18b/
 ---
 
-The best React UI library depends on which work you want to keep. Start with **Mantine** for a broad application toolkit, **Material UI** for Material Design, or **shadcn/ui** when you want editable component source. Choose **Radix Primitives** or **React Aria** when your team wants to build the visual system itself.
+The best React UI library depends on how much of the design and code you want to look after yourself:
 
-Those are different commitments, not positions on a universal leaderboard. A finished theme, a folder of editable components and a set of unstyled primitives can all produce a good interface. They ask different things of the team maintaining it.
+- **You want finished components from a package:** [Mantine](/ui-libraries/04fc04d7-80d6-4339-94d0-859c9e6eb062/).
+- **You want a good starting design you can edit:** [shadcn/ui](/ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/).
+- **You want Material Design:** [Material UI](/ui-libraries/e67d952d-4b33-433d-aa4c-f140d9cc755b/).
+- **You are building an admin tool full of tables and forms:** [Ant Design](/ui-libraries/bd3cb8a6-e9e4-4461-9230-7b3967f62903/).
+- **You have your own design and only need the behavior:** [React Aria](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/).
+- **You want finished components and use Tailwind CSS:** [HeroUI](/ui-libraries/3c8338bc-135f-43da-bb42-816c45c1c2c2/).
+- **You like setting styles through component props:** [Chakra UI](/ui-libraries/4693dc1d-550f-47ad-9e5f-c99e11ea59c9/).
+- **You want one neat look for a small app:** [Radix Themes](/ui-libraries/c819894c-ece5-4ca6-91b5-0e861027f18b/).
 
-This shortlist covers eight libraries already represented in [TastefulKit's UI library catalogue](/ui-libraries/). We checked official documentation on October 13, 2026. Recommendations are editorial judgments about documented capabilities, not installation benchmarks or independent accessibility certifications. The reference links let you inspect each entry before opening its implementation docs.
+To see how they differ in practice, we built the same screen eight times on **December 29, 2026**: a button that opens an "Edit customer" dialog with an email field, a plan menu, and Cancel and Save buttons. We measured each production build, then used the form with a keyboard in Chromium and saved an invalid email to see what happened.
 
-## Compare the React UI libraries by ownership
+**Check your React version first.** Mantine 9 and HeroUI 3 require React 19. The other six also work with React 18.
 
-| Library | Start here when | Main commitment |
+## What the same form costs in each library
+
+| Library | JavaScript | CSS |
 | --- | --- | --- |
-| [shadcn/ui](/ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/) | You want styled components you can edit | Maintain your local component layer |
-| [Mantine](/ui-libraries/04fc04d7-80d6-4339-94d0-859c9e6eb062/) | You need varied application controls | Adopt its component and theme conventions |
-| [Material UI](/ui-libraries/e67d952d-4b33-433d-aa4c-f140d9cc755b/) | Material Design fits the product | Separate core needs from MUI X features |
-| [Chakra UI](/ui-libraries/4693dc1d-550f-47ad-9e5f-c99e11ea59c9/) | You want styled, composable application UI | Learn its styling and provider setup |
-| [HeroUI](/ui-libraries/3c8338bc-135f-43da-bb42-816c45c1c2c2/) | Tailwind-based defaults fit your stack | Match the correct major-version docs |
-| [Radix Themes](/ui-libraries/c819894c-ece5-4ca6-91b5-0e861027f18b/) | You want a coherent preset visual system | Work within the theme's design vocabulary |
-| [Radix Primitives](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) | You need custom styling and composed controls | Design and maintain the visual layer |
-| [React Aria](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) | Detailed interaction and localization matter | Build presentation around unstyled behavior |
+| [Radix Themes](/ui-libraries/c819894c-ece5-4ca6-91b5-0e861027f18b/) | 49.1 kB | 82.0 kB |
+| [Mantine](/ui-libraries/04fc04d7-80d6-4339-94d0-859c9e6eb062/) | 54.9 kB | 39.7 kB |
+| [React Aria](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) | 58.9 kB | 2.3 kB |
+| [shadcn/ui](/ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/) | 62.9 kB | 8.5 kB |
+| [Material UI](/ui-libraries/e67d952d-4b33-433d-aa4c-f140d9cc755b/) | 64.8 kB | In the JS |
+| [HeroUI](/ui-libraries/3c8338bc-135f-43da-bb42-816c45c1c2c2/) | 81.9 kB | 43.6 kB |
+| [Chakra UI](/ui-libraries/4693dc1d-550f-47ad-9e5f-c99e11ea59c9/) | 104.9 kB | In the JS |
+| [Ant Design](/ui-libraries/bd3cb8a6-e9e4-4461-9230-7b3967f62903/) | 140.2 kB | In the JS |
 
-If your application uses another framework, start with the [Vue library guide](/blog/best-vue-ui-libraries/) or [Svelte library guide](/blog/best-svelte-ui-libraries/). A familiar-looking component API does not make a React dependency compatible with either.
+*Gzipped sizes reported by Vite 8.4.6 with React 19.3.1. JavaScript is what each library added to the same page without it (68.7 kB). CSS is the total. "In the JS" means the library creates its CSS with JavaScript, so it is already counted. React Aria has only a few basic Tailwind styles, so a finished design needs more CSS. Versions: Radix Themes 3.3.0, Mantine 9.9.2, React Aria Components 1.23.0, shadcn/ui 4.24.1 on Base UI, Material UI 9.6.0, HeroUI 3.2.9, Chakra UI 3.38.0 and Ant Design 6.7.5. Font files are not included: shadcn/ui's setup adds the Geist font.*
 
-## 1. shadcn/ui: best for editable component source
+**This is the cost of a first form, not a whole app.** Components in a library share code, so later screens usually add less than the first.
 
-[shadcn/ui's documentation](https://ui.shadcn.com/docs) describes a component-code distribution approach. You bring component source into your project and can change that layer directly. That is a useful distinction from installing a package whose internals you normally leave untouched.
+### Four of them can be made smaller
 
-Choose it when the starting appearance is close to your goal but you expect meaningful changes: a specific field layout, a distinctive navigation pattern, or application-specific variants. Local source gives both a human developer and a coding agent concrete files to work with.
+These changes are all documented, and in our test the dialog looked exactly the same afterwards:
 
-**Tradeoff:** source ownership creates maintenance work. Decide who reconciles upstream changes with your edits. Updating a dependency is not the same as updating every copied component. Avoid asking an agent to regenerate the same button independently across several screens; keep shared changes in shared components.
+| Library | Loaded only | Saved |
+| --- | --- | --- |
+| HeroUI | CSS we used | 33.2 kB |
+| Mantine | CSS we used | 29.2 kB |
+| Radix Themes | 4 color files | 24.6 kB |
+| Chakra UI | 5 components | 18.3 kB |
 
-Inspect the [shadcn/ui reference](/ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/) to judge its visual starting point. Then choose the installation path and underlying component option deliberately from current docs, rather than mixing snippets from different generations. If maintaining copied files is the problem, see [shadcn/ui alternatives with measured install and bundle costs](/blog/shadcn-alternatives/).
+The guides are here: [HeroUI](https://heroui.com/en/docs/react/releases/v3-0-0#selective-imports), [Mantine](https://mantine.dev/styles/css-files-list/), [Radix Themes](https://www.radix-ui.com/themes/docs/theme/color) and [Chakra UI](https://chakra-ui.com/guides/component-bundle-optimization). You then have to keep the list up to date: a CSS file for each new component in HeroUI and Mantine, a color file in Radix Themes, and a component style in Chakra UI.
 
-## 2. Mantine: best for a broad application toolkit
+Chakra's guide needs one correction. When we copied its example, the dialog lost its colors and layout, because the example leaves out the theme's basic values. This version worked:
 
-[Mantine](https://mantine.dev/) combines React components with hooks and application-oriented tools. Its documented range includes inputs, date controls, notifications and overlays. It is a sensible shortlist candidate when your work is an actual product interface, not just a homepage with a few buttons.
+```tsx
+import { createSystem, defaultBaseConfig } from "@chakra-ui/react"
+import {
+  animationStyles, breakpoints, globalCss, keyframes, layerStyles,
+  semanticTokens, textStyles, tokens,
+  buttonRecipe, inputRecipe,
+  dialogSlotRecipe, fieldSlotRecipe, selectSlotRecipe,
+} from "@chakra-ui/react/theme"
 
-The appeal is having related controls available under a shared set of conventions. For a settings area with multiple field types, you can assess the form and overlay requirements together instead of choosing a separate library for every visible widget.
+const system = createSystem(defaultBaseConfig, {
+  preflight: true,
+  globalCss,
+  theme: {
+    animationStyles, breakpoints, keyframes, layerStyles,
+    semanticTokens, textStyles, tokens,
+    recipes: { button: buttonRecipe, input: inputRecipe },
+    slotRecipes: {
+      dialog: dialogSlotRecipe,
+      field: fieldSlotRecipe,
+      select: selectSlotRecipe,
+    },
+  },
+})
+```
 
-**Tradeoff:** breadth does not remove integration decisions. Check the specific date, upload, editor or chart requirement rather than assuming the presence of a related component means your workflow is covered. Follow the framework integration guide for your rendering setup.
+## What happened when we saved an invalid email
 
-Use the [Mantine reference](/ui-libraries/04fc04d7-80d6-4339-94d0-859c9e6eb062/) for the visual review, then prototype the hardest form. If making that screen match your design requires repeated exceptions, reconsider whether its conventions suit the project.
+All eight gave the dialog, the email field and the plan menu a name. All eight closed the dialog with Escape, returned focus to the button that opened it, and let us change the plan with the keyboard. These are the parts we had to add ourselves:
 
-## 3. Material UI: best when Material Design is intentional
+| Library | What you need to add |
+| --- | --- |
+| Chakra UI | Darker error color |
+| Material UI | Error announcement |
+| shadcn/ui | Error connection |
+| Radix Themes | Error connection, error announcement |
+| React Aria | Error announcement, a fix for the blocked Save button |
+| Ant Design | Error announcement, darker error color, first focus |
+| HeroUI | Error announcement, darker error color, a fix for the blocked Save button |
+| Mantine | Error announcement, darker error color, first focus, close button name |
 
-[Material UI](https://mui.com/material-ui/getting-started/) is a React component library implementing Material Design. It is a strong candidate when the product should use that recognizable design vocabulary and your team wants a broad set of styled controls.
+*"Connection" means the field points to its error message. "Announcement" means the message is marked so that a screen reader should read it when it appears. In shadcn/ui and Radix Themes we also set `aria-invalid` on the field ourselves. We checked the HTML and keyboard behavior three times per library, with the same result each time. We did not test with a screen reader.*
 
-For an internal tool, that can be a useful constraint: people need clear inputs, predictable actions and readable data more than a novel button shape. Start by checking the exact components needed for the work queue, detail screen and edit flow.
+You can fix most of this once, in a shared field component.
 
-**Tradeoff:** distinguish Material UI from MUI X. The [MUI X licensing documentation](https://mui.com/x/introduction/licensing/) separates community and commercial packages. Do not approve a library budget from a free basic table demo when the required workflow needs a commercial grid feature. Inspect the feature matrix for the package you would actually ship.
+### HeroUI and React Aria: don't let an old error block Save
 
-The [Material UI reference](/ui-libraries/e67d952d-4b33-433d-aa4c-f140d9cc755b/) helps assess the starting style. If your design brief explicitly rejects Material conventions, evaluate another option before committing to extensive overrides. Already on Material UI and planning to move? The [Material UI alternatives guide](/blog/material-ui-alternatives/) matches each replacement to the reason you are leaving.
+In our first version, one invalid email locked the form. We corrected the address and pressed Save, and nothing happened.
 
-## 4. Chakra UI: best for styled, composable application UI
+HeroUI's fields are built on React Aria. By default, a field marked `isInvalid` [stops the browser from submitting the form](https://react-aria.adobe.com/forms). Our code only checked the email again on submit, so the old error never went away. Either clear the error while the person types, or turn off the blocking:
 
-[Chakra UI's installation guide](https://chakra-ui.com/docs/get-started/installation) documents its component package, provider setup and component snippets. Its approach suits teams that want styled application controls while still composing their own screens.
+```tsx
+<TextField validationBehavior="aria" isInvalid={!!error}
+  value={email} onChange={setEmail}>
+  <Label>Email</Label>
+  <Input />
+  <FieldError><span role="alert">{error}</span></FieldError>
+</TextField>
+```
 
-Put Chakra on the shortlist when you want a common vocabulary for layout and interactive components, and are comfortable expressing design decisions through its styling system. The important comparison is not whether its demo looks good; it is whether your own variants remain understandable after customization.
+We tested both fixes in both libraries, and both worked. The `span` is there because `FieldError` ignored `role="alert"` when we set it directly. In HeroUI, also add `className="text-red-700"` to `FieldError` for the [darker color](#check-the-error-color).
 
-**Tradeoff:** use documentation for the major version you install. Copying an older tutorial into a current project can produce a misleading assessment of the library. The current installation guide also distinguishes today's runtime styling from its longer-term styling roadmap; a planned direction is not a feature to claim as already delivered.
+### Mantine and Ant Design: put the first focus in the form
 
-Review the [Chakra UI reference](/ui-libraries/4693dc1d-550f-47ad-9e5f-c99e11ea59c9/), then write down your recurring spacing, field and feedback rules before building several screens.
+Both opened the dialog with the focus on the close button in the corner, so a keyboard user has to move past it first. In Mantine that button also had no name. This fixed both, along with the error:
 
-## 5. HeroUI: best for teams choosing Tailwind-based defaults
+```tsx
+<Modal opened={open} onClose={close} title="Edit customer"
+  closeButtonProps={{ "aria-label": "Close" }}>
+  <TextInput data-autofocus label="Email" error={error}
+    errorProps={{ role: "alert", c: "red.9" }} />
+</Modal>
+```
 
-The current [HeroUI React introduction](https://heroui.com/en/docs/react/getting-started) describes a styled library built with Tailwind CSS v4 and React Aria Components. It is worth evaluating when Tailwind is already part of your intended stack and you want finished controls rather than starting with unstyled primitives.
+HeroUI, React Aria and Material UI focus the dialog itself. In HeroUI the next stop is the close button, so you may want to change that too.
 
-Its role in a shortlist is straightforward: compare how much work it takes to adapt its defaults to your product against the source-owning shadcn/ui route and the broader package conventions of Mantine.
+In Ant Design, add `autoFocus` to the `Input`. For the announcement, pass the message as an element: `message: <span role="alert">Enter a complete email address.</span>`.
 
-**Tradeoff:** match the documentation generation to the dependency. Older NextUI or HeroUI examples are not a substitute for the current setup. Do not infer that a React Aria foundation makes every custom composition automatically accessible; labels, contrast, content and application behavior still need review.
+### shadcn/ui and Radix Themes: connect the error to its field
 
-Open the [HeroUI reference](/ui-libraries/3c8338bc-135f-43da-bb42-816c45c1c2c2/) for the design direction. Test one dense screen as well as a spacious marketing-style example before choosing it.
+shadcn/ui's `FieldError` is already marked as an alert, so it only needs the connection:
 
-## 6. Radix Themes: best for a coherent preset system
+```tsx
+<Input id="email" aria-invalid={!!error} aria-describedby="email-error" />
+{error && <FieldError id="email-error">{error}</FieldError>}
+```
 
-[Radix Themes](https://www.radix-ui.com/themes/docs/overview/getting-started) supplies pre-styled components, a stylesheet and a theme wrapper. Its configuration includes visual choices such as accent color, radius and appearance. This is the Radix option to examine when you want a visual system supplied with the components.
+Radix Themes has no error component. Use the same attributes with `<Text id="email-error" role="alert" color="red">`.
 
-Choose it when consistency matters more than inventing every control. A theme with a bounded set of choices can help a small team avoid making slightly different spacing and shape decisions on every page.
+### Check the error color
 
-**Tradeoff:** Radix Themes is not Radix Primitives with a different name. If you need unusual markup or extensive visual freedom, compare the primitive approach separately. Theme configuration should be sufficient for most of the changes you intend to make; otherwise you may be choosing defaults only to fight them.
+On white, the default error text has a contrast of 3.3:1 in Mantine and Ant Design, 3.6:1 in HeroUI and 3.8:1 in Chakra UI. Accessibility guidelines ask for at least 4.5:1 for text this size. These colors passed. In Ant Design, set yours as the `colorError` theme token:
 
-The [Radix Themes reference](/ui-libraries/c819894c-ece5-4ca6-91b5-0e861027f18b/) is a useful starting point for that fit check.
+| Library | Color | Contrast |
+| --- | --- | --- |
+| Mantine | `red.9` | 5.5:1 |
+| Ant Design | `#cf1322` | 5.6:1 |
+| HeroUI | `text-red-700` | 6.4:1 |
+| Chakra UI | `red.700` | 8.4:1 |
 
-## 7. Radix Primitives: best for a custom visual system
+## Which library has the component you need?
 
-[Radix Primitives](https://www.radix-ui.com/primitives/docs/overview/introduction) provides low-level, unstyled React components with documented keyboard, focus and ARIA behavior. You compose the parts and supply the visual treatment.
+| You need | Ready-made in |
+| --- | --- |
+| Date picker | [Mantine](https://mantine.dev/dates/date-picker-input/), [MUI X](https://mui.com/x/react-date-pickers/), [Ant Design](https://ant.design/components/date-picker/), [Chakra UI](https://chakra-ui.com/docs/components/date-picker), [HeroUI](https://heroui.com/en/docs/react/components/date-picker), [React Aria](https://react-aria.adobe.com/DatePicker). shadcn/ui has a [recipe](https://ui.shadcn.com/docs/components/base/date-picker) |
+| Searchable menu (combobox) | [Mantine](https://mantine.dev/core/select/), [Material UI](https://mui.com/material-ui/react-autocomplete/), [Ant Design](https://ant.design/components/select/), [Chakra UI](https://chakra-ui.com/docs/components/combobox), [HeroUI](https://heroui.com/en/docs/react/components/combo-box), [React Aria](https://react-aria.adobe.com/ComboBox), [shadcn/ui](https://ui.shadcn.com/docs/components/base/combobox) |
+| Data table with sorting | [Ant Design](https://ant.design/components/table/), [MUI X](https://mui.com/x/react-data-grid/). [HeroUI](https://heroui.com/en/docs/react/components/table) and [React Aria](https://react-aria.adobe.com/Table) have sortable headers, but you sort the rows. shadcn/ui has a [guide](https://ui.shadcn.com/docs/components/base/data-table) using TanStack Table |
+| Tree view | [Mantine](https://mantine.dev/core/tree/), [MUI X](https://mui.com/x/react-tree-view/), [Ant Design](https://ant.design/components/tree/), [Chakra UI](https://chakra-ui.com/docs/components/tree-view), [React Aria](https://react-aria.adobe.com/Tree) |
+| Toast messages | [Mantine](https://mantine.dev/x/notifications/), [Material UI](https://mui.com/material-ui/react-snackbar/), [Ant Design](https://ant.design/components/message/), [Chakra UI](https://chakra-ui.com/docs/components/toast), [HeroUI](https://heroui.com/en/docs/react/components/toast), [shadcn/ui](https://ui.shadcn.com/docs/components/base/toast). React Aria's [toast](https://react-aria.adobe.com/Toast) is still marked unstable |
 
-Choose it when the product already has a design language that should survive the library decision. The library can support interaction work without asking you to adopt a finished theme.
+*Checked against the released packages and official documentation on December 29, 2026. Radix Themes has none of these five. MUI X, Mantine's date pickers and Mantine's notifications are separate packages.*
 
-**Tradeoff:** unstyled is not unfinished work magically completed elsewhere. Your team owns visual states, spacing, responsive behavior and the way components are combined. Before choosing this route, identify who will define and review those decisions.
+## Mantine: a finished set you don't maintain
 
-See the [Radix Primitives reference](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) and the broader [headless UI comparison](/blog/best-headless-ui-libraries/) if this ownership model is the main decision. Prefer it for a deliberate custom system, not simply because a minimalist demo appears easy to reproduce. New shadcn/ui projects now start on Base UI instead; our [Radix vs Base UI comparison](/blog/radix-vs-base-ui/) covers the differences.
+[Mantine](https://mantine.dev/) is a normal npm package with a wide range of components, plus separate packages for dates, notifications, charts and forms. An upgrade updates all of them at once.
 
-## 8. React Aria: best for custom controls with localization needs
+**Choose it if** you are building a product with many kinds of forms and settings, and you are happy with its look or small changes to it.
 
-[React Aria](https://react-aria.adobe.com/) offers unstyled components and interaction behavior with internationalization support. Its documented examples include composed date inputs, selection controls and overlays, all ready for application-specific styling.
+**Look elsewhere if** your app isn't on React 19.2 yet, because Mantine 9 requires it. It also needed the most fixes in our form, although each one was a single property.
 
-Shortlist it when your difficult requirements are behavioral: date entry, selection, keyboard navigation or locale-aware interaction. Evaluate those requirements directly rather than treating accessibility as a badge attached to an attractive screenshot.
+## shadcn/ui: component files you own
 
-**Tradeoff:** a behavior foundation is not a finished design system. The application must still provide styles, meaningful labels and suitable compositions. Start with the documented component API that fits your problem before considering lower-level customization.
+[shadcn/ui](https://ui.shadcn.com/docs) copies styled components into your project, where you can change anything. The behavior comes from a package you update normally. New projects use Base UI for that, and you can choose Radix or React Aria instead.
 
-The [React Aria reference](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) belongs in a custom-design shortlist alongside Radix Primitives. The deciding evidence should be how each supports your hardest required interaction, not a generalized claim that one is always more accessible.
+**Choose it if** you expect to change the design, or a coding agent will write much of the interface and needs files it can read.
 
-## A worked selection exercise: the team-management screen
+**Look elsewhere if** you want design updates to arrive with a package upgrade. Our form needed seven component files and about 710 lines, all of which are now ours to maintain. We compare other options in our [shadcn/ui alternatives guide](/blog/shadcn-alternatives/).
 
-Imagine a React product needs a searchable team list, role editing, an invitation form, a confirmation dialog and success feedback. The brand has colors and typography but no component specifications. This is a hypothetical decision exercise, not a benchmark we ran.
+## Material UI: Material Design with a wide range of components
 
-Start with two candidates, not eight. **Mantine** is a reasonable package-based starting point because the task spans varied application controls. **shadcn/ui** is a reasonable alternative if the team explicitly wants to own the component source and has time to maintain it.
+[Material UI](https://mui.com/material-ui/getting-started/) follows Google's Material Design. It works with React 17, 18 and 19. Our form needed only one fix, the error announcement.
 
-Now introduce a requirement: a shared design team already specifies every field, menu and state across several products. The shortlist changes. **Radix Primitives** or **React Aria** may fit better because presentation is already owned elsewhere. That does not make either a universal winner; it changes which work the project needs from a library.
+**Choose it if** Material Design suits your product.
 
-Use this acceptance sheet for the prototype:
+**Look elsewhere if** you would spend your time hiding the Material look. Also check the price of what you need: the date pickers, data grid and tree view are in MUI X, where some features need a [paid license](https://mui.com/x/introduction/licensing/). If you already use it and want to leave, start with our [Material UI alternatives](/blog/material-ui-alternatives/).
 
-1. **Complete the task:** invite a teammate, correct an invalid address and change a role without losing the current selection.
-2. **Use only the keyboard:** open and close the dialog, find the next control and confirm where focus returns.
-3. **Stress the content:** use a long team name, an empty result, a loading state and a failed request.
-4. **Check the layout:** inspect narrow screens, dark appearance and zoomed text.
-5. **Record ownership:** name which package, local component or application function owns each fix.
+## Ant Design: tables and forms for admin tools
 
-Reject a candidate if a required interaction is missing or the ownership story is unclear. Do not average a critical failure away with a pleasing color palette. Once a choice works, capture its conventions in the [brief you give a coding agent](/blog/design-references-ai-coding-agents/).
+[Ant Design](https://ant.design/) includes sorting tables, trees, date pickers and a form component that handles validation. That component kept the values and the error for us. In the other seven we wrote that part ourselves, although some of them offer validation tools too.
 
-For an animated specialist, write down what selection, activation and interrupted motion should do before copying the effect. The [worked animated-list acceptance card](/blog/design-references-ai-coding-agents/#a-worked-motion-brief-highlighting-is-not-activation) shows how one observed component becomes a testable brief without turning a demo into a library-wide verdict.
+**Choose it if** most of your screens are tables, filters and long forms that staff use every day.
 
-## Common React UI library questions
+**Look elsewhere if** the first load has to be small. It added the most JavaScript in our test, 140.2 kB.
 
-### Should I use a full toolkit or headless components?
+## React Aria: behavior for your own design
 
-Use a styled toolkit when adopting its visual conventions is a benefit. Use headless components when your team is prepared to own presentation. Editable-source approaches sit between those choices: they provide a starting design, but local modifications become your responsibility.
+[React Aria](https://react-aria.adobe.com/) comes from Adobe. It handles keyboard use, focus, dates and languages, and leaves the appearance to you.
 
-### Can I combine several libraries?
+**Choose it if** you already have a design system, or you need date fields that work in many languages and calendars.
 
-You can, but begin with one source of truth for common controls. Add a specialist only for a specific missing requirement. Check how portals, focus, resets, typography and theme state behave together; do not assume that two individually good demos form a coherent application.
+**Look elsewhere if** nobody on your team wants to design hover, focus, error and disabled states. [Radix Primitives](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) and Base UI are the other common choices for this. We tested those two in our [Radix vs Base UI comparison](/blog/radix-vs-base-ui/), and our [headless UI library guide](/blog/best-headless-ui-libraries/) covers more.
 
-### Is a free library free to maintain?
+## HeroUI: finished components on Tailwind
 
-No. Separate the license for the exact package or template from development effort. Styling, upgrades, integration and regression checks still need an owner. Paid extensions can have different terms from a project's free core.
+[HeroUI](https://heroui.com/en/docs/react/getting-started) puts a finished design on top of React Aria. It was called NextUI before.
 
-## Choose two references, then build one real screen
+**Choose it if** you use Tailwind and want components that look complete on the first day.
 
-Browse the [UI libraries](/ui-libraries/) and keep two candidates that fit your stack and maintenance model. TastefulKit provides reference screenshots, metadata and available design guides; those references are not downloadable component source or permission to reuse third-party assets. Follow the official project for code and license terms.
+**Look elsewhere if** you are on React 18 or Tailwind 3. HeroUI 3 requires React 19 and Tailwind 4. Many older tutorials are written for NextUI or HeroUI 2, so check the version before you copy code.
 
-A useful final decision is one sentence: “We chose this library because it covers these required interactions, fits this visual direction and leaves this amount of maintenance with our team.” If that sentence is still vague, the next step is a focused prototype, not another ranking.
+## Chakra UI: styling through props
+
+[Chakra UI](https://chakra-ui.com/docs/get-started/installation) lets you write spacing, color and layout as component properties, such as `mt="4"`. Its form needed only one fix, the error color.
+
+**Choose it if** your team likes that way of styling and wants a wide set of components.
+
+**Look elsewhere if** you want your styles in plain CSS files. Chakra creates them in the browser with Emotion, which is part of the reason for its 104.9 kB.
+
+## Radix Themes: one look for a small app
+
+[Radix Themes](https://www.radix-ui.com/themes/docs/overview/getting-started) gives you a set of styled components with a few settings for color, corners and size. It is not the same product as Radix Primitives, which has no styles.
+
+**Choose it if** your app is small and you like the look as it is.
+
+**Look elsewhere if** you expect the app to grow. It has no date picker, searchable menu, tree or toast. Its last release was in January 2026, and the public repository had no commits after April 11 when we checked.
+
+## How to choose between your last two
+
+1. **Pick your hardest screen,** such as a long form with errors or a table with filters. Homepage demos won't show you the problems.
+2. **Build it in both libraries.** Use a long name, a missing value and an error from your server.
+3. **Try it without a mouse.** Trigger the error, correct it and save again. Then close the dialog and check where the focus goes.
+4. **Count your workarounds.** The library that needs fewer of them will be easier to live with.
+
+To compare how they look first, [browse the UI library collection](/ui-libraries/) and save what you want to keep in the [reference brief builder](/tools/reference-brief/). A screenshot shows the style, but it does not prove that a library passes these checks.
+
+If an AI agent will write the code, our [guide to design references for coding agents](/blog/design-references-ai-coding-agents/) explains what to give it. Using another framework? We ran a similar test for [Vue](/blog/best-vue-ui-libraries/), [Svelte](/blog/best-svelte-ui-libraries/) and [Angular UI libraries](/blog/best-angular-ui-libraries/).
+
+## Questions
+
+### Which React UI library is the smallest?
+
+In our test, Radix Themes added the least JavaScript (49.1 kB) but the most CSS. Counting both, React Aria was the smallest at 61.2 kB, before you add your own design. Among the finished designs, Material UI came to 64.8 kB, and Mantine to 65.4 kB once we imported only the CSS we used.
+
+### Mantine or shadcn/ui?
+
+Choose Mantine if you want updates to arrive through npm. Choose shadcn/ui if you want to edit the components themselves. In our form the JavaScript was close: 54.9 kB for Mantine and 62.9 kB for shadcn/ui.
+
+### Which React UI library is the most accessible?
+
+We can only answer for this form. Material UI, Chakra UI and shadcn/ui each needed one fix. A full answer needs your own screens and people who use screen readers.
+
+### Can I use two of them together?
+
+You can, but use one for the common controls such as buttons, fields and dialogs. Add a second only for something the first doesn't have, such as a data grid. Then check that a menu from one still works inside a dialog from the other.
