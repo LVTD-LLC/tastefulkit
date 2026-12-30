@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+
+- Add a guide to Anthropic's frontend-design skill at /blog/frontend-design-skill/, based on 36 pages built with and without it on two Claude models and six more with a written direction: install steps, what changed between versions, measured results, screenshots and limits. Link it from the AI skills catalogue and the Claude design skills, Impeccable and Taste Skill guides.
+
 ## 2026-12-29
 
 - Rewrite the React UI library guide around one form built in eight libraries, with measured bundle sizes, tested ways to shrink four of them, form error and keyboard results, tested fixes and a component coverage table. Add Ant Design, move Radix Primitives into the React Aria section, and link the guide as a tested comparison from the Vue, Svelte and Angular guides.
