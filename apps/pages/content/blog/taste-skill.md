@@ -116,7 +116,7 @@ Where the alternatives win:
 
 - **Dashboards and app screens.** Version 2.5 targets company websites and replaced the 2.1.x pipeline that included app screens. For the inside of a product, Impeccable or frontend-design is the closer fit.
 - **Your own design system.** Taste Skill deals its palette, fonts and hero on purpose. If you already have tokens and a brand, a skill that works inside your system will fight you less. Taste Skill does accept a client's own colours through `start.mjs brand`, but the layout rules still apply.
-- **Light setups.** frontend-design is one instruction file. Taste Skill expects Node 22, a local Chromium browser and a long agent session.
+- **Light setups.** frontend-design is one instruction file; see [what it changed in our 36-page test](/blog/frontend-design-skill/). Taste Skill expects Node 22, a local Chromium browser and a long agent session.
 
 Use one aesthetic skill per task. Installing Taste Skill next to frontend-design or Impeccable gives your agent competing instructions about the same choices. Our [comparison of Claude design skills by job](/blog/claude-design-skills/) covers the build-and-review pairings in more detail.
 

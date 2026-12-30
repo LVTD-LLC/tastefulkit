@@ -13,7 +13,7 @@ Install one skill that shapes the design and one that reviews it. For a new inte
 
 This guide covers installable agent skills, the folders built around a `SKILL.md` file that Claude Code loads when a task matches. Many of them also install in Codex, Cursor and other agents. It does not cover design features built into Claude itself.
 
-Every install count below comes from the [TastefulKit AI skills catalogue](/ai-skills/), which records the skills.sh install figure with the date it was checked (December 7–11, 2026 for this list). Install commands were checked against each upstream README or `SKILL.md` on December 14, 2026. Compatibility is what the authors document; TastefulKit has not runtime-tested these skills.
+Every install count below comes from the [TastefulKit AI skills catalogue](/ai-skills/), which records the skills.sh install figure with the date it was checked (December 7–11, 2026 for this list). Install commands were checked against each upstream README or `SKILL.md` on December 14, 2026. Compatibility is what the authors document. The one skill we have run ourselves is frontend-design, in a separate [36-page test](/blog/frontend-design-skill/).
 
 ## The shortlist at a glance
 
@@ -54,7 +54,7 @@ In Claude Code (from the `anthropics/skills` README):
 /plugin install example-skills@anthropic-agent-skills
 ```
 
-Then ask the agent to use frontend-design for your brief. It is aesthetic guidance. It is not a component library, and it does not certify accessibility.
+Then ask the agent to use frontend-design for your brief. It is aesthetic guidance. It is not a component library, and it does not certify accessibility. In [our test of frontend-design](/blog/frontend-design-skill/), it changed pages built by Sonnet 5.5 far more than pages built by Opus 5.6.
 
 ## Improve a UI you already have: Impeccable
 

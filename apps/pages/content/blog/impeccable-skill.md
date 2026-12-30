@@ -146,7 +146,7 @@ Our guide to [giving AI coding agents better design references](/blog/design-ref
 
 ### Is Impeccable the same as frontend-design?
 
-No. Impeccable started from Anthropic's frontend-design skill, and its own core skill was called `frontend-design` until version 2.0 in April 2026. Anthropic's frontend-design is still a separate skill in `anthropics/skills`.
+No. Impeccable started from Anthropic's frontend-design skill, and its own core skill was called `frontend-design` until version 2.0 in April 2026. Anthropic's frontend-design is still a separate skill in `anthropics/skills`; we [tested it on 36 pages](/blog/frontend-design-skill/).
 
 ### What happened to /teach-impeccable?
 
