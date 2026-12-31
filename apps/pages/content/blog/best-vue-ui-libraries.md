@@ -180,7 +180,7 @@ Deciding between Vuetify, PrimeVue and Nuxt UI? We [built the same data table in
 
 **Look elsewhere if** nobody on your team wants to design hover, focus, error and disabled states.
 
-If you like Reka UI but want a starting theme, look at [HareUI](/ui-libraries/99dbfb95-4a03-4536-995c-fdabdfedff3c/), which gives it a HeroUI-style appearance. Our [headless UI library comparison](/blog/best-headless-ui-libraries/) covers more unstyled options.
+If you like Reka UI but want a starting theme, look at [HareUI](/ui-libraries/99dbfb95-4a03-4536-995c-fdabdfedff3c/), which gives it a HeroUI-style appearance. Our [headless UI library comparison](/blog/best-headless-ui-libraries/) tests a search field in Reka UI and seven other unstyled options.
 
 ## What about PrimeVue and Quasar?
 

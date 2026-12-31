@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31
+
+- Rewrite the headless UI library guide around one city search field built in eight libraries, with what each form saved, tested fixes, measured bundle sizes and a component coverage table. Correct the shortlist: Radix has no combobox, and the Headless UI package for Vue has not been released since September 2024. Link the guide's test from the React, Vue, Svelte and Radix vs Base UI guides.
+
 ## 2026-12-30
 
 - Add a guide to Anthropic's frontend-design skill at /blog/frontend-design-skill/, based on 36 pages built with and without it on two Claude models and six more with a written direction: install steps, what changed between versions, measured results, screenshots and limits. Link it from the AI skills catalogue and the Claude design skills, Impeccable and Taste Skill guides.

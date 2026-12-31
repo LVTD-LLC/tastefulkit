@@ -1,17 +1,21 @@
 ---
-title: "Best Headless UI Libraries in 2026: 8 Practical Picks"
-description: "Compare eight headless UI libraries by framework, component needs, styling ownership, and integration tradeoffs for your next design system."
+title: "8 Best Headless UI Libraries in 2026, Tested on One Field"
+description: "We built the same city search field in React Aria, Base UI, Headless UI, Ark UI, Reka UI, Bits UI, Kobalte and Radix, then checked what each one saved."
 author: "TastefulKit"
 date: 2026-10-13
-updated: 2026-11-29
+updated: 2026-12-31
 draft: false
+related:
+  - radix-vs-base-ui
+  - best-react-ui-libraries
+  - shadcn-alternatives
 roundup_items:
-  - name: "Radix Primitives"
-    path: /ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/
   - name: "React Aria"
     path: /ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/
   - name: "Base UI"
     path: /ui-libraries/37a259c9-3a89-4a31-b701-ce22b66bcf46/
+  - name: "Radix Primitives"
+    path: /ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/
   - name: "Headless UI"
     path: /ui-libraries/11501345-2581-4748-85c8-c826829aea4e/
   - name: "Ark UI"
@@ -24,208 +28,280 @@ roundup_items:
     path: /ui-libraries/da0b52d3-614b-45a9-bf47-34c3078bb159/
 ---
 
-The best headless UI library is the one that handles your difficult interactions while leaving your visual language intact. Start with **React Aria for internationalized React controls**, **Radix Primitives or Base UI for a custom React system**, **Reka UI for Vue**, and **Bits UI for Svelte**. Consider **Ark UI** when your organization deliberately supports several frameworks, and **Kobalte** for SolidJS.
+A headless UI library gives you the behavior of a control, such as keyboard use and focus, and leaves the design to you. Your framework narrows the choice first:
 
-These are starting points, not a universal ranking. A library with an excellent dialog is not necessarily the right foundation for a localized booking form. Choose around your hardest component, not the easiest button demo.
+- **React, with search fields, dates or several languages:** [React Aria](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/).
+- **React, for a design system of your own:** [Base UI](/ui-libraries/37a259c9-3a89-4a31-b701-ce22b66bcf46/).
+- **React, already using Radix:** keep [Radix Primitives](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/), and add Base UI for search fields.
+- **React, already using Tailwind's Headless UI:** [Headless UI](/ui-libraries/11501345-2581-4748-85c8-c826829aea4e/) is fine to keep, with the fixes below.
+- **Vue:** [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/).
+- **Svelte:** [Bits UI](/ui-libraries/5f847b54-9916-4849-bb31-435fd0d48b49/), with the fixes below.
+- **Solid:** [Kobalte](/ui-libraries/da0b52d3-614b-45a9-bf47-34c3078bb159/).
+- **Several frameworks in one company:** [Ark UI](/ui-libraries/95d5c77f-770e-4ca1-b921-ae8671f4bdcf/).
 
-## Compare the eight options
+To see how they differ, we built the same field eight times on **December 31, 2026**: a "Location" box where you type to search eight cities and pick one. It is usually called a combobox. It is a good test because it mixes typing, a popup list, the keyboard and a saved value. We used each one with a keyboard in Chromium and read what the form would send.
 
-| Library | Framework fit | Best reason to shortlist | Main decision to resolve |
-| --- | --- | --- | --- |
-| [Radix Primitives](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) | React | Compose custom controls incrementally | Whether its component coverage matches your product |
-| [React Aria](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) | React | Internationalized, complex application controls | Comfort with its composition model |
-| [Base UI](/ui-libraries/37a259c9-3a89-4a31-b701-ce22b66bcf46/) | React | Own the styling and primitive wrappers | Overlay setup and application integration |
-| [Headless UI](/ui-libraries/11501345-2581-4748-85c8-c826829aea4e/) | React, Vue | Familiar unstyled controls in Tailwind-oriented teams | Framework-specific API and component differences |
-| [Ark UI](/ui-libraries/95d5c77f-770e-4ca1-b921-ae8671f4bdcf/) | React, Vue, Svelte, Solid | A shared component approach across frameworks | Adapter/version details for each application |
-| [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) | Vue | Vue-native primitive composition | Maintaining your own visual system |
-| [Bits UI](/ui-libraries/5f847b54-9916-4849-bb31-435fd0d48b49/) | Svelte | Custom Svelte interfaces without a supplied theme | Compatibility with your Svelte version |
-| [Kobalte](/ui-libraries/da0b52d3-614b-45a9-bf47-34c3078bb159/) | SolidJS | Low-level controls designed for Solid | Required controls and Solid integration |
+## What the field saved
 
-All eight have entries in the [TastefulKit UI library collection](/ui-libraries/). Framework-specific alternatives, including styled kits, are covered in our [React](/blog/best-react-ui-libraries/), [Vue](/blog/best-vue-ui-libraries/), and [Svelte UI library guides](/blog/best-svelte-ui-libraries/).
+The field starts with Paris selected. We typed "zzz", which matches nothing, or emptied the field. Then we pressed Tab to leave and saved the form:
 
-## What headless UI actually gives you
-
-A headless library separates interaction behavior from visual presentation. It can supply component state, keyboard handling, focus management, and relationships between component parts. Your application supplies the appearance and the surrounding user experience.
-
-That split is useful when your brand needs more than a color override. It also moves work onto your team: spacing, typography, contrast, responsive composition, error messages, and consistent states still need an owner. Unstyled does not mean unfinished, but it does mean that the library cannot make every design decision for you.
-
-Do not confuse headless with framework-agnostic. Radix Primitives is unstyled but React-specific. Ark UI offers several framework packages. Neither description means you can paste the same component source unchanged into every application.
-
-## Radix Primitives: for incremental React design systems
-
-[Radix Primitives on TastefulKit](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) is a useful starting point when a React product already has a visual language and needs better-defined interaction building blocks.
-
-Its [official introduction](https://www.radix-ui.com/primitives/docs/overview/introduction) describes unstyled, composable primitives with controlled and uncontrolled usage. You can adopt selected components rather than replace the entire interface. The documentation distinguishes component parts, styling, and composition, making those boundaries explicit.
-
-**Choose it when:** you want to wrap menus, dialogs, tooltips, and similar controls in your own reusable React components.
-
-**Tradeoff:** a primitive catalogue is not a complete product toolkit. Check your actual date, search, and data-entry requirements before standardizing. Also distinguish Radix Primitives from Radix Themes: the latter is a styled product, not another name for these unstyled foundations.
-
-## React Aria: for internationalized application controls
-
-[React Aria on TastefulKit](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) belongs near the top of a React shortlist when the difficult work involves dates, selection, forms, and multiple locales.
-
-The [official React Aria site](https://react-aria.adobe.com/) documents unstyled components, keyboard interactions, internationalization, and date and number handling. Its examples demonstrate composing controls from separate parts instead of applying an existing brand theme.
-
-**Choose it when:** a localized scheduling, account-management, or data-entry flow matters more than matching a particular component-demo aesthetic.
-
-**Tradeoff:** your team must learn and consistently apply the composition model. Evaluate one complicated field with its label, description, validation, and overlay before choosing the system. React Aria is also distinct from Adobe's styled React Spectrum; choosing the former does not require adopting the latter's appearance.
-
-## Base UI: for a custom React component layer
-
-[Base UI on TastefulKit](/ui-libraries/37a259c9-3a89-4a31-b701-ce22b66bcf46/) suits React teams that intend to maintain their own styled wrappers around interaction primitives.
-
-The [official quick start](https://base-ui.com/react/overview/quick-start) uses `@base-ui/react`, assembles components from parts, and supports different styling approaches. It also makes portal stacking and backdrop setup visible integration tasks rather than leaving them implicit.
-
-**Choose it when:** you want a common low-level foundation while keeping your component API, design tokens, and styles under local control.
-
-**Tradeoff:** budget for integration beyond importing a button. Test portaled content inside your actual page shell, with sticky headers and scrolling containers. Base UI is not Material UI's ready-styled component set, even though the names can appear in the same broader ecosystem. It is also the default foundation for new shadcn/ui projects; [this dialog test](/blog/shadcn-alternatives/) compares using it directly with using it through shadcn/ui. If you are deciding between the two React options, see [Radix vs Base UI](/blog/radix-vs-base-ui/) for bundle sizes and behavior differences.
-
-## Headless UI: for focused React or Vue controls
-
-[Headless UI on TastefulKit](/ui-libraries/11501345-2581-4748-85c8-c826829aea4e/) is a sensible candidate when a team wants unstyled menus, dialogs, and form controls alongside a Tailwind-based design workflow.
-
-The [official site](https://headlessui.com/) separates React and Vue documentation and presents components without a prescribed visual theme. Treat those documentation tracks separately: do not infer that a component or API shown under React has an identical Vue implementation.
-
-**Choose it when:** the controls in your chosen framework's catalogue cover the application, and the team prefers its documented composition patterns.
-
-**Tradeoff:** check framework-specific coverage before committing. A familiar name and matching example styling are not substitutes for checking the required interaction. Headless UI is not Tailwind Plus, the separate commercial offering.
-
-## Ark UI: for a deliberate multi-framework strategy
-
-[Ark UI on TastefulKit](/ui-libraries/95d5c77f-770e-4ca1-b921-ae8671f4bdcf/) is particularly relevant when multiple applications use different frameworks but share a design-system team.
-
-Its [official overview](https://ark-ui.com/) presents unstyled components for React, Vue, Svelte, and Solid, with state-machine-driven behavior. Framework examples share concepts, but still use each framework's syntax and integration model.
-
-**Choose it when:** you want to align component terminology and interaction requirements across several supported stacks.
-
-**Tradeoff:** a shared library family does not eliminate adapter testing or local wrapper maintenance. Decide whether cross-framework consistency solves an actual organizational problem. For one small application, that consideration may add little value. Optional paid examples are a separate purchasing decision from choosing the core library.
-
-## Reka UI: for Vue teams building their own system
-
-[Reka UI on TastefulKit](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) offers a Vue-oriented route to unstyled, composable primitives.
-
-The [official introduction](https://reka-ui.com/docs/overview/introduction) explains its low-level approach, controlled and uncontrolled state, and customization. It also confirms that Reka UI is the evolved identity of Radix Vue. Do not count those names as two independent candidates when comparing options.
-
-**Choose it when:** your Vue application needs custom controls that follow one visual system without adopting a full styled suite.
-
-**Tradeoff:** you still need to design and maintain the wrapper layer. Before migration, identify whether existing code uses older Radix Vue names or APIs; visual similarity does not establish compatibility.
-
-## Bits UI: for custom Svelte interfaces
-
-[Bits UI on TastefulKit](/ui-libraries/5f847b54-9916-4849-bb31-435fd0d48b49/) is a focused candidate for Svelte teams who want behavior primitives rather than a ready-made theme.
-
-The [official introduction](https://www.bits-ui.com/docs/introduction) describes composition, class-based styling, and state attributes. Most components are unstyled, apart from styling required for core functionality. Treat documentation-demo classes as examples, not as a mandatory design system.
-
-**Choose it when:** your Svelte interface has a specific identity and the team is prepared to implement it consistently across control states.
-
-**Tradeoff:** confirm the package's Svelte-version requirements against your application before adopting examples. The cost of a framework upgrade belongs in the decision alongside the appeal of the components.
-
-## Kobalte: for SolidJS products
-
-[Kobalte on TastefulKit](/ui-libraries/da0b52d3-614b-45a9-bf47-34c3078bb159/) is an unstyled, SolidJS-specific option rather than a React library with interchangeable imports.
-
-Its [official introduction](https://kobalte.dev/docs/core/overview/introduction) describes low-level components, access to component parts, and support for different styling approaches. It also documents keyboard and focus behavior as part of the toolkit's accessibility work.
-
-**Choose it when:** a Solid application needs custom controls and a locally owned visual layer.
-
-**Tradeoff:** compare required components within the Solid ecosystem, rather than choosing from React screenshots. Your existing state conventions, form handling, and rendering setup should shape the proof of concept.
-
-## A worked selection exercise: a multilingual booking form
-
-Imagine a React booking product with an existing brand, a date field, a searchable location selector, and a confirmation dialog. This is an illustrative decision exercise, not a benchmark or a report of testing these libraries.
-
-Start by writing three non-negotiable requirements:
-
-1. A customer can enter and correct the booking date using the supported locales.
-2. Location search distinguishes loading, no matches, and a selected value.
-3. Closing confirmation returns focus to a useful place in the booking flow.
-
-React Aria earns the first evaluation slot because its documented internationalization and date handling match the hardest requirement. Radix Primitives and Base UI remain candidates for the broader component layer, but their fit must be established against the complete booking flow rather than a dialog alone.
-
-Build the same narrow slice for the finalists. Record what the library provides, what application code adds, and what remains unresolved. Reject an option if the required interaction needs a fragile workaround, even if its default demo looks closer to your brand.
-
-The output should be a short decision record: selected library, exact package version, reasons, known gaps, and the person responsible for local wrappers. That is more useful than a weighted score invented without integration evidence.
-
-## Radix or React Aria: define what search means
-
-**Start with Radix Select for a fixed choice with typeahead. Evaluate React Aria ComboBox when the field needs editable text that filters suggestions.** Those are different requirements, even if both mockups show a dropdown.
-
-The [Radix Select documentation](https://www.radix-ui.com/primitives/docs/components/select) describes a button-triggered choice with typeahead. Do not treat that feature as a promise of a search input or a filtered result list. The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) explicitly distinguishes select-only controls from editable ones; the word “combobox” alone does not settle the choice.
-
-For the booking form, write the interaction before choosing its visual reference:
-
-| Required behavior | Starting point | Decision to record |
+| Library | Type "zzz" | Empty it |
 | --- | --- | --- |
-| Choose one location from a fixed list, with keyboard typeahead | Radix Select | Whether jumping to a matching option is enough |
-| Edit a query and narrow location suggestions | React Aria ComboBox | How input text becomes a committed location |
-| Accept a location absent from the suggestions | An explicitly configured custom-value flow | Whether the application accepts free text at all |
+| [React Aria](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) | Paris | Empty |
+| [Base UI](/ui-libraries/37a259c9-3a89-4a31-b701-ce22b66bcf46/) | Paris | Empty |
+| [Kobalte](/ui-libraries/da0b52d3-614b-45a9-bf47-34c3078bb159/) | Paris | Empty |
+| [Ark UI](/ui-libraries/95d5c77f-770e-4ca1-b921-ae8671f4bdcf/) | Paris | Paris |
+| [Reka UI](/ui-libraries/a43737ff-ef27-4c19-bd3d-645f48dfdcb9/) | Paris | Paris |
+| [Radix](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) + cmdk | Paris | Paris |
+| [Headless UI](/ui-libraries/11501345-2581-4748-85c8-c826829aea4e/) | Paris | **Berlin** |
+| [Bits UI](/ui-libraries/5f847b54-9916-4849-bb31-435fd0d48b49/) | **Mismatch** | **Mismatch** |
 
-[React Aria's ComboBox reference](https://react-aria.adobe.com/ComboBox) documents input text separately from the selected item, filtering, and an opt-in custom-value mode. Match examples to your installed version. A textbox containing a location name is not sufficient evidence that the application has selected that location's identifier.
+*The table shows what was saved, before our fixes and with the same result in three runs. "Mismatch" means the form saved Paris while the field showed "zzz" or nothing. In React Aria and Kobalte we turned on `allowsEmptyCollection`, which keeps the list open when nothing matches. Radix has no combobox, so we used its popover with [cmdk](https://github.com/pacocoursey/cmdk), a search list many Radix projects use. Its search box is separate from the field, so emptying the box doesn't change the choice.*
 
-Use a concrete acceptance case: select Paris, type an unmatched location, then leave the field. Decide whether your application should restore Paris, clear the selection, or accept free text. Record the visible text **and** the submitted value, stating whether the server expects a location identifier or permits free text. Repeat after clearing the input. These are proposed application checks, not results of a TastefulKit runtime comparison or an accessibility certification.
+**Two results can save the wrong data without anyone noticing:**
 
-Inspect the [Radix visual reference](/ui-libraries/2660004d-908a-4a59-bc17-05b591d2704f/) and [React Aria visual reference](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) after choosing the interaction. A team can retain Radix for existing overlays and evaluate a separate combobox implementation; selecting a different field does not require replacing the whole design system.
+- **Headless UI picked a city we never chose.** Emptying the field highlights the first item in the list, and Tab then selects it. Our form saved Berlin.
+- **Bits UI showed one thing and saved another.** The text in the box is not tied to the choice, so someone can empty the field and still send Paris.
 
-## Check the submitted date, not just the calendar
+Ark UI and Reka UI put Paris back when you empty the field. That is safe, but an optional field then needs a clear button or the small change below.
 
-A booking day and an appointment time need different value contracts, even when their date fields look identical. Before choosing a headless library, inspect what the form sends. A locale change should not silently turn a calendar date into an instant or discard an appointment's time zone.
+## Fixes we tested
 
-TastefulKit's [reproducible date specimen](https://github.com/LVTD-LLC/tastefulkit/tree/main/docs/examples/headless-date-contract) uses React Aria Components 1.22.1 and `@internationalized/date` 3.12.4. It gives two named date pickers the same day-only display setting: one starts with a calendar date, the other with a zoned appointment. The [official DatePicker reference](https://react-aria.adobe.com/DatePicker) documents display granularity separately from the date value and form submission.
+After these changes, we ran the same checks three more times, and each problem was gone.
 
-<svg viewBox="0 0 400 270" role="img" aria-labelledby="headless-date-title headless-date-desc" style="display:block;width:100%;max-width:400px;height:auto;color:inherit" xmlns="http://www.w3.org/2000/svg">
-<title id="headless-date-title">TastefulKit's date display and submission exercise</title>
-<desc id="headless-date-desc">Both fields display November 5, 2026. A calendar date submits only a date. A zoned appointment retains its time and zone despite the day-only display. Switching display locale does not change either submitted value in this specimen.</desc>
-<rect x="10" y="10" width="380" height="100" rx="12" fill="none" stroke="currentColor"/>
-<text x="26" y="36" fill="currentColor" font-size="16" font-weight="600">Booking day: 11/5/2026</text>
-<text x="26" y="63" fill="currentColor" font-size="15">Calendar date → date-only payload</text>
-<text x="26" y="90" fill="currentColor" font-size="16">2026-11-05</text>
-<rect x="10" y="124" width="380" height="100" rx="12" fill="none" stroke="currentColor"/>
-<text x="26" y="150" fill="currentColor" font-size="16" font-weight="600">Appointment: 11/5/2026</text>
-<text x="26" y="177" fill="currentColor" font-size="15">Zoned value → date + time + zone</text>
-<text x="26" y="204" fill="currentColor" font-size="15">09:30 still travels with the value</text>
-<text x="12" y="253" fill="currentColor" font-size="14">Same appearance does not mean the same contract.</text>
-</svg>
+### Headless UI: stop Tab from filling an empty field
 
-In this synthetic Chromium check on October 26, both fields displayed `11/5/2026` under US English and `05/11/2026` under UK English. Capturing the form produced `booking_day: 2026-11-05`, but `appointment: 2026-11-05T09:30:00-08:00[America/Los_Angeles]`. Both payloads stayed unchanged when switching locale and when repeating the check with the browser time zone set to Los Angeles or Tokyo. Day-only display did **not** remove the appointment's time.
+```tsx
+const leavingEmpty = useRef(false)
 
-Repeat that check with your finalist and write down the expected payload first:
+<Combobox
+  name="location"
+  value={city}
+  onChange={(value) => { if (!leavingEmpty.current) setCity(value) }}
+  onClose={() => setQuery('')}
+>
+  <ComboboxInput
+    onKeyDown={(event) => {
+      leavingEmpty.current = event.key === 'Tab' && event.currentTarget.value === ''
+    }}
+    onBlur={() => { leavingEmpty.current = false }}
+    displayValue={(value) => cities.find((c) => c.value === value)?.label ?? ''}
+    onChange={(event) => setQuery(event.target.value)}
+  />
+  <ComboboxOptions anchor="bottom start" modal={false}>
+```
 
-1. Decide whether the task needs a calendar date, a local date and time, or an appointment in a named time zone. Give the field a name and capture the actual form data.
-2. Change between two supported display locales. Confirm that the label and date segments make sense while the submitted value keeps its intended meaning.
-3. If time matters, show it for confirmation. Do not hide an inherited appointment time behind a date-only control and assume the customer approved it.
+`modal={false}` fixes a second problem. While the list was open, the input lost its name in Chromium's accessibility tree, so "Location" was gone just when someone was using the field. This happened with the `Field` and `Label` setup from the documentation.
 
-This specimen demonstrates one composition, not a library ranking, daylight-saving test, backend-validation check, or accessibility audit. Clear and invalid input still need their own acceptance cases. [Inspect the React Aria visual reference](/ui-libraries/7010f654-5d70-41bd-8146-67d5199dfc7d/) for styling direction; use the running specimen to evaluate the data boundary that a screenshot cannot show.
+An empty field is left out of the form data completely, so check that your server accepts that.
 
-## Define what your wrapper layer promises
+### Bits UI: keep the text and the choice together
 
-Before adding components across the product, agree on a small acceptance contract for the wrappers your team will own. A field should specify how labels, descriptions, errors, disabled state, and required state appear together. An overlay should specify its opening trigger, initial focus, dismissal rules, and focus destination after closing. Write those decisions in application language rather than simply copying library property names.
+```svelte
+<Combobox.Root
+  type="single"
+  name="location"
+  bind:value
+  onValueChange={(id) => (text = labelOf(id))}
+  inputValue={text}
+  items={cities}
+>
+  <Combobox.Input
+    oninput={(event) => {
+      query = text = event.currentTarget.value
+      if (text === '') value = ''
+    }}
+    onblur={() => (text = labelOf(value))}
+  />
+```
 
-For the booking example, the date field contract might say: preserve the customer's entered value after a server rejection, display a correction message beside the field, and provide a clear route back to the error from the form summary. That contract stays useful even if the underlying dependency changes.
+Here `value`, `text` and `query` are `$state` variables, and `labelOf` returns the city name for an ID. Leaving the field now restores the chosen city, and emptying it clears the choice.
 
-Use the [design reference brief builder](/tools/reference-brief/) to hand off one wrapper decision. For a booking dialog, record what the reference shows (a Cancel button beside Save) separately from what the implementation must do. A keyboard check might read: “Open the dialog from Edit booking, move to Cancel, and press Enter. The booking stays unchanged and focus returns to Edit booking.” Export the brief as Markdown for the person implementing the wrapper.
+### Ark UI: send the ID, not the label
 
-Assign an owner to each shared wrapper and identify the screens affected by an upgrade. Before accepting an update, revisit the complete booking task with valid input, invalid input, and cancellation. If a proposed customization requires reaching around the wrapper into undocumented component internals, record why and reconsider the design before spreading that dependency across other screens.
+`name` on Ark UI's combobox belongs to the visible text box. Our form sent `Paris`, while the other seven sent the ID, `par`. After we typed "por" and pressed Escape, it would have sent `por`. Leave out `name` and add your own hidden input:
 
-## Questions to settle before installation
+```tsx
+<Combobox.Root
+  collection={collection}
+  value={value}
+  onValueChange={(details) => setValue(details.value)}
+  onInputValueChange={(details) => {
+    filter(details.inputValue)
+    if (details.inputValue === '') setValue([])
+  }}
+>
+  <input type="hidden" name="location" value={value[0] ?? ''} />
+```
 
-### Does headless UI guarantee accessibility?
+The `setValue([])` line also lets people empty the field.
 
-No. These projects document accessibility features, but this article is not an independent accessibility audit. Your labels, styling, content, composition, and application flow still matter. Test the assembled interface with keyboard navigation and the assistive technologies relevant to your users.
+### Search that ignores accents
 
-### Is headless UI always better than a styled library?
+People often type "Zurich" for "Zürich". React Aria, Base UI, Ark UI, Reka UI and Kobalte found Zürich when we typed "zur". Headless UI and Bits UI leave the filter to you, and the simple one in their examples didn't find it. Compare plain letters instead:
 
-No. If a styled suite already fits the product and your team lacks time to own a visual system, it may be the more practical choice. Headless is valuable when styling freedom justifies the additional design and integration work.
+```ts
+const plain = (text: string) =>
+  text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
-### Can several headless libraries coexist?
+const matches = cities.filter((city) => plain(city.label).includes(plain(query)))
+```
 
-They can, but give each interaction a clear owner. Avoid casually mixing overlapping dialog or menu systems. Document shared tokens and verify how focus, portals, and dismiss behavior interact in the finished application.
+This worked in Headless UI and Bits UI. In cmdk, pass it as a filter that returns 1 or 0: `filter={(label, search) => (plain(label).includes(plain(search)) ? 1 : 0)}`. cmdk's own search is loose in another way: "olso" found Oslo, but "zur" found nothing.
 
-## How we selected these libraries
+### Base UI and Reka UI: Enter can submit the form
 
-This guide covers eight existing TastefulKit catalogue entries, with official documentation reviewed on October 13, 2026. Selection emphasizes framework fit, styling ownership, component purpose, and integration tradeoffs. The separate date-submission specimen was checked on October 26; the complete illustrative booking application was not built. We did not benchmark runtime performance or conduct a full accessibility audit. Recommendations are editorial judgments, not measured winners.
+When nothing matched and we pressed Enter, both sent the form with Paris still saved. The other six did not. To prevent it, stop Enter while the list is open and nothing is highlighted:
 
+```ts
+function keepOpen(event) {
+  const input = event.currentTarget
+  const open = input.getAttribute('aria-expanded') === 'true'
+  if (event.key === 'Enter' && open && !input.getAttribute('aria-activedescendant')) {
+    event.preventDefault()
+  }
+}
+```
 
-The search/selection distinction was checked against the linked Radix, React Aria, and WAI-ARIA documentation on October 27, 2026. It does not extend the original library-wide fact review or the October 26 date specimen into a runtime comparison.
+Use it as `onKeyDown` in Base UI or `@keydown` in Reka UI.
 
-Next, [browse the UI library collection](/ui-libraries/) and shortlist two candidates. Pair the technical choice with a few visual references, then use our [guide to design references for AI coding agents](/blog/design-references-ai-coding-agents/) to explain the intended result. A reference helps communicate appearance; it does not provide reusable source code or permission to copy third-party assets.
+## How much each one adds
+
+| Library | JavaScript added |
+| --- | --- |
+| Radix popover + cmdk (React) | 34.3 kB |
+| Ark UI (React) | 35.4 kB |
+| Base UI (React) | 43.6 kB |
+| Headless UI (React) | 45.1 kB |
+| React Aria (React) | 57.6 kB |
+| Reka UI (Vue) | 36.0 kB |
+| Bits UI (Svelte) | 37.1 kB |
+| Kobalte (Solid) | 53.6 kB |
+
+*Gzipped JavaScript (level 9) added to the same page with a plain text input, built with Vite 8.4.6. Radix with cmdk is a button that opens a separate search box, so it is not a full match for the others. Those pages were 67.7 kB in React, 24.9 kB in Vue, 14.2 kB in Svelte and 13.8 kB in Solid. Versions: Radix Popover 1.5.1, cmdk 1.1.1, Ark UI 5.40.3, Base UI 1.10.0, Headless UI 2.2.10, React Aria Components 1.23.0, Reka UI 2.13.2, Bits UI 2.24.5 and Kobalte 2.2.0.*
+
+Compare sizes only within one framework. This is also the cost of a first component: later ones share code and usually add less.
+
+## Which library has the part you need?
+
+| You need | Included in |
+| --- | --- |
+| Search field (combobox) | All except Radix |
+| Date picker | React Aria, Ark UI, Reka UI, Bits UI, Kobalte |
+| Number field | React Aria, Base UI, Ark UI, Reka UI, Kobalte |
+| Toast messages | Radix, React Aria, Base UI, Ark UI, Reka UI, Kobalte |
+| Tree view | React Aria, Ark UI, Reka UI |
+| Slider | All except Headless UI |
+
+*Checked in the published packages on December 31, 2026.*
+
+## React Aria: the safest choice for difficult fields
+
+[React Aria](https://react-aria.adobe.com/) comes from Adobe. With one setting on, we found nothing to fix. Only Kobalte did as well. Accents matched, unknown text went back to Paris, an empty field stayed empty and Enter didn't send the form by accident. It also updates a hidden message with the number of results, which is meant for screen readers.
+
+**Choose it if** your product has search fields, dates, numbers or more than one language.
+
+**Look elsewhere if** size matters most. It added the most JavaScript of the five React setups.
+
+**Turn on `allowsEmptyCollection`** and add your own "No matches" text with `renderEmptyState`. Without the setting, the list closes when nothing matches, and Enter then sent our form with Paris still saved.
+
+**Watch the date value.** A date picker can show only a day and still send a time. In [our earlier test](https://github.com/LVTD-LLC/tastefulkit/tree/main/docs/examples/headless-date-contract), two React Aria fields both showed `11/5/2026`. One sent `2026-11-05`, and the other sent `2026-11-05T09:30:00-08:00[America/Los_Angeles]`, because it started with an appointment time. Check what your form sends, not only what it shows.
+
+## Base UI: for your own React design system
+
+[Base UI](https://base-ui.com/react/overview/quick-start) gives you small parts to wrap in your own components. New shadcn/ui projects use it by default. Its combobox handled accents, unknown text and an empty field correctly, and it added 14 kB less than React Aria.
+
+**Choose it if** you are starting a React component library and will write the styles yourself.
+
+**Look elsewhere if** you need a date picker, because it doesn't have one.
+
+## Radix Primitives: good, but without a combobox
+
+[Radix Primitives](https://www.radix-ui.com/primitives/docs/overview/introduction) covers dialogs, menus, tabs and more. It has a [Select](https://www.radix-ui.com/primitives/docs/components/select), where typing jumps to an item, but no field that filters a list.
+
+Popover plus cmdk works, with two limits in our test. The first match looked highlighted, but it was not marked as active for screen readers until an arrow key moved to another item. With a single match, it never was. The list also opened on Berlin instead of the chosen city, until we set cmdk's `defaultValue`.
+
+The simpler route is Base UI's combobox next to your Radix components. shadcn/ui does the same: even its [Radix version](https://ui.shadcn.com/docs/components/radix/combobox) of the combobox is built on Base UI.
+
+**Choose it if** your project already uses it. **For a new project,** read [Radix vs Base UI](/blog/radix-vs-base-ui/) first.
+
+## Headless UI: fewer components, and slower to change
+
+[Headless UI](https://headlessui.com/) is made by the Tailwind CSS team. It has the fewest components here, with no date picker, toast, slider or number field.
+
+**Choose it if** you already use it, or a few menus, dialogs and tabs are all you need.
+
+**Look elsewhere if** you use Vue. The Vue package was last released in September 2024, and it is still on version 1. The React package had its last release in April 2026.
+
+## Ark UI: one library for several frameworks
+
+[Ark UI](https://ark-ui.com/) has packages for React, Vue, Svelte and Solid, with the same component names in each. It also has parts that are hard to find elsewhere, such as a signature pad, an image cropper and a product tour. We tested only the React package.
+
+**Choose it if** one team looks after interfaces in more than one framework.
+
+**Look elsewhere if** you have a single app. Then the library made for your framework usually has more examples to follow.
+
+## Reka UI: the default for Vue
+
+[Reka UI](https://reka-ui.com/) used to be called Radix Vue. It covers a lot, including dates, colors and a tree. In our test, the search ignored accents without any setup.
+
+**Choose it if** you use Vue and want your own design.
+
+**Look elsewhere if** you want finished styles. Our [Vue UI library guide](/blog/best-vue-ui-libraries/) covers those.
+
+**To let people empty the field,** keep the value in your own `city` ref and set it to `null` when the text becomes empty:
+
+```vue
+<ComboboxRoot v-model="city" name="location">
+  <ComboboxInput @update:model-value="(text) => { if (text === '') city = null }" />
+```
+
+## Bits UI: the default for Svelte
+
+[Bits UI](https://bits-ui.com/docs/introduction) is what shadcn-svelte is built on. It needs Svelte 5.33 or later. It has a good set of date components, but no toast, number field or tree.
+
+**Choose it if** you use Svelte and will keep each control in one wrapper of your own. That is the right place for the combobox fix above.
+
+**Look elsewhere if** you want finished styles. See our [Svelte UI library guide](/blog/best-svelte-ui-libraries/).
+
+## Kobalte: for Solid
+
+[Kobalte](https://kobalte.dev/docs/core/overview/introduction) matched React Aria in the checks above, but only with `allowsEmptyCollection` on. Without it, the field still showed "zzz" after we left, and the form sent an empty location. With it, the list stays open but blank, so write your own "No matches" message.
+
+**Choose it if** you use Solid 2, which the current version requires.
+
+**Look elsewhere if** you are still on Solid 1. The older 0.13 versions of Kobalte support it.
+
+## Test your own field before you decide
+
+Build one search field with your real data, then try this:
+
+1. **Type a word with an accent,** without the accent.
+2. **Type something that isn't in the list** and press Tab. Compare the text on screen with the value your server receives.
+3. **Empty the field** and press Tab. Is it really empty?
+4. **Press Enter with no match.** The form should not be sent by surprise.
+5. **Open the list with a screen reader on.** You should hear the name of the field and the number of results.
+
+If a coding agent writes the component, paste these five checks into its task. To agree on how it should look first, [browse the UI library collection](/ui-libraries/) and collect examples in the [reference brief builder](/tools/reference-brief/).
+
+## Questions
+
+### Is a headless library better than a styled one?
+
+Only if you have a design to build. You will write the styles for every state: hover, focus, error, disabled and empty. If you don't want that work, start with a finished set from our [React UI library guide](/blog/best-react-ui-libraries/).
+
+### Does headless mean it works in any framework?
+
+No. Headless means without styles. Seven of these libraries are tied to particular frameworks, and Ark UI has a separate package for each one it supports. For controls that work anywhere, see [framework-agnostic UI libraries](/blog/best-framework-agnostic-ui-libraries/).
+
+### Does a headless library make my app accessible?
+
+Not by itself. In this test, the same kind of field lost its name in one library, and only some of them had a hidden message for screen readers about the results. Test your finished screen, and include people who use screen readers.
+
+### Can I use two headless libraries together?
+
+Yes, and Radix with Base UI's combobox is a common example. Use only one of them for each kind of control, and check that a list from one still works inside a dialog from the other.
+
+## What we didn't test
+
+We tested one field in one desktop browser, without a screen reader, a phone or a slow server. This is not an accessibility audit. The results describe the versions above with the setup we used, so repeat the checks when you upgrade.
