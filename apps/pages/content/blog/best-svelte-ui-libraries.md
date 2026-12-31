@@ -185,7 +185,7 @@ export default {
 
 **Choose it if** you already have a design system, or your controls need to look unlike anything off the shelf.
 
-**Look elsewhere if** nobody on your team wants to design hover, focus, error and disabled states. Our [headless UI library comparison](/blog/best-headless-ui-libraries/) covers more unstyled options.
+**Look elsewhere if** nobody on your team wants to design hover, focus, error and disabled states. Our [headless UI library comparison](/blog/best-headless-ui-libraries/) tests a search field in Bits UI and seven other unstyled options.
 
 ## What about Melt UI and Svelte UX?
 

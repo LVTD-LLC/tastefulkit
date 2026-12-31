@@ -179,7 +179,7 @@ The two libraries look alike, so an agent can easily mix them up. Add a short no
 - Do not add radix-ui or @radix-ui/* packages.
 ```
 
-Neither library decides how your interface looks. Our guide to [design references for coding agents](/blog/design-references-ai-coding-agents/) covers that part of the brief. To compare more libraries of this kind, including React Aria and Ark UI, read the [headless UI comparison](/blog/best-headless-ui-libraries/).
+Neither library decides how your interface looks. Our guide to [design references for coding agents](/blog/design-references-ai-coding-agents/) covers that part of the brief. To compare more libraries of this kind, including React Aria and Ark UI, read the [headless UI comparison](/blog/best-headless-ui-libraries/), which tests the same search field in eight of them.
 
 ## What we didn't test
 
