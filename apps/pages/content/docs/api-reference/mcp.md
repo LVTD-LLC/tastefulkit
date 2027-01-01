@@ -534,7 +534,8 @@ Try `search_product_flows(q="team invite", platform="desktop_web")` or
 `search_product_screens(state="empty")`. Both accept optional keywords, platform,
 state and page (eight results per page). Platforms are `desktop_web`, `mobile_web`,
 `ios` and `android`. States are `default`, `empty`, `loading`, `error`, `success`,
-`confirmation` and `disabled`.
+`confirmation` and `disabled`. For an example of what to look for in `error` screens,
+see [error message design](/blog/error-message-design/).
 
 Use flow search for a whole task. It checks the title and objective too,
 and previews the step with the most matching keywords. The preview may show

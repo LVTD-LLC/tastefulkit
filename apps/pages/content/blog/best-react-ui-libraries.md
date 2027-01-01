@@ -113,7 +113,7 @@ All eight gave the dialog, the email field and the plan menu a name. All eight c
 
 *"Connection" means the field points to its error message. "Announcement" means the message is marked so that a screen reader should read it when it appears. In shadcn/ui and Radix Themes we also set `aria-invalid` on the field ourselves. We checked the HTML and keyboard behavior three times per library, with the same result each time. We did not test with a screen reader.*
 
-You can fix most of this once, in a shared field component.
+You can fix most of this once, in a shared field component. For the wording and placement of the message itself, see [error message design](/blog/error-message-design/).
 
 ### HeroUI and React Aria: don't let an old error block Save
 
