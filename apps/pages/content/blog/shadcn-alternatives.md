@@ -109,7 +109,7 @@ The tradeoff is that your main CSS file grew from 129 lines to 767, and shadcn/u
 
 [Basecoat](https://basecoatui.com/) offers shadcn-style components for ordinary HTML. It suits server-rendered apps in Django, Rails, Laravel or similar. Many components are only CSS. Others, such as its select, tabs and menus, need Basecoat's own scripts.
 
-**What to watch for:** it is a separate project, so shadcn/ui's React components and add-ons won't work with it. Our [guide to UI libraries for any framework](/blog/best-framework-agnostic-ui-libraries/) compares it with other HTML-first options.
+**What to watch for:** it is a separate project, so shadcn/ui's React components and add-ons won't work with it. We also tested it against six other options in our [guide to UI libraries for plain HTML](/blog/best-framework-agnostic-ui-libraries/), with and without JavaScript.
 
 If you use another JavaScript framework, look for a port instead: [shadcn-vue](/ui-libraries/0ec02d9e-28d3-43f5-8e72-32d328321d75/) for Vue, [shadcn-svelte](/ui-libraries/206078e2-1c92-45cd-8b55-a7dbaeccd9a1/) for Svelte, or [Zard UI](/ui-libraries/9653e884-cee2-44d3-ba16-57c9ca7763ad/) for Angular.
 

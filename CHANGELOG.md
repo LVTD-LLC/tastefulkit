@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01
+
+- Rewrite the framework-agnostic UI library guide around one support ticket page built in seven libraries and tested without JavaScript and after an htmx update, with tested fixes, keyboard results, measured file sizes and a component table. Add Web Awesome and Flowbite. Update the PrimeUI price in the Vuetify vs PrimeVue vs Nuxt UI guide, and describe the new test in the shadcn/ui alternatives and headless guides.
+
 ## 2026-12-31
 
 - Rewrite the headless UI library guide around one city search field built in eight libraries, with what each form saved, tested fixes, measured bundle sizes and a component coverage table. Correct the shortlist: Radix has no combobox, and the Headless UI package for Vue has not been released since September 2024. Link the guide's test from the React, Vue, Svelte and Radix vs Base UI guides.
