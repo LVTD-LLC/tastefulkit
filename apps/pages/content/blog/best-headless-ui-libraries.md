@@ -292,7 +292,7 @@ Only if you have a design to build. You will write the styles for every state: h
 
 ### Does headless mean it works in any framework?
 
-No. Headless means without styles. Seven of these libraries are tied to particular frameworks, and Ark UI has a separate package for each one it supports. For controls that work anywhere, see [framework-agnostic UI libraries](/blog/best-framework-agnostic-ui-libraries/).
+No. Headless means without styles. Seven of these libraries are tied to particular frameworks, and Ark UI has a separate package for each one it supports. For controls that work anywhere, see our test of [seven framework-agnostic UI libraries](/blog/best-framework-agnostic-ui-libraries/).
 
 ### Does a headless library make my app accessible?
 

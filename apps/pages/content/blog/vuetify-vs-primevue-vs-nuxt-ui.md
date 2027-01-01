@@ -3,7 +3,7 @@ title: "Vuetify vs PrimeVue vs Nuxt UI in 2026: Tested on One Table"
 description: "We built the same customer table in Vuetify, PrimeVue and Nuxt UI, then compared size, sorting, search and select all. PrimeVue 5 also needs a license."
 author: "TastefulKit"
 date: 2026-12-11
-updated: 2026-12-27
+updated: 2027-01-01
 draft: false
 related:
   - best-vue-ui-libraries
@@ -102,7 +102,7 @@ By default, scanning skips `.ts` and `.js` files. It only finds icon names writt
 PrimeVue 5.0.0 came out on **July 15, 2026** under the PrimeUI License instead of MIT, and it needs a license key. There are two main options:
 
 - **Community License (free).** Individuals and students qualify. An organization must have fewer than 5 developers in total, fewer than 10 employees, under $1 million in yearly revenue and no more than $3 million in outside funding. Public-sector, government-funded and educational organizations don't qualify. You confirm that you still qualify every 12 months.
-- **Commercial License (paid).** You pay once per developer and get one year of updates. On December 27 the [pricing page](https://primeui.dev/pricing) showed $599 per developer as a launch price ending December 31, 2026, with $799 as the regular price. Another year of updates was $399 per developer. Larger teams can ask for a quote on a yearly site license.
+- **Commercial License (paid).** You pay once per developer and get one year of updates. On January 1, 2027 the [pricing page](https://primeui.dev/pricing) still showed the launch price of $599 per developer, marked as ending December 31, 2026. The regular price is $799, so plan for that. Another year of updates was $399 per developer. Larger teams can ask for a quote on a yearly site license.
 
 **Two different counts matter.** To see if you qualify for the free license, count every developer in the organization, even those who never touch PrimeVue. For paid licenses, count only the people who write or maintain code that uses it, including code built on your own wrapper around it.
 

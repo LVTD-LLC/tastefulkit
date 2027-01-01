@@ -1,190 +1,296 @@
 ---
-title: "Best Framework-Agnostic UI Libraries in 2026"
-description: "Compare Bootstrap, Bulma, UIkit, Basecoat, and Oat for HTML-first sites, with clear styling, JavaScript, and integration tradeoffs."
+title: "7 Framework-Agnostic UI Libraries, Tested in Plain HTML"
+description: "We built one page in Bootstrap, Bulma, UIkit, Basecoat, Oat, Web Awesome and Flowbite, then tested it without JavaScript and after an htmx update."
 author: "TastefulKit"
 date: 2026-10-13
-updated: 2026-11-16
+updated: 2027-01-01
 draft: false
+related:
+  - shadcn-alternatives
+  - best-headless-ui-libraries
+  - design-references-ai-coding-agents
 roundup_items:
-  - name: "Bootstrap"
-    path: /ui-libraries/b1d52efe-d8fa-4bfd-8684-224fdff896ab/
-  - name: "Bulma"
-    path: /ui-libraries/9e34d7d0-8515-4f7d-b9aa-f2000ccf74c6/
-  - name: "UIkit"
-    path: /ui-libraries/4fc3de78-6506-4fa4-9b38-bafd1fe0829a/
   - name: "Basecoat"
     path: /ui-libraries/b64cde4a-c071-4530-bfe4-3e701fc0b398/
   - name: "Oat"
     path: /ui-libraries/4e130820-5001-493b-83d4-b7bfff2d9e76/
+  - name: "Web Awesome"
+    path: /ui-libraries/083ff7e7-eb02-4161-9e40-1b9032a38360/
+  - name: "Bootstrap"
+    path: /ui-libraries/b1d52efe-d8fa-4bfd-8684-224fdff896ab/
+  - name: "Flowbite"
+    path: /ui-libraries/46c50b21-51a0-4b19-add4-b41716c0b2b8/
+  - name: "UIkit"
+    path: /ui-libraries/4fc3de78-6506-4fa4-9b38-bafd1fe0829a/
+  - name: "Bulma"
+    path: /ui-libraries/9e34d7d0-8515-4f7d-b9aa-f2000ccf74c6/
 ---
 
-You do not need to adopt React to give a server-rendered application a coherent interface. The best framework-agnostic UI libraries let you start with HTML, then add styling and behavior at the level the product needs.
+A framework-agnostic UI library gives you styled buttons, forms, menus and dialogs without React, Vue or Svelte. You write HTML, and your server can be Django, Rails, Laravel, PHP or anything else.
 
-Our shortlist is **Bootstrap for conventional application scaffolding**, **Bulma for a CSS-only styling layer**, **UIkit for an HTML-oriented component toolkit**, **Basecoat for a shadcn-like visual vocabulary without React**, and **Oat for semantic HTML in smaller tools**.
+- **A modern look on server-rendered pages:** [Basecoat](/ui-libraries/b64cde4a-c071-4530-bfe4-3e701fc0b398/). It is our first choice for most new projects.
+- **A small internal tool:** [Oat](/ui-libraries/4e130820-5001-493b-83d4-b7bfff2d9e76/), the smallest one here.
+- **The same components in several frameworks:** [Web Awesome](/ui-libraries/083ff7e7-eb02-4161-9e40-1b9032a38360/), the successor to Shoelace.
+- **Conventions most developers already know:** [Bootstrap](/ui-libraries/b1d52efe-d8fa-4bfd-8684-224fdff896ab/).
+- **A site that already uses Tailwind CSS:** [Flowbite](/ui-libraries/46c50b21-51a0-4b19-add4-b41716c0b2b8/), with the fix below if you use htmx.
+- **Many page effects in one package:** [UIkit](/ui-libraries/4fc3de78-6506-4fa4-9b38-bafd1fe0829a/), also with a fix for htmx.
+- **Styles only, no JavaScript:** [Bulma](/ui-libraries/9e34d7d0-8515-4f7d-b9aa-f2000ccf74c6/).
 
-The five-library recommendations were checked on October 13, 2026. The form-submission examples below were checked separately on October 28. Oat's release status was rechecked on November 16; neither check changes the shortlist.
+On **January 1, 2027** we built the same support ticket page in all seven. It has a form, an "Actions" menu and a "Delete ticket" button that opens a dialog. We checked two things these pages often meet: JavaScript that hasn't loaded, and a part of the page replaced by the server. For the second one we used [htmx](https://htmx.org/), a small library that puts new HTML from your server into the page.
 
-Compare who owns the behavior. Bulma supplies no JavaScript; other options include scripts for selected interactions. None makes integration automatic.
+## What still worked
 
-## Compare the five general-purpose options
-
-| Library | Starting point | Best fit | Main tradeoff |
-| --- | --- | --- | --- |
-| [Bootstrap](/ui-libraries/b1d52efe-d8fa-4bfd-8684-224fdff896ab/) | Styled HTML plus JavaScript plugins | Conventional forms and application layouts | Choose stable versus prerelease docs deliberately |
-| [Bulma](/ui-libraries/9e34d7d0-8515-4f7d-b9aa-f2000ccf74c6/) | CSS classes, no included JavaScript | Teams that already own interactive behavior | Menus and dialogs need additional behavior work |
-| [UIkit](/ui-libraries/4fc3de78-6506-4fa4-9b38-bafd1fe0829a/) | HTML markup with CSS and JavaScript | A coordinated set of page components | Adopt and maintain its markup conventions |
-| [Basecoat](/ui-libraries/b64cde4a-c071-4530-bfe4-3e701fc0b398/) | CSS components with selective JavaScript | Server-rendered products seeking a shadcn-like look | Stylesheet order and dynamic component lifecycle |
-| [Oat](/ui-libraries/4e130820-5001-493b-83d4-b7bfff2d9e76/) | Semantic HTML with selected dynamic controls | Small internal tools and straightforward interfaces | Global styling and version-specific integration |
-
-Explore their screenshots and notes in the [TastefulKit UI library collection](/ui-libraries/). If you actually need framework-native components, use the separate guides to [React](/blog/best-react-ui-libraries/), [Vue](/blog/best-vue-ui-libraries/), or [Svelte UI libraries](/blog/best-svelte-ui-libraries/).
-
-## Framework-agnostic does not mean integration-free
-
-For this guide, framework-agnostic means that the core library does not require a React, Vue, or Svelte component runtime. Your Django, Rails, PHP, static-site, or custom server can output the documented HTML.
-
-That leaves several practical questions open. Does a control require JavaScript? How is a newly inserted element initialized? Who removes event listeners when a page fragment disappears? Will existing global styles override the library? If a client-side framework also changes the same DOM, which system owns it?
-
-An HTML-first architecture can still include local interactive controllers. For a concrete example of that separation, Built with Django's [article about layering Stimulus onto Django templates](https://builtwithdjango.com/blog/stimulusjs) shows the architectural idea. Its page lists an update in June 2024; use it as context, not as current installation instructions for its older build-tool setup.
-
-## Bootstrap: for conventional application scaffolding
-
-[Bootstrap on TastefulKit](/ui-libraries/b1d52efe-d8fa-4bfd-8684-224fdff896ab/) is a useful candidate when a product needs a recognizable vocabulary for forms, navigation, cards, and responsive page structure.
-
-Its [Bootstrap 5.3 introduction](https://getbootstrap.com/docs/5.3/getting-started/introduction/) documents a direct CSS-and-JavaScript setup, including which controls need plugins. A styled button and an interactive modal do not have the same dependency requirements.
-
-There is an important 2026 version decision: the [official homepage](https://getbootstrap.com/) currently presents Bootstrap 6.0.0-alpha.1 while linking separately to Bootstrap 5 documentation. Do not follow an alpha installation command accidentally or combine examples from different major versions.
-
-**Choose it when:** the team wants a conventional component vocabulary and is happy to customize an established visual structure.
-
-**Tradeoff:** adopting the supplied conventions can be easier than heavily disguising them. For a distinctive editorial design, prototype the actual typography and layout before committing. Choose and pin the release line, then use its matching documentation throughout the application.
-
-## Bulma: for CSS without a bundled behavior layer
-
-[Bulma on TastefulKit](/ui-libraries/9e34d7d0-8515-4f7d-b9aa-f2000ccf74c6/) fits teams that need coherent styling while retaining control of the JavaScript architecture.
-
-The [official repository](https://github.com/jgthms/bulma) explicitly describes Bulma as CSS-only, with no JavaScript included. Its [documentation](https://bulma.io/documentation/) covers layout, elements, forms, and component styling.
-
-**Choose it when:** your application already has a behavior layer, or its interface mostly uses native controls and straightforward page navigation. It can make sense when the design system should be independent of the application's client-side framework.
-
-**Tradeoff:** a modal's appearance is not its interaction model. Your implementation still needs to decide how it opens, closes, receives focus, and restores focus. Likewise, a navbar toggle needs actual state handling. Do not count styled examples as completed interactive components when estimating delivery work.
-
-## UIkit: for coordinated HTML-based components
-
-[UIkit on TastefulKit](/ui-libraries/4fc3de78-6506-4fa4-9b38-bafd1fe0829a/) is worth considering when you want styled page components and associated behavior without adopting a framework-specific component library.
-
-The [official introduction](https://getuikit.com/docs/introduction) explains the CSS and JavaScript distribution and the documented markup. Its component directory includes navigation, forms, overlays, and content-presentation elements.
-
-**Choose it when:** the project benefits from one coordinated vocabulary across marketing pages and application screens, and the team is comfortable maintaining HTML component conventions.
-
-**Tradeoff:** framework independence does not eliminate the need to understand the library. The DOM structure and behavior configuration become part of your application contract. Evaluate your real navigation, mobile layout, and form errors rather than only copying the first attractive demo.
-
-Keep the core library separate from commercial products linked from its website. A page-builder promotion is not evidence that the UIkit core requires a paid plan.
-
-## Basecoat: for a shadcn-like look in server templates
-
-[Basecoat on TastefulKit](/ui-libraries/b64cde4a-c071-4530-bfe4-3e701fc0b398/) is an appealing option when you like contemporary product controls but do not want to migrate an HTML-first application to React.
-
-The [official installation guide](https://basecoatui.com/installation/) distinguishes standalone styles, package installation, and JavaScript requirements. Many components are CSS-only; interactive ones use a runtime and component scripts or an all-in-one bundle. Optional Jinja and Nunjucks templates can help organize repeated markup.
-
-**Choose it when:** a server-rendered product needs a cohesive, shadcn-like interface while keeping its current rendering architecture.
-
-**Tradeoff:** read the installation path carefully. The package workflow discusses Tailwind and stylesheet order, while standalone styles offer another route. Do not mix instructions indiscriminately. Dynamic page updates also require attention to component initialization. Copying a screenshot's appearance is not equivalent to using shadcn/ui's React implementation; Basecoat is a distinct library. Our [shadcn/ui alternatives test](/blog/shadcn-alternatives/) compares the same dialog in both.
-
-## Oat: for small tools built around semantic HTML
-
-[Oat on TastefulKit](/ui-libraries/4e130820-5001-493b-83d4-b7bfff2d9e76/) is a useful candidate for modest interfaces where ordinary HTML elements should look coherent without a large class vocabulary.
-
-Its [official usage guide](https://oat.ink/usage/) explains that semantic elements receive default styling and provides direct CSS/JavaScript and package-based installation paths. Oat is no longer pre-v1: its official [v1.1.0 release](https://github.com/knadh/oat/releases/tag/v1.1.0) was published on November 1, 2026. Match the documentation and assets to the version you adopt.
-
-**Choose it when:** you are building a small administration screen, internal utility, or straightforward form-driven tool and can accept the library's basic visual approach.
-
-**Tradeoff:** semantic styling has a broad reach. Test it against existing pages and embedded content, not just a clean demo document. It may be a poor match when several unrelated design systems share one page. Pin versions and plan how upgrades will be checked. A 1.x release does not verify that the library fits your existing markup or application behavior.
-
-## Add a specialist only for a specific missing interaction
-
-A general-purpose kit does not need to solve every interaction. Sometimes the useful addition is a narrow behavior library, not a second complete visual system.
-
-[a11y-dialog on TastefulKit](/ui-libraries/8654bc64-7c96-4ee1-8cd5-33be52c221c2/) is one such specialist. Its [official introduction](https://a11y-dialog.netlify.app/) describes dialog behavior without prescribing the visual design. It belongs on a shortlist when dialog interaction is the missing capability, not when the product needs a complete layout and form library.
-
-The integration still needs meaningful labels, suitable content, styling, and application-level checks. If your chosen kit already manages dialogs, do not install another dialog controller on the same element. One interaction should have one clear owner.
-
-For additional styling options beyond this shortlist, BrowseAwesome's [CSS resource directory](https://browseawesome.com/lists/awesome-css/) is a discovery starting point. Treat directory entries as leads and verify the linked project's current documentation before adopting a dependency.
-
-## A worked decision: refreshing a server-rendered support portal
-
-Suppose a support portal already renders HTML on the server. It needs a ticket list, status filters, editable ticket labels, a reply form, and a confirmation before closing a ticket. The team wants to keep server validation and ordinary form submissions. This is a hypothetical selection exercise, not a claim that we built or tested the portal with each library.
-
-### First, separate appearance from behavior
-
-Write a short inventory before reviewing demos:
-
-- **Styling:** page spacing, headings, status badges, input appearance, and an error summary.
-- **Native behavior:** links, submit buttons, and the standard form submission path.
-- **Enhanced behavior:** a filter panel that expands, a confirmation dialog, and ticket-label editing if native fields do not meet the task.
-- **Lifecycle:** the ticket list may be replaced after a filter request.
-
-This reveals a smaller problem than “choose the best frontend stack.” Most of the interface needs consistent styling. Only a small number of interactions need a behavior decision, and one section has a dynamic lifecycle.
-
-### Then choose two candidates with different ownership models
-
-Shortlist Bulma if the team already has a reliable controller layer and wants CSS to remain separate. Shortlist Basecoat if its visual vocabulary is the closer fit and the team wants to evaluate the supplied interactive controls.
-
-Bootstrap becomes a reasonable substitute when familiar conventions are more important than that visual direction. Oat deserves a look if the portal is genuinely small and semantic styling fits the whole surface.
-
-### Finally, compare the same complete task
-
-Build one ticket-detail page for each finalist. Submit an invalid reply, correct it, expand the filter panel, open and cancel confirmation, and revisit the page through the application's real navigation.
-
-Record whether existing styles conflict, whether inserted content initializes correctly, and whether repeated visits create duplicate behavior. Check focus after errors and after closing the dialog. Decide once you understand the remaining work and who maintains it.
-
-## Check what the form sends, not just how it looks
-
-Choose a control's submission path before choosing its styling. A native form field, a JavaScript-enhanced widget, and a custom HTML element can look similar while exposing different values to your server.
-
-The official examples checked on **October 28, 2026** show why this is a component-level decision:
-
-| Control path | What to inspect | Selection consequence |
+| Library | Without JavaScript | After an htmx update |
 | --- | --- | --- |
-| Native HTML | The field's form owner, `name`, selected values, and disabled state | Prefer this when ordinary browser submission meets the task |
-| Enhanced widget | The actual field carrying the value, not only the visible trigger | Budget for its initialization and value synchronization |
-| Custom element | Its documented form integration or the application's explicit value bridge | Do not assume a `name` on a custom tag makes its state a submitted field |
+| [Basecoat](/ui-libraries/b64cde4a-c071-4530-bfe4-3e701fc0b398/) | Form | Everything |
+| [Oat](/ui-libraries/4e130820-5001-493b-83d4-b7bfff2d9e76/) | Form, menu and dialog | Everything |
+| [Web Awesome](/ui-libraries/083ff7e7-eb02-4161-9e40-1b9032a38360/) | **Nothing** | Everything |
+| [Bootstrap](/ui-libraries/b1d52efe-d8fa-4bfd-8684-224fdff896ab/) | Form | Everything, but **stuck if the dialog was open** |
+| [UIkit](/ui-libraries/4fc3de78-6506-4fa4-9b38-bafd1fe0829a/) | Form | All but the **blocked Delete button** |
+| [Flowbite](/ui-libraries/46c50b21-51a0-4b19-add4-b41716c0b2b8/) | Form | Only the form |
+| [Bulma](/ui-libraries/9e34d7d0-8515-4f7d-b9aa-f2000ccf74c6/) | Form | Form (it has no menu or dialog code) |
 
-Basecoat offers both a [Native Select](https://basecoatui.com/components/native-select/) and a [JavaScript Select](https://basecoatui.com/components/select/). The latter documents a hidden input as its submitted value; multiple selection uses a JSON array. Those are different server-side parsing contracts, even within one kit.
+*Each library used the markup from its own documentation, with the form, menu and dialog inside the part that htmx 2.0.11 replaced. We ran every check three times in Chromium 161 with the same results. "Form" means it could be filled in and sent.*
 
-Oat's [TagInput documentation](https://oat.ink/components/#taginput) exposes a tag array through `.value` and an `input` event. Decide how that array becomes the server's expected fields; an editor's current text is not necessarily the committed tags. The browser also supports [form-associated custom elements](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-elements-face-example), but that is an explicit component capability, not a property of every custom tag.
+If you use htmx, Turbo or your own `fetch` code, the last column matters most. Basecoat, Oat and Web Awesome needed no extra work, even when the update arrived while the dialog was open.
 
-For the support portal, agree whether ticket labels arrive as repeated fields or one encoded array. Add two labels, remove one, and inspect the remaining submitted value. Then reset the form and try a rejected submission. Check both the visible labels and the captured fields; keep server validation authoritative. These are proposed acceptance checks, not claims that we tested every shortlisted library.
+## Fixes we tested
 
-Use the [Basecoat reference](/ui-libraries/b64cde4a-c071-4530-bfe4-3e701fc0b398/) and [Oat reference](/ui-libraries/4e130820-5001-493b-83d4-b7bfff2d9e76/) to compare the visual direction after that contract is clear.
+After each change, we ran the same checks three more times.
 
-## Agree on a handoff before expanding the rollout
+### Bootstrap: keep dialogs outside the part you replace
 
-For the support portal, make the first completed page the team's integration reference. Record which stylesheet supplies the control appearance, which script owns each enhanced interaction, and which behavior remains a normal browser action. Include the expected result when a form submission fails or a section reloads.
+If the server replaced the ticket while the dialog was open, the dialog was gone but its backdrop, the dark layer behind it, stayed. The page didn't scroll, buttons couldn't be clicked and Escape didn't help. This can happen on a page that refreshes itself every few seconds.
 
-Give the ticket list an explicit replacement rule: the new content must retain its labels, usable controls, and intended focus destination. Give the reply form a recovery rule: a rejected submission must preserve the draft and explain how to fix it. These are acceptance requirements, not claims about what a library handles automatically.
+Put the dialog next to the replaced part, not inside it:
 
-Only expand the chosen kit after someone can maintain that reference page without relying on its original author. Keep the rejected candidate's decision notes so a future redesign does not repeat the same evaluation without new evidence.
+```html
+<button hx-get="/tickets/42" hx-target="#ticket">Reload</button>
 
-## Practical questions before choosing
+<div id="ticket">
+  <!-- form, menu and the "Delete ticket" button -->
+</div>
 
-### Which option requires no JavaScript?
+<div class="modal fade" id="delete-dialog" tabindex="-1">
+  <!-- dialog content -->
+</div>
+```
 
-Bulma ships no JavaScript. That does not mean every interface styled with Bulma can work without scripts. A conventional server-submitted form can rely on browser behavior; a custom menu or modal needs an appropriate implementation. Decide at the interaction level.
+The dialog then stays open during the update and closes normally.
 
-### Can these libraries work with React, Vue, or Svelte?
+### UIkit: stop htmx from removing its classes
 
-Their CSS can be useful in those applications, but imperative JavaScript and framework rendering can overlap. Verify initialization, cleanup, and DOM ownership. If most of the interface is already framework-native, compare native component libraries before adding another behavior system.
+After an update, the "Delete ticket" button could not be clicked. UIkit adds a `uk-modal` class that takes the closed dialog out of the page. A moment later htmx finishes its own update and sets the `class` back to what the server sent. The dialog is then transparent, but it still takes up space and lies on top of the button.
 
-### Are these all headless libraries?
+The best fix is the same as for Bootstrap: move the dialog outside the replaced part. That solved everything in our test. If you can't move it, add this to your page's `<head>`:
 
-No. Most supply a visual layer, whereas headless libraries primarily separate behavior from appearance. See our [headless UI comparison](/blog/best-headless-ui-libraries/) if owning every visual detail is the priority. Framework independence and styling freedom are different properties.
+```html
+<meta name="htmx-config" content='{"attributesToSettle":[]}'>
+```
 
-### How should a team compare performance?
+This fixes only the blocked button. If an update arrives while the dialog is open, the old dialog stays until you close it, and after that our button didn't open the new one. The setting also turns off a feature htmx uses for CSS transitions, so check your animations.
 
-Measure the production build and the interactions you actually ship. This guide makes no speed or bundle-size ranking. A library's package size alone does not capture fonts, images, unused imports, rendering, or application code.
+### Flowbite: start it again after each update
 
-## Selection method and next step
+Flowbite connects its menus and dialogs once, when the page loads. HTML that arrives later does nothing until you call it again. If the dialog was open during the update, its backdrop also stayed on the page until we pressed Escape. Add this line:
 
-We reviewed five general-purpose libraries already present in TastefulKit, plus one clearly labeled dialog specialist. Official documentation was checked on October 13, 2026. Recommendations weigh rendering approach, styling ownership, behavior requirements, and maintenance considerations. This is a documentation-based comparison, not an application integration test or accessibility certification.
+```html
+<script>
+  document.addEventListener('htmx:afterSwap', () => initFlowbite())
+</script>
+```
 
-[Browse the UI library collection](/ui-libraries/) and select two candidates that fit your existing architecture. Then collect visual references for the actual screens you need. Our [guide to design references for AI coding agents](/blog/design-references-ai-coding-agents/) explains how to turn those references into a concrete implementation brief without confusing screenshots with licensed component source.
+With this line, the menu and dialog worked after one update and after five. A second menu outside the replaced part kept working too.
+
+One problem was left. After an update with the dialog open, the page couldn't scroll until we opened and closed a dialog again. Replacing Flowbite's dialog with the browser's own `<dialog>` solved that, and it also took the keyboard focus correctly:
+
+```html
+<button type="button" commandfor="delete-dialog" command="show-modal">Delete ticket</button>
+
+<dialog id="delete-dialog" aria-labelledby="delete-title"
+        class="m-auto p-6 bg-neutral-primary-soft border border-default rounded-base backdrop:bg-dark-backdrop/70">
+  <h3 id="delete-title" class="text-lg font-medium text-heading">Delete this ticket?</h3>
+  <button type="button" commandfor="delete-dialog" command="close">Cancel</button>
+</dialog>
+```
+
+It needs a recent browser. The Bulma fix below lists the versions.
+
+### Web Awesome: use normal form fields
+
+Web Awesome's `<wa-input>` and `<wa-button>` are custom elements that need JavaScript to exist. Without it, our form had nothing to type in and no way to send it. Its stylesheet also covers ordinary HTML, so you can mix the two:
+
+```html
+<form method="post" action="/tickets/42">
+  <label>Subject <input name="subject" required></label>
+  <button class="wa-brand">Save</button>
+</form>
+```
+
+With normal fields, the form worked without JavaScript. We kept `<wa-dropdown>` and `<wa-dialog>` for the rest.
+
+### Bulma: let the browser open menus and dialogs
+
+Bulma gives you the look of a menu and a dialog, but no code to open them. Current browsers can do that from HTML alone:
+
+```html
+<button class="button" type="button" popovertarget="actions">Actions</button>
+<div popover id="actions">
+  <div class="box">…</div>
+</div>
+
+<button class="button is-danger" type="button"
+        commandfor="delete-dialog" command="show-modal">Delete ticket</button>
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <div class="box">
+    <h2 class="title is-4" id="delete-title">Delete this ticket?</h2>
+    <button class="button" type="button"
+            commandfor="delete-dialog" command="close">Cancel</button>
+  </div>
+</dialog>
+```
+
+Both worked without JavaScript and after an htmx update, and Escape closed them. Put `box` on an inner element as shown. On the `popover` or `dialog` itself, it makes the hidden content visible.
+
+`popover` works from Chrome 114, Firefox 125 and Safari 17. `commandfor` is newer: Chrome 135, Firefox 144 and Safari 26.2. For older browsers, use a little JavaScript instead: `document.getElementById('delete-dialog').showModal()` to open it and `.close()` to close it.
+
+## Keyboard use
+
+| Library | In the menu | When the dialog opens |
+| --- | --- | --- |
+| Basecoat | Arrow keys and Escape work | It takes the focus |
+| Oat | Arrow keys and Escape work | It takes the focus |
+| Web Awesome | Arrow keys and Escape work | It takes the focus |
+| Bootstrap | Arrow keys and Escape work | It takes the focus |
+| UIkit | Only Escape works | It takes the focus |
+| Flowbite | **Neither works** | **Focus stays behind it** |
+| Bulma with the HTML above | Only Escape works | It takes the focus |
+
+*In every row, pressing Escape right after the dialog opened closed it and returned to the "Delete ticket" button. In Bootstrap, Escape did nothing while the focus was between the last and the first button, after Tab had passed the end of the dialog.*
+
+**Flowbite needs the most work here.** When the dialog opened, the focus stayed on the button behind it. Pressing Tab went through the dialog and then into the page underneath. Someone using a keyboard could change the form behind the dialog without noticing. The `<dialog>` version above took the focus and kept it out of the page underneath.
+
+## How much each one adds
+
+| Library | CSS | JavaScript |
+| --- | --- | --- |
+| Oat | 7.3 kB | 4.3 kB |
+| Basecoat | 34.4 kB | 4.1 kB |
+| Flowbite | 11.2 kB | 31.2 kB |
+| Bootstrap | 30.9 kB | 23.8 kB |
+| Bulma | 64.8 kB | None |
+| UIkit | 30.9 kB | 53.4 kB |
+| Web Awesome | 22.6 kB | 131.1 kB |
+
+*Gzipped (level 9), without htmx, from the smallest total to the largest. These are the ready-made files, except for Flowbite, whose CSS was built for this page and grows as you use more classes. For Basecoat we loaded only the menu script; all its scripts together are 21.2 kB. Versions: Oat 1.1.1, Basecoat 1.5.3, Flowbite 5.0.0, Bootstrap 5.3.9, Bulma 1.0.4, UIkit 3.25.34 and Web Awesome 3.16.0.*
+
+Web Awesome's simple setup loads each component as it finds it, which meant more than 100 small files for this page. Bundling only the components we used brought its JavaScript down to 78.1 kB.
+
+## Which library has the part you need?
+
+| You need | Included in |
+| --- | --- |
+| Date picker | Flowbite, Basecoat (with [Flatpickr](https://flatpickr.js.org/)), Web Awesome Pro (paid) |
+| Select with search | Basecoat, Web Awesome Pro (paid) |
+| Tabs | All except Bulma, which has only the styles |
+| Toast messages | All except Bulma, which has only the styles |
+
+*Checked in each library's documentation on January 1, 2027. Every one of them can also style the browser's own date field.*
+
+If only one part is missing, add a small library for it instead of changing everything. The [UI library collection](/ui-libraries/) includes date pickers, select fields and tables that work without a framework.
+
+## Basecoat: the best start for most projects
+
+[Basecoat](https://basecoatui.com/) brings the look of shadcn/ui to plain HTML. It watches the page for new content, so menus that arrive later start by themselves. Dialogs use the browser's own `<dialog>` element.
+
+**Choose it if** you want a current look in Django, Rails, Laravel or a similar project. You can use its ready-made CSS file, or build it with Tailwind CSS 4.3 or later.
+
+**Look elsewhere if** you need something that rarely changes. Version 1.5.3 came out on the day of our test. Use a fixed version and read the notes before you upgrade.
+
+**Use the plain `<select>` when you can.** Basecoat styles it, and it works without JavaScript. Its own select is for cases where you need custom options. We compare Basecoat with other options in our [shadcn/ui alternatives test](/blog/shadcn-alternatives/).
+
+## Oat: small, and closest to plain HTML
+
+[Oat](https://oat.ink/) styles ordinary HTML elements, so you write very few classes. With the markup from each library's documentation, it was the only one where the menu and the dialog opened without JavaScript. It relies on the browser features shown in the Bulma fix.
+
+**Choose it if** you are building an admin page or an internal tool and its simple look is enough.
+
+**Look elsewhere if** you are adding it to an existing site. It styles every button, table and heading on the page, including ones you didn't mean to change.
+
+**Check your users' browsers.** Its dialogs use `commandfor`, which older browsers don't support.
+
+## Web Awesome: one set of components for every framework
+
+[Web Awesome](https://webawesome.com/) is made of web components: custom HTML elements that also work inside React, Vue, Angular and Svelte. It replaces [Shoelace](https://shoelace.style/), which its makers no longer develop. There is a [migration guide](https://webawesome.com/docs/resources/migrating-from-shoelace).
+
+**Choose it if** several teams use different frameworks and need the same components. It handled every htmx check without changes.
+
+**Look elsewhere if** your pages must work before JavaScript loads, or if you need a free date picker. The date picker, combobox, data grid and charts are part of the paid Pro version.
+
+## Bootstrap: the one people already know
+
+[Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/) has been used for so long that most questions about it already have an answer. Its menu worked well with a keyboard, and its dialog did too, apart from the small Escape problem above.
+
+**Choose it if** you want familiar names, forms and layout in one package.
+
+**Look elsewhere if** you want a distinctive design. Changing it a lot can take longer than starting with something plainer.
+
+**Stay on version 5 for now.** Version 6 is still an alpha, so check that the examples you copy are for 5.3.
+
+## Flowbite: for Tailwind CSS projects
+
+[Flowbite](https://flowbite.com/docs/getting-started/introduction/) is a large set of examples made with Tailwind classes, plus a script for the interactive parts. It is the only one here with a free date picker of its own.
+
+**Choose it if** you already use Tailwind and want many ready-made sections to copy.
+
+**Look elsewhere if** keyboard use is important and you don't plan to replace its menu and dialog. We fixed the dialog, but the menu still ignored Escape and the arrow keys.
+
+## UIkit: many effects in one package
+
+[UIkit](https://getuikit.com/docs/introduction) includes things the others leave out, such as a lightbox, a slideshow, sorting by drag and drop, and scrolling effects.
+
+**Choose it if** you are building a marketing site and want these from one place.
+
+**Look elsewhere if** you only need forms and a dialog. It has the second-largest total here. Without JavaScript, its menu items appear as plain links, which is helpful, but the hidden dialog still covered our "Delete ticket" button.
+
+## Bulma: styles, and nothing else
+
+[Bulma](https://bulma.io/documentation/) has no JavaScript at all, so nothing can break after an htmx update. You decide how menus, tabs and dialogs work.
+
+**Choose it if** you already have your own scripts, or your pages are mostly forms and text.
+
+**Look elsewhere if** you want active development. The last release, 1.0.4, is from April 2025.
+
+## Test your own page before you decide
+
+Build one real page with your first choice, then try this:
+
+1. **Turn off JavaScript** and send the form. This shows what people get when a script fails to load.
+2. **Replace part of the page,** then open every menu and dialog inside it.
+3. **Replace it again while a dialog is open.** Can you still scroll and click?
+4. **Put the mouse away.** Open the menu, choose an item, open the dialog and close it with the keyboard.
+5. **Look at what the server receives,** not only at what the page shows.
+
+If a coding agent writes the page, paste these five checks into its task. To agree on the look first, collect a few examples in the [reference brief builder](/tools/reference-brief/).
+
+## Questions
+
+### Can I use these libraries with React or Vue?
+
+Web Awesome is made for that. The CSS of the others works too, but their scripts change the page on their own, and so does your framework. Choose a library made for it instead: see our guides for [React](/blog/best-react-ui-libraries/), [Vue](/blog/best-vue-ui-libraries/), [Svelte](/blog/best-svelte-ui-libraries/) and [Angular](/blog/best-angular-ui-libraries/).
+
+### Which one works best with htmx?
+
+Basecoat, Oat and Web Awesome worked without changes. Bootstrap and UIkit work if you keep dialogs outside the part you replace. Flowbite needs the extra line above, and works best with the browser's own `<dialog>`.
+
+### Is a framework-agnostic library the same as a headless one?
+
+No. These libraries come with a finished look. A headless library gives you behavior without styles, and most are made for one framework. We tested eight of them in our [headless UI library guide](/blog/best-headless-ui-libraries/).
+
+### Are they free?
+
+Yes. All seven packages we installed use the MIT license. Web Awesome also sells a Pro version with more components. Some of the others have paid templates or page builders, which you don't need for anything in this guide.
+
+## What we didn't test
+
+We tested one page in one desktop browser, with htmx 2. We didn't use a screen reader, a phone, Turbo or htmx 4, so this is not an accessibility audit. Repeat the checks when you upgrade.
