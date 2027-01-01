@@ -2,6 +2,8 @@
 
 ## 2027-01-01
 
+- Show example email addresses in blog guides to readers and crawlers that do not run JavaScript. Cloudflare had replaced them with "[email protected]".
+
 - Add an error message design guide at /blog/error-message-design/, based on 52 different errors from 25 products in the library: what the message says, where it sits, what happens to the typed value and when the message goes away, with a tested form example and a coding-agent brief. Link it from the React UI library and coding-agent reference guides, the browsing docs and the MCP docs.
 
 - Rewrite the framework-agnostic UI library guide around one support ticket page built in seven libraries and tested without JavaScript and after an htmx update, with tested fixes, keyboard results, measured file sizes and a component table. Add Web Awesome and Flowbite. Update the PrimeUI price in the Vuetify vs PrimeVue vs Nuxt UI guide, and describe the new test in the shadcn/ui alternatives and headless guides.
