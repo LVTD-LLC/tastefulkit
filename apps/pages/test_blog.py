@@ -310,3 +310,14 @@ def test_tables_and_fenced_code_are_keyboard_scrollable(client, content_root):
     assert "One &amp; two" in content
     assert "&lt;table&gt;" in content
     assert '<code class="language-html">' in content
+
+
+@pytest.mark.django_db
+def test_example_emails_are_excluded_from_cloudflare_obfuscation(client, content_root):
+    path = write_post(content_root)
+    path.write_text(path.read_text() + "\n\nEnter an address like ana@example.com.\n")
+
+    html = client.get("/blog/sample-guide/").content.decode()
+
+    protected = html.split("<!--email_off-->")[1].split("<!--/email_off-->")[0]
+    assert "ana@example.com" in protected
