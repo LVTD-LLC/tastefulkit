@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02
+
+- Add a Mantine vs shadcn/ui vs MUI guide at /blog/mantine-vs-shadcn-vs-mui/, based on one customer table built five ways: measured sizes, lines of code, what "select all" and a search do to selected rows, sorting, keyboard and labels, with tested fixes. Link it from the Material UI alternatives, React UI library and shadcn/ui alternatives guides.
+
 ## 2027-01-01
 
 - Show example email addresses in blog guides to readers and crawlers that do not run JavaScript. Cloudflare had replaced them with "[email protected]".

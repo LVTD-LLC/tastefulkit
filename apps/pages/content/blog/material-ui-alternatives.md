@@ -3,11 +3,12 @@ title: "Material UI Alternatives in 2026: Pick by Why You're Leaving"
 description: "Six Material UI alternatives matched to the reason you're switching, with a dated npm table of React ranges and styling engines, and where MUI still wins."
 author: "TastefulKit"
 date: 2026-12-10
+updated: 2027-01-02
 draft: false
 related:
+  - mantine-vs-shadcn-vs-mui
   - best-react-ui-libraries
   - best-headless-ui-libraries
-  - design-references-ai-coding-agents
 roundup_items:
   - name: "Mantine"
     path: /ui-libraries/04fc04d7-80d6-4339-94d0-859c9e6eb062/
@@ -27,7 +28,7 @@ The right Material UI alternative depends on why you are leaving. If you want an
 
 Most "alternatives" lists treat switching as a popularity contest. The useful question is narrower: which of Material UI's commitments do you want to drop, and which do you need to keep? A team escaping the Material Design aesthetic needs a different answer from a team escaping runtime CSS-in-JS, and some popular alternatives share the very dependency you might be leaving.
 
-We read the published npm metadata for every package below on **December 10, 2026**, and checked each project's official documentation the same day. Library descriptions also draw on TastefulKit's catalogue reviews, whose check dates appear on each reference page. We did not run migrations, bundle benchmarks or accessibility audits.
+We read the published npm metadata for every package below on **December 10, 2026**, and checked each project's official documentation the same day. Library descriptions also draw on TastefulKit's catalogue reviews, whose check dates appear on each reference page. We did not run migrations or accessibility audits for this guide. For measured sizes, see our [table test of Material UI, Mantine and shadcn/ui](/blog/mantine-vs-shadcn-vs-mui/).
 
 ## Match the alternative to your reason for leaving
 
@@ -86,7 +87,7 @@ This is the answer when your frustration with Material UI was fighting overrides
 
 ### Material UI vs shadcn/ui in one sentence
 
-Choose Material UI when you want a maintained package whose internals you leave alone; choose shadcn/ui when you want component files in your repository that you are prepared to maintain.
+Choose Material UI when you want a maintained package whose internals you leave alone; choose shadcn/ui when you want component files in your repository that you are prepared to maintain. We built the same customer table in both, and in Mantine, for our [Mantine vs shadcn/ui vs MUI test](/blog/mantine-vs-shadcn-vs-mui/).
 
 Open the [shadcn/ui reference](/ui-libraries/ba3ccc47-1f8e-4089-bcdc-6827f4581555/) to judge its starting appearance.
 
@@ -157,7 +158,7 @@ All six alternatives here publish their core libraries under MIT or Apache-2.0 l
 
 ### Is Mantine better than Material UI?
 
-Neither is better in general. Mantine fits teams that want a broad suite styled with CSS modules and are on React 19.2 or later. Material UI fits teams that need Material Design, MUI X components or React 17 and 18 support.
+Neither is better in general. Mantine fits teams that want a broad suite styled with CSS modules and are on React 19.2 or later. Material UI fits teams that need Material Design, MUI X components or React 17 and 18 support. Our [table test](/blog/mantine-vs-shadcn-vs-mui/) shows how the two differ in size, code and row selection.
 
 ### Can I use Material UI and another library together?
 

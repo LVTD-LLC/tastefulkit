@@ -32,6 +32,7 @@ No subscription is required. Never describe preference scores as conversion data
 | Design a testimonial section | `/blog/testimonial-section-design/` | testimonial section design; testimonial layout; testimonial section examples | Inspect a matching testimonial capture, then write a brief |
 | Design a call-to-action section | `/blog/cta-section-design/` | CTA section design; call to action section design; CTA section examples | Inspect a matching CTA capture, then write a brief |
 | Write and place an error message | `/blog/error-message-design/` | error message design; error message UI; form error message examples | Inspect a matching error screen, then brief the coding agent |
+| Choose between Mantine, shadcn/ui and Material UI | `/blog/mantine-vs-shadcn-vs-mui/` | mantine vs shadcn; mui vs shadcn; mantine vs mui | Inspect the three library references, then test one real table |
 | Choose an alternative to shadcn/ui | `/blog/shadcn-alternatives/` | shadcn alternatives; daisyUI vs shadcn; shadcn without Tailwind | Inspect a library reference, then prototype the hardest screen |
 | Choose between Radix and Base UI | `/blog/radix-vs-base-ui/` | Radix vs Base UI; shadcn vs Radix; is Radix deprecated | Inspect both library references, then brief the coding agent |
 | Connect an MCP client | `/docs/api-reference/mcp/` | TastefulKit MCP; TastefulKit API key | Complete authenticated setup |
