@@ -63,7 +63,7 @@ The tradeoff is that your main CSS file grew from 129 lines to 767, and shadcn/u
 
 ## Mantine: for a finished set of components you don't maintain
 
-[Mantine](https://mantine.dev/) is a normal npm package with a broad set of React components, plus separate packages for dates, charts, notifications and forms. Updating it updates every component, which is the main thing shadcn/ui doesn't do for you.
+[Mantine](https://mantine.dev/) is a normal npm package with a broad set of React components, plus separate packages for dates, charts, notifications and forms. Updating it updates every component, which is the main thing shadcn/ui doesn't do for you. Our [Mantine vs shadcn/ui vs MUI test](/blog/mantine-vs-shadcn-vs-mui/) compares them on a data table.
 
 **What to watch for:**
 

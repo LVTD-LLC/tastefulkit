@@ -265,7 +265,7 @@ In our test, Radix Themes added the least JavaScript (49.1 kB) but the most CSS.
 
 ### Mantine or shadcn/ui?
 
-Choose Mantine if you want updates to arrive through npm. Choose shadcn/ui if you want to edit the components themselves. In our form the JavaScript was close: 54.9 kB for Mantine and 62.9 kB for shadcn/ui.
+Choose Mantine if you want updates to arrive through npm. Choose shadcn/ui if you want to edit the components themselves. In our form the JavaScript was close: 54.9 kB for Mantine and 62.9 kB for shadcn/ui. We also built the same data table in both and in Material UI: see [Mantine vs shadcn/ui vs MUI](/blog/mantine-vs-shadcn-vs-mui/).
 
 ### Which React UI library is the most accessible?
 

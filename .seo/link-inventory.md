@@ -38,6 +38,7 @@ Product entry points: `/arena/` and `/rankings/` public/free; `/pricing/` explai
 - `/blog/best-svelte-ui-libraries/`: Svelte UI libraries; Svelte component shortlist; Svelte styling ownership.
 - `/blog/best-headless-ui-libraries/`: headless UI comparison; unstyled component libraries; custom design-system foundations.
 - `/blog/best-framework-agnostic-ui-libraries/`: framework-agnostic UI libraries; HTML/CSS toolkits; server-rendered UI choices.
+- `/blog/mantine-vs-shadcn-vs-mui/`: Mantine vs shadcn/ui; MUI vs shadcn/ui; Mantine vs MUI; React data table test.
 
 Inbound paths: blog index, UI-library directory, existing coding-agent reference
 guide and relevant sibling comparisons. Each roundup links to its actual
